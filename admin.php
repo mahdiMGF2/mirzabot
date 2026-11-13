@@ -4904,7 +4904,14 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     step('getnamepanelconfig', $from_id);
 } elseif ($user['step'] == "getnamepanelconfig") {
     update("user", "Processing_value_tow", $text, "id", $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], $json_list_product_list_admin, 'HTML');
+    // only offer the products that belong to the chosen panel (or to all panels)
+    $stmtPanelProducts = $pdo->prepare("SELECT name_product FROM product WHERE Location = :location OR Location = '/all' ORDER BY id");
+    $stmtPanelProducts->execute([':location' => $text]);
+    $panelProductKeyboard = ['keyboard' => [[['text' => $textbotlang['Admin']['backAdminBtn']]]], 'resize_keyboard' => true];
+    foreach (array_unique($stmtPanelProducts->fetchAll(PDO::FETCH_COLUMN)) as $panelProductName) {
+        $panelProductKeyboard['keyboard'][] = [['text' => $panelProductName]];
+    }
+    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], json_encode($panelProductKeyboard), 'HTML');
     step('stependforaddorder', $from_id);
 } elseif ($user['step'] == "stependforaddorder") {
     $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') LIMIT 1");
