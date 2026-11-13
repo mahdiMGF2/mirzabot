@@ -222,6 +222,9 @@ class ManagePanel
             $alreadyExpired = intval($time_old_raw) > 0 && intval($time_old_raw) < time();
             $Method_extend = $alreadyExpired ? "resetVolumeTime" : "addTimeConvertVolume";
         }
+        if (renewal_type_changed($data_limit_old, $new_limit)) {
+            $Method_extend = "resetVolumeTime";
+        }
         if ($Method_extend == "resetVolumeTime") {
             $reset = $this->ResetUserDataUsage($username, $panel['name_panel']);
             if ($reset['status'] == false) {
