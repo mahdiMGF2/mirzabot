@@ -380,6 +380,21 @@ Use the button below to pay👇🏻',
 ❌ This transaction is valid for one day; after that, payment for this transaction is not possible.        
 
 ✅ If you have a problem, you can contact support',
+                        'resideshCardInvoice' => '✅ Your transaction was created
+
+🛒 Tracking code: <code>%s</code>
+
+💳 Card number:
+<code>%s</code>
+👤 Card holder: %s
+
+💰 Exact amount: <b>%s Toman</b>
+In Rial: <code>%s</code>
+In Toman: <code>%s</code>
+
+⏳ Payment deadline: %s minutes
+
+⚠️ Transfer exactly this amount, no more and no less. Once you pay it is confirmed automatically; no receipt is needed.',
                         'abangatewayCardInvoice' => '✅ Your transaction was created
 
 🛒 Tracking code: <code>%s</code>
@@ -3683,6 +3698,7 @@ After joining, click the check membership button',
                 'iranPay1' => '💸 Rial payment gateway',
                 'iranPay2' => '💸 Second Rial payment gateway',
                 'iranPay3' => '💸 CubePay',
+                'residesh' => '💳 Residesh (card to card, auto-confirmed)',
                 'iranPay4' => '💳 AbanGateway (card to card)',
                 'manual' => '✅ Service was created successfully
 
@@ -3976,6 +3992,31 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'maxAmountIranPay4' => '⬆️ AbanGateway maximum',
                 'dailyLimitIranPay4' => '⏳ AbanGateway daily cap',
                 'cashbackIranPay4' => '🎁 AbanGateway cashback',
+                'resideshLabel' => 'Residesh',
+                'apiResidesh' => '🔑 Residesh API key',
+                'endpointResidesh' => '🔗 Residesh shop address',
+                'webhookResidesh' => '📬 Payment notice address',
+                'minAmountResidesh' => '⬇️ Residesh minimum amount',
+                'maxAmountResidesh' => '⬆️ Residesh maximum amount',
+                'dailyLimitResidesh' => '⏳ Residesh daily limit',
+                'cashbackResidesh' => '🎁 Residesh cashback',
+                'setEducationResidesh' => '📚 Residesh guide',
+                'askApiResidesh' => '🔑 Send the API key.
+
+In your shop\'s Residesh bot: ⚙️ Settings → 🔌 Connect to my own bot (API).
+
+Current key: %s',
+                'askEndpointResidesh' => '🔗 Send your Residesh shop address.
+
+The address shown next to the API key, like https://shop.residesh.ir
+
+Current value: %s',
+                'endpointResideshInvalid' => '❌ Address not accepted. It must start with <code>https://</code> and be a valid domain.',
+                'webhookResideshInfo' => '📬 Put this address in your shop\'s Residesh bot, under «🔌 Connect to my own bot (API) → payment notice address»:
+
+<code>%s</code>
+
+With it, payments are confirmed within seconds. Without it the gateway still works; confirmation just takes up to a minute.',
                 'setEducationIranPay4' => '📚 AbanGateway guide',
                 'lastHourStats' => '⏱️ Last hour',
                 'lastMonth' => '⛅️ Previous month',
@@ -4850,6 +4891,11 @@ User numeric ID : %s
 User username : %s
 Transaction amount %s
 Payment method : First Rial currency',
+                'reportResidesh' => '💵 New payment
+- 👤 Username : @%s
+- 🆔 User ID : %s
+- 💸 Amount %s
+- 💳 Method : Residesh (order #%s)',
                 'reportAbanGateway' => '💵 New payment
 - 👤 Username : @%s
 - 🆔 User ID : %s
