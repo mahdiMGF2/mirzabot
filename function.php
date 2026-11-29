@@ -1084,12 +1084,10 @@ function admin_order_price(array $owner, array $product): int
     }
     return (int) max(0, round($price));
 }
-// Admin renewal quote for a service owner: the plan price after the owner's own discount, the renewal
-// cashback (same setting the owner's self-service renewal uses) and the amount charged to the wallet.
 function admin_extend_quote(array $owner, array $product): array
 {
     $price = floatval($product['price_product']);
-    if (intval($owner['pricediscount']) != 0) {
+    if (intval($owner['pricediscount'] ?? 0) != 0) {
         $price = $price - ($price * $owner['pricediscount']) / 100;
     }
     $price = max(0, round($price));
@@ -1104,10 +1102,6 @@ function admin_extend_quote(array $owner, array $product): array
     }
     return ['price' => $price, 'cashback' => $cashback, 'charge' => max($price - $cashback, 0)];
 }
-// Plans an admin can renew a service into: the same products the owner sees in their own renewal list
-// (panel location, owner's agent type, hidden panels skipped), limited to what the owner's balance covers.
-// Plans an admin can renew a service into: the same products the owner sees in their own renewal list
-// (panel location, owner's agent type, hidden panels skipped), limited to what the owner's balance covers.
 function admin_extend_plans(array $invoice, array $owner): array
 {
     global $pdo, $textbotlang;
@@ -1120,9 +1114,6 @@ function admin_extend_plans(array $invoice, array $owner): array
             continue;
         }
         $quote = admin_extend_quote($owner, $product);
-        if ($owner['agent'] != "n2" && floatval($owner['Balance']) < $quote['price']) {
-            continue;
-        }
         $rows[] = [['text' => $product['name_product'] . " - " . number_format($quote['price']) . $textbotlang['common']['labels']['tomanUnit'], 'callback_data' => "extadminplan_" . $product['code_product']]];
     }
     return $rows;

@@ -85,11 +85,11 @@ if ($adminrulecheck['rule'] != "administrator") {
         $textbotlang['Admin']['backMenuBtn'],
         $textbotlang['Admin']['btnKeyboard']['manageUser'],
     ]);
-    $limitedRoleCallbacks = ["admin", "agentlistusers", "alllistusers", "backlistuser", "balanceuserlist", "cartuserlist", "listrefral", "searchorder", "searchuser", "stat_all_bot", "zerobalance"];
+    $limitedRoleCallbacks = ["admin", "agentlistusers", "alllistusers", "backlistuser", "balanceuserlist", "cartuserlist", "extadminmanual", "listrefral", "searchorder", "searchuser", "stat_all_bot", "zerobalance"];
     $limitedRoleCallbackPrefixes = [
         "Confirm_pay_", "Response_", "acceptblock_", "addbalamceuser_", "addbalanceuser_", "affiliates-", "agenttypshowlist_",
         "banuserlist_", "blockuserfake_", "carduserhide-", "changeloclimitbyuser_", "changestatusadmin_", "confirmaccountdisableadmin_",
-        "confirmchannel-", "confirmnumber_", "confirmremovefulls-", "confirmserivceadmin-", "disableconfig-", "extadmin", "extendadmin_", "hidepanel_",
+        "confirmchannel-", "confirmnumber_", "confirmremovefulls-", "confirmserivceadmin-", "disableconfig-", "extendadmin_", "hidepanel_",
         "limitusertest_", "lowbalanceuser_", "manageinvoice_", "manageuser_", "next_pageinvoice_", "next_pageuseragent_",
         "previous_pageinvoice_", "previous_pageuseragent_", "reject_pay_", "removeaffiliate-", "removeaffiliateuser-", "removebotsell_",
         "removefull-", "removehide_", "removeservice-", "removeserviceandback-", "sendmessageuser_", "settimepricesrc_", "setvolumesrc_",
@@ -7557,8 +7557,7 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     update("user", "Processing_value_one", $nameloc['id_invoice'], "id", $from_id);
     savedata("clear", "id_invoice", $nameloc['id_invoice']);
     $owner = select("user", "*", "id", $nameloc['id_user'], "select");
-    if (!is_array($owner)) {
-        // Owner not found in the bot: fall back to the manual volume/days renewal.
+    if (!is_array($owner) || $adminrulecheck['rule'] != "administrator") {
         sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
         step('gettimecustomvolomforextendadmin', $from_id);
         return;
@@ -7578,7 +7577,7 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     deletemessage($from_id, $message_id);
     sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
     step('gettimecustomvolomforextendadmin', $from_id);
-} elseif (preg_match('/^extadminplan_(.*)/', $datain, $dataget)) {
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminplan_(.*)/', $datain, $dataget)) {
     $userdate = json_decode((string) $user['Processing_value'], true);
     $nameloc = !empty($userdate['id_invoice']) ? select("invoice", "*", "id_invoice", $userdate['id_invoice'], "select") : false;
     $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
@@ -7606,7 +7605,7 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
         ]
     ]);
     Editmessagetext($from_id, $message_id, $planconfirmtext, $planconfirmkeyboard);
-} elseif ($datain == "extadminpay" || $datain == "extadminfree") {
+} elseif ($adminrulecheck['rule'] == "administrator" && ($datain == "extadminpay" || $datain == "extadminfree")) {
     Editmessagetext($from_id, $message_id, $text_inline, json_encode(['inline_keyboard' => []]));
     $paid = $datain == "extadminpay";
     $userdate = json_decode((string) $user['Processing_value'], true);
@@ -7625,15 +7624,23 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
         sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
         return;
     }
-    // Clear the saved plan first so a repeated tap on the same button can't charge twice.
-    savedata("clear", "id_invoice", null);
+    $claim = $pdo->prepare("UPDATE user SET Processing_value = ? WHERE id = ? AND Processing_value = ?");
+    $claim->execute([json_encode(['id_invoice' => null]), $from_id, $user['Processing_value']]);
+    clearSelectCache('user');
+    if ($claim->rowCount() !== 1) {
+        return;
+    }
     $quote = admin_extend_quote($owner, $planproduct);
     $balanceBefore = $owner['Balance'];
     if ($paid && !deductBalance($owner, $quote['charge'])) {
         sendmessage($from_id, $textbotlang['users']['Balance']['notEnoughBalance'], null, 'HTML');
         return;
     }
-    $extend = $ManagePanel->extend($marzban_list_get['Methodextend'], $planproduct['Volume_constraint'], $planproduct['Service_time'], $nameloc['username'], $planproduct['code_product'], $marzban_list_get['code_panel']);
+    try {
+        $extend = $ManagePanel->extend($marzban_list_get['Methodextend'], $planproduct['Volume_constraint'], $planproduct['Service_time'], $nameloc['username'], $planproduct['code_product'], $marzban_list_get['code_panel']);
+    } catch (Throwable $e) {
+        $extend = ['status' => false, 'msg' => $e->getMessage()];
+    }
     if ($extend['status'] == false) {
         if ($paid) {
             addBalance($owner['id'], $quote['charge']);
@@ -7654,7 +7661,6 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     $dateacc = date('Y/m/d H:i:s');
     $extend_json = json_encode($extend);
     if ($paid) {
-        // Recorded like the owner's own paid renewal (counts in the stats, "renew same plan" keeps working).
         $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username, value, type, time, price, output, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([$owner['id'], $nameloc['username'], json_encode([
             "volumebuy" => $planproduct['Volume_constraint'],
