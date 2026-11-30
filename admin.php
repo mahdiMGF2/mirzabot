@@ -9469,10 +9469,10 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Payment']['excludeListTitle'], null, 'HTML');
     sendmessage($from_id, $list, null, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['sessionTimeoutBtn'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, sprintf($textbotlang['Admin']['Status']['sessionTimeoutAsk'], max(1, intval($setting['session_timeout_min'] ?? 30))), $backadmin, 'HTML');
+    sendmessage($from_id, sprintf($textbotlang['Admin']['Status']['sessionTimeoutAsk'], max(0, intval($setting['session_timeout_min'] ?? 0))), $backadmin, 'HTML');
     step('getsessiontimeout', $from_id);
 } elseif ($user['step'] == "getsessiontimeout") {
-    if (!ctype_digit($text) || intval($text) < 1 || intval($text) > 1440) {
+    if (!ctype_digit($text) || intval($text) > 1440) {
         sendmessage($from_id, $textbotlang['Admin']['Status']['sessionTimeoutInvalid'], $backadmin, 'HTML');
         return;
     }

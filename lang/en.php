@@ -1516,13 +1516,13 @@ Number of products sold: %s
                 'Status' => [
                         'sessionTimeoutAsk' => '⏱ Session timeout (minutes)
 
-If a user leaves in the middle of a step (for example a purchase) and comes back after this time, the step starts over. A step that waits for a payment receipt never expires.
+If a user leaves in the middle of a step (for example a purchase) and comes back after this time, the step starts over. A step that waits for a payment, a receipt or a support message never expires.
 
 Current value: %s minutes
 
-Send the new number (1 to 1440).',
+Send the new number (1 to 1440), or 0 to turn the timeout off.',
                         'sessionTimeoutSaved' => '✅ The session timeout was saved.',
-                        'sessionTimeoutInvalid' => '⭕️ The number must be between 1 and 1440.',
+                        'sessionTimeoutInvalid' => '⭕️ The number must be between 0 and 1440 (0 turns the timeout off).',
                         'Authenticationiran' => '🇮🇷 Verify Iranian number',
                         'Authenticationphone' => '☎️ Phone number verification',
                         'activePanel' => '⭕️ In this section you can turn the panel off or on for sales',

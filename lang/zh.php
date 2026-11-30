@@ -1520,9 +1520,9 @@ n2',
 
 当前值：%s 分钟
 
-请发送新的数字（1 到 1440）。',
+请发送新的数字（1 到 1440），或发送 0 关闭超时。',
                         'sessionTimeoutSaved' => '✅ 会话超时已保存。',
-                        'sessionTimeoutInvalid' => '⭕️ 数字必须在 1 到 1440 之间。',
+                        'sessionTimeoutInvalid' => '⭕️ 数字必须在 0 到 1440 之间（0 表示关闭超时）。',
                         'Authenticationiran' => '🇮🇷 验证伊朗号码',
                         'Authenticationphone' => '☎️ 电话号码身份验证',
                         'activePanel' => '⭕️ 在此部分，您可以开启或关闭面板的销售功能',

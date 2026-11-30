@@ -234,12 +234,12 @@ if ($user['User_Status'] == "block" && !in_array($from_id, $admin_ids)) {
     return;
 }
 #---------session timeout--------------#
-// If the user abandoned a multi-step flow, reset it and ask them to start over.
-$sessionTimeoutMin = max(1, intval($setting['session_timeout_min'] ?? 30));
+$sessionTimeoutMin = max(0, intval($setting['session_timeout_min'] ?? 0));
 $lastActive = intval($user['last_message_time']);
 if (
-    $lastActive > 0
-    && !in_array($user['step'], ['none', 'home', '', null, 'cart_to_cart_user', 'getresidcurrency'], true) // never expire while a payment receipt is awaited
+    $sessionTimeoutMin > 0
+    && $lastActive > 0
+    && !in_array($user['step'], ['none', 'home', '', null, 'cart_to_cart_user', 'getresidcurrency', 'get_step_payment', 'get_step_payment_service', 'get_step_payment_buy', 'gettextticket', 'getextsupport', 'getmessageAsuser'], true)
     && !in_array($from_id, $admin_ids)
     && (time() - $lastActive) > $sessionTimeoutMin * 60
     && !in_array($text, ['/start', 'start'], true)
