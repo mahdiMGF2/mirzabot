@@ -2947,3 +2947,107 @@ function extend_product_keyboard(array $invoice, array $user, ?string $category,
     $kb['inline_keyboard'][] = [['text' => $textbotlang['keyboard']['backToPreviousMenu'], 'callback_data' => $backCallback]];
     return json_encode($kb);
 }
+function &idle_notice_cache(): array
+{
+    static $cache = [];
+    return $cache;
+}
+function idle_notice_preload(array $keys): void
+{
+    global $pdo;
+    $cache = &idle_notice_cache();
+    foreach (array_chunk(array_values(array_unique($keys)), 500) as $chunk) {
+        $stmt = $pdo->prepare("SELECT * FROM idle_notice_state WHERE item_key IN (" . implode(',', array_fill(0, count($chunk), '?')) . ")");
+        $stmt->execute($chunk);
+        $found = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $cache[$row['item_key']] = $row;
+            $found[$row['item_key']] = true;
+        }
+        foreach ($chunk as $key) {
+            if (!isset($found[$key])) {
+                $cache[$key] = false;
+            }
+        }
+    }
+}
+function idle_notice_cleanup(): void
+{
+    global $pdo;
+    $last = $pdo->query("SELECT changed_at FROM idle_notice_state WHERE item_key = '_cleanup'")->fetchColumn();
+    if ($last !== false && time() - (int) $last < 86400) {
+        return;
+    }
+    $pdo->prepare("INSERT INTO idle_notice_state (item_key,changed_at) VALUES ('_cleanup',?) ON DUPLICATE KEY UPDATE changed_at = VALUES(changed_at)")->execute([time()]);
+    $ids = [];
+    foreach ($pdo->query("SELECT item_key FROM idle_notice_state WHERE item_key LIKE 'inv:%'")->fetchAll(PDO::FETCH_COLUMN) as $key) {
+        $ids[substr($key, 4)] = $key;
+    }
+    foreach (array_chunk(array_keys($ids), 500) as $chunk) {
+        $stmt = $pdo->prepare("SELECT id_invoice FROM invoice WHERE id_invoice IN (" . implode(',', array_fill(0, count($chunk), '?')) . ") AND Status NOT IN ('removebyadmin', 'removeTime', 'removevolume', 'removebyuser', 'Unsuccessful')");
+        $stmt->execute($chunk);
+        $live = array_flip(array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
+        foreach ($chunk as $id) {
+            if (!isset($live[(string) $id])) {
+                $pdo->prepare("DELETE FROM idle_notice_state WHERE item_key = ?")->execute([$ids[$id]]);
+            }
+        }
+    }
+}
+function idle_notice_due(string $key, int $usedBytes, ?int $idleSinceTs = null): ?int
+{
+    global $pdo;
+    $days = max(1, (int) config_get('setting', 'idle_notice_days', 7));
+    $repeat = max(0, (int) config_get('setting', 'idle_notice_repeat', 0));
+    $now = time();
+    $cache = &idle_notice_cache();
+    if (array_key_exists($key, $cache)) {
+        $row = $cache[$key];
+    } else {
+        $row = $pdo->prepare("SELECT * FROM idle_notice_state WHERE item_key = ?");
+        $row->execute([$key]);
+        $row = $row->fetch(PDO::FETCH_ASSOC);
+    }
+    unset($cache[$key]);
+    if (!$row) {
+        $start = $idleSinceTs ? min($idleSinceTs, $now) : $now;
+        $pdo->prepare("INSERT INTO idle_notice_state (item_key,last_bytes,changed_at) VALUES (?,?,?)")->execute([$key, $usedBytes, $start]);
+        $row = ['last_bytes' => $usedBytes, 'changed_at' => $start, 'notice_at' => 0, 'notice_count' => 0];
+    } elseif ($usedBytes != (int) $row['last_bytes']) {
+        $pdo->prepare("UPDATE idle_notice_state SET last_bytes = ?, changed_at = ?, notice_at = 0, notice_count = 0 WHERE item_key = ?")->execute([$usedBytes, $now, $key]);
+        return null;
+    }
+    $changedAt = $idleSinceTs !== null ? max((int) $row['changed_at'], min($idleSinceTs, $now)) : (int) $row['changed_at'];
+    if ((int) $row['notice_count'] > 0 && $changedAt > (int) $row['notice_at']) {
+        $pdo->prepare("UPDATE idle_notice_state SET notice_at = 0, notice_count = 0, changed_at = ? WHERE item_key = ?")->execute([$changedAt, $key]);
+        $row['notice_count'] = 0;
+    }
+    $idleDays = intdiv($now - $changedAt, 86400);
+    if ($idleDays < $days)
+        return null;
+    if ((int) $row['notice_count'] > 0) {
+        if ($repeat == 0 || $now - (int) $row['notice_at'] < $repeat * 86400)
+            return null;
+    }
+    return $idleDays;
+}
+
+function idle_notice_mark_sent(string $key): void
+{
+    global $pdo;
+    $cache = &idle_notice_cache();
+    unset($cache[$key]);
+    $pdo->prepare("UPDATE idle_notice_state SET notice_at = ?, notice_count = notice_count + 1 WHERE item_key = ?")->execute([time(), $key]);
+}
+
+function idle_notice_text(array $lang, string $serviceName, int $idleDays): string
+{
+    $setting = config_all('setting');
+    $n = $lang['users']['notify'];
+    $text = sprintf($n['idleNotice'], $serviceName, $idleDays);
+    $support = trim((string) ($setting['id_support'] ?? ''));
+    if ($support !== '') {
+        $text .= sprintf($n['idleNoticeSupport'], '@' . ltrim($support, '@'));
+    }
+    return $text . $n['idleNoticeNote'];
+}
