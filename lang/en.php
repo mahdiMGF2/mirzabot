@@ -1578,6 +1578,8 @@ Number of products sold: %s
 🛍 Product: %s
 💸 Amount: %s Toman
 🧑‍💼 Admin: <code>%s</code>',
+                        'productNotForPanel' => '❌ This product is not defined for the selected panel. Pick one of this panel\'s products from the buttons.',
+                        'productNotFound' => '❌ No product with this name was found.',
                         'stepFour' => '📌 Send the product name.',
                         'stepThree' => '📌 Select the config location.',
                         'stepTwo' => '📌 Send the user\'s config username.',

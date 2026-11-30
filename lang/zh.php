@@ -1578,6 +1578,8 @@ n2',
 🛍 产品：%s
 💸 金额：%s 土曼
 🧑‍💼 管理员：<code>%s</code>',
+                        'productNotForPanel' => '❌ 所选面板未设置此产品。请通过按钮选择该面板的产品。',
+                        'productNotFound' => '❌ 未找到该名称的产品。',
                         'stepFour' => '📌 请发送产品名称。',
                         'stepThree' => '📌 请选择配置位置。',
                         'stepTwo' => '📌 请发送该用户的配置用户名。',
