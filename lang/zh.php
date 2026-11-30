@@ -665,6 +665,8 @@ https://t.me/%s?start=%s',
                 'extend' => [
                         'typeLimited' => '限量',
                         'typeUnlimited' => '不限量',
+                        'typeTimed' => '限时',
+                        'typeNoExpiry' => '无到期',
                         'typeChangeWarning' => '⚠️ 注意：您的服务类型将从“%s”变为“%s”。
 这会完全重置流量和时间，剩余部分不会转入新周期。
 如果想保留剩余流量或时间，请续费当前类型，或购买新服务。
