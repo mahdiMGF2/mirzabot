@@ -37,6 +37,13 @@ class ServiceMonitor
         if ($invoices == false)
             return;
         $stmtCron = $this->pdo->prepare("UPDATE invoice SET time_cron = ? WHERE id_invoice = ?");
+        if (!empty($this->status_cron['idle'])) {
+            try {
+                idle_notice_preload(array_map(fn($row) => 'inv:' . $row['id_invoice'], $invoices));
+            } catch (Throwable $e) {
+                error_log('idle notice preload: ' . $e->getMessage());
+            }
+        }
         foreach ($invoices as $invoice) {
             if ($invoice['time_cron'] != null && (time() - $invoice['time_cron']) < 1600)
                 continue;
@@ -63,8 +70,20 @@ class ServiceMonitor
                 $this->shouldRemoveServiceـvolume($data['invoice'], $data['user'], $data['userData'], $invoice['username']);
             if ($data['panel']['inboundstatus'] == "oninbounddisable" && $data['panel']['type'] == "marzban" && $data['panel']['version_panel'] != "1")
                 $this->active_inbound_expire($data['invoice'], $data['userData'], $data['panel']);
-            if (!empty($this->status_cron['idle']))
-                $this->checkIdle($data['invoice'], $data['user'], $data['userData'], $invoice['username']);
+            if (!empty($this->status_cron['idle'])) {
+                try {
+                    $this->checkIdle($data['invoice'], $data['user'], $data['userData'], $invoice['username']);
+                } catch (Throwable $e) {
+                    error_log('idle notice: ' . $e->getMessage());
+                }
+            }
+        }
+        if (!empty($this->status_cron['idle'])) {
+            try {
+                idle_notice_cleanup();
+            } catch (Throwable $e) {
+                error_log('idle notice cleanup: ' . $e->getMessage());
+            }
         }
         if ($this->idleSent > 0) {
             $this->sendReportNotification(sprintf($this->textBotLang['users']['notify']['idleReport'], $this->idleSent) . "\n\n" . implode("\n", array_slice($this->idleLines, 0, 40)));
@@ -249,16 +268,15 @@ class ServiceMonitor
         }
     }
 
+    private const IDLE_MAX_PER_RUN = 30;
     private int $idleSent = 0;
     private array $idleLines = [];
 
-    // Reminder for an active service whose traffic has not changed for the configured number of days.
     private function checkIdle($invoice, $user, $userData, $username)
     {
         if (($userData['status'] ?? '') != 'active')
             return;
         $key = 'inv:' . $invoice['id_invoice'];
-        // If the panel reports when the client was last online, that counts as use (3x-ui, Marzban, ...); the traffic counter is the fallback.
         $online = $userData['online_at'] ?? null;
         $onlineTs = null;
         if ($online === 'online') {
@@ -268,7 +286,7 @@ class ServiceMonitor
             $onlineTs = $parsed !== false ? min($parsed, time()) : null;
         }
         $idleDays = idle_notice_due($key, (int) ($userData['used_traffic'] ?? 0), $onlineTs);
-        if ($idleDays === null)
+        if ($idleDays === null || $this->idleSent >= self::IDLE_MAX_PER_RUN)
             return;
         $message = idle_notice_text($this->textBotLang, $username, $idleDays);
         $this->send_notifactions($invoice, $user, $message, false, $invoice['bottype']);
