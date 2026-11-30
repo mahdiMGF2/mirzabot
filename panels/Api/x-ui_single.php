@@ -16,7 +16,6 @@ function get_clinets($username, $panel)
     $response = $req->get();
     return $response;
 }
-// Inbound ids that really exist on the panel right now, or null when the list cannot be read.
 function xui_existing_inbound_ids($panel)
 {
     $req = new CurlRequest(rtrim($panel['url_panel'], '/') . '/panel/api/inbounds/list');
@@ -38,34 +37,53 @@ function xui_existing_inbound_ids($panel)
     }
     return $ids;
 }
-// Tell the admins (at most once a day per panel and inbound) that a configured inbound no longer exists.
 function xui_notify_missing_inbounds($panel, array $missing)
 {
     try {
-        $file = __DIR__ . '/../../storage/missing_inbounds.json';
-        $seen = is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: array()) : array();
-        $today = date('Y-m-d');
-        $fresh = array();
-        foreach ($missing as $id) {
-            $key = $panel['name_panel'] . '#' . $id;
-            if (($seen[$key] ?? '') !== $today) {
-                $fresh[] = $id;
-                $seen[$key] = $today;
-            }
-        }
-        if (!$fresh) {
+        $group = config_get('setting', 'Channel_Report', '');
+        if (!$group) {
             return;
         }
-        @file_put_contents($file, json_encode($seen));
-        $group = config_get('setting', 'Channel_Report', '');
-        if ($group) {
+        $file = __DIR__ . '/../../storage/missing_inbounds.json';
+        $fh = @fopen($file, 'c+');
+        if (!$fh) {
+            return;
+        }
+        if (!flock($fh, LOCK_EX | LOCK_NB)) {
+            fclose($fh);
+            return;
+        }
+        try {
+            $seen = json_decode((string) stream_get_contents($fh), true) ?: array();
+            $today = date('Y-m-d');
+            $fresh = array();
+            foreach ($missing as $id) {
+                if (($seen[$panel['name_panel'] . '#' . $id] ?? '') !== $today) {
+                    $fresh[] = $id;
+                }
+            }
+            if (!$fresh) {
+                return;
+            }
             $textbotlang = languagechange();
-            telegram('sendmessage', array(
+            $res = telegram('sendmessage', array(
                 'chat_id' => $group,
                 'message_thread_id' => config_get('topic', 'errorreport'),
-                'text' => sprintf($textbotlang['Admin']['reportgroup']['xuiMissingInbound'], $panel['name_panel'], implode(', ', $fresh)),
+                'text' => sprintf($textbotlang['Admin']['reportgroup']['xuiMissingInbound'], htmlspecialchars((string) $panel['name_panel']), implode(', ', $fresh)),
                 'parse_mode' => 'HTML',
             ));
+            if (is_array($res) && !empty($res['ok'])) {
+                foreach ($fresh as $id) {
+                    $seen[$panel['name_panel'] . '#' . $id] = $today;
+                }
+                ftruncate($fh, 0);
+                rewind($fh);
+                fwrite($fh, json_encode($seen));
+                fflush($fh);
+            }
+        } finally {
+            flock($fh, LOCK_UN);
+            fclose($fh);
         }
     } catch (Throwable $e) {
         error_log('xui missing inbound notice failed: ' . $e->getMessage());
@@ -108,11 +126,6 @@ function addClient($panel, $usernameac, $Expire, $subId, $Total, $inboundid, $na
     if (intval($limitIp) > 0) {
         $data["limitIp"] = intval($limitIp);
     }
-    $config = array(
-        "inboundIds" => json_decode($inboundid, true),
-        'client' => $data
-    );
-    $configpanel = json_encode($config, true);
     $inboundIds = json_decode($inboundid, true);
     $url = $panel['url_panel'] . '/panel/api/clients/add';
     $headers = array(
@@ -126,8 +139,6 @@ function addClient($panel, $usernameac, $Expire, $subId, $Total, $inboundid, $na
         return $req->post(json_encode(array("inboundIds" => $ids, 'client' => $data), true));
     };
     $response = $send($inboundIds);
-    // Only when the panel refused the request, look for inbounds that were deleted on the panel:
-    // create the account on the ones that still exist and tell the admins about the rest.
     $body = json_decode((string) ($response['body'] ?? ''), true);
     $failed = !empty($response['error']) || ($response['status'] ?? 0) != 200 || !is_array($body) || empty($body['success']);
     if ($failed && is_array($inboundIds) && $inboundIds) {
