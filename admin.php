@@ -3793,6 +3793,17 @@ elseif ($datain == "systemsms") {
     $pay = $ctx['payment'];
     $inv = $ctx['invoice'];
     $serviceNote = '';
+    $walletNote = '';
+    $revertClaim = function () use ($pdo, $id) {
+        $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = ? AND payment_Status = 'reversed'")->execute([$id]);
+        clearSelectCache('payment_report');
+    };
+    $walletResult = payment_wallet_move($pay['id_user'], $ctx['wallet_cancel']);
+    if ($walletResult === 'low') {
+        $revertClaim();
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['fixAbortLow'], $keyboardadmin, 'HTML');
+        return;
+    }
     if ($ctx['service_live']) {
         $DataUserOut = $ManagePanel->DataUser($inv['Service_location'], $inv['username']);
         $gone = isset($DataUserOut['msg']) && $DataUserOut['msg'] == "User not found";
@@ -3811,9 +3822,13 @@ elseif ($datain == "systemsms") {
             }
         }
         if (!$panelOk) {
-            $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = ? AND payment_Status = 'reversed'")->execute([$id]);
-            clearSelectCache('payment_report');
-            sendmessage($from_id, $textbotlang['Admin']['Payment']['fixPanelFailed'], $keyboardadmin, 'HTML');
+            $undoNote = '';
+            if ($walletResult === 'ok' && payment_wallet_move($pay['id_user'], -$ctx['wallet_cancel']) !== 'ok') {
+                error_log("payment fix {$id}: the wallet change of " . $ctx['wallet_cancel'] . " could not be undone after a panel failure");
+                $undoNote = "\n" . sprintf($textbotlang['Admin']['Payment']['fixWalletUndoFailed'], ($ctx['wallet_cancel'] > 0 ? '+' : '-') . number_format(abs($ctx['wallet_cancel'])));
+            }
+            $revertClaim();
+            sendmessage($from_id, $textbotlang['Admin']['Payment']['fixPanelFailed'] . $undoNote, $keyboardadmin, 'HTML');
             return;
         }
         if ($ctx['type'] === 'buy') {
@@ -3825,14 +3840,10 @@ elseif ($datain == "systemsms") {
             $serviceNote = sprintf($textbotlang['Admin']['Payment']['fixDoneDisabled'], $inv['username']);
         }
     }
-    $walletNote = '';
-    $walletResult = payment_wallet_move($pay['id_user'], $ctx['wallet_cancel']);
     if ($walletResult === 'ok') {
         $walletNote = sprintf($textbotlang['Admin']['Payment']['fixDoneWallet'], ($ctx['wallet_cancel'] > 0 ? '+' : '-') . number_format(abs($ctx['wallet_cancel'])));
-    } elseif ($walletResult === 'low') {
-        $walletNote = $textbotlang['Admin']['Payment']['fixWalletLow'];
     }
-    update("payment_report", "dec_not_confirmed", trim(($pay['dec_not_confirmed'] ?? '') . "\n" . sprintf($textbotlang['Admin']['Payment']['fixLogCancel'], $from_id)), "id_order", $id);
+    update("payment_report", "dec_not_confirmed", trim(($pay['dec_not_confirmed'] ?? '') . "\n" . sprintf($textbotlang['Admin']['Payment']['fixLogCancel'], $from_id) . " [wallet=" . $walletResult . ", service=" . ($ctx['service_live'] ? $ctx['type'] : 'none') . "]"), "id_order", $id);
     $payUser = select("user", "*", "id", $pay['id_user'], "select");
     if ($notifyUser) {
         sendmessage($pay['id_user'], sprintf($textbotlang['users']['Balance']['paymentReversedNotice'], $id, number_format(intval($pay['price']))), null, 'HTML');
@@ -3856,7 +3867,7 @@ elseif ($datain == "systemsms") {
     step('payfixamount', $from_id);
     sendmessage($from_id, $textbotlang['Admin']['Payment']['fixAskAmount'], $backadmin, 'HTML');
 } elseif ($user['step'] == "payfixamount" && $adminrulecheck['rule'] == "administrator") {
-    if (!ctype_digit($text) || intval($text) <= 0) {
+    if (!ctype_digit($text) || intval($text) <= 0 || strlen($text) > 11) {
         sendmessage($from_id, $textbotlang['Admin']['Balance']['invalidPrice'], $backadmin, 'HTML');
         return;
     }
@@ -3879,13 +3890,13 @@ elseif ($datain == "systemsms") {
         ? sprintf($textbotlang['Admin']['Payment']['fixPlanWalletAdd'], number_format($delta))
         : sprintf($textbotlang['Admin']['Payment']['fixPlanWalletDeduct'], number_format(-$delta));
     $rows = [
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletNotify'], 'callback_data' => "payfixamtgo_11"]],
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletSilent'], 'callback_data' => "payfixamtgo_10"]],
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordNotify'], 'callback_data' => "payfixamtgo_01"]],
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordSilent'], 'callback_data' => "payfixamtgo_00"]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletNotify'], 'callback_data' => "payfixamtgo_11_" . $oldAmount]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletSilent'], 'callback_data' => "payfixamtgo_10_" . $oldAmount]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordNotify'], 'callback_data' => "payfixamtgo_01_" . $oldAmount]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordSilent'], 'callback_data' => "payfixamtgo_00_" . $oldAmount]],
     ];
     sendmessage($from_id, sprintf($textbotlang['Admin']['Payment']['fixConfirmAmount'], $ctx['payment']['id_order'], number_format($oldAmount), number_format($newAmount), $walletLine . "\n" . $textbotlang['Admin']['Payment']['fixNoteCashback']), json_encode(['inline_keyboard' => $rows]), 'HTML');
-} elseif (preg_match('/^payfixamtgo_([01])([01])$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
+} elseif (preg_match('/^payfixamtgo_([01])([01])_(\d+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
     $applyWallet = $dataget[1] === '1';
     $notifyUser = $dataget[2] === '1';
     $id = $user['Processing_value'];
@@ -3896,9 +3907,13 @@ elseif ($datain == "systemsms") {
         return;
     }
     $pay = $ctx['payment'];
-    $oldAmount = intval($pay['price']);
+    $oldAmount = intval($dataget[3]);
+    if (intval($pay['price']) !== $oldAmount) {
+        telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => $textbotlang['Admin']['Payment']['fixAmountChanged'], 'show_alert' => true, 'cache_time' => 5]);
+        return;
+    }
     $claim = $pdo->prepare("UPDATE payment_report SET price = ? WHERE id_order = ? AND payment_Status = 'paid' AND price = ?");
-    $claim->execute([$newAmount, $id, $pay['price']]);
+    $claim->execute([$newAmount, $id, $oldAmount]);
     clearSelectCache('payment_report');
     if ($claim->rowCount() === 0) {
         telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => $textbotlang['Admin']['Payment']['fixNotPaid'], 'show_alert' => true, 'cache_time' => 5]);

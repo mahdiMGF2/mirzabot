@@ -1136,10 +1136,6 @@ function claimPaymentPaid($order_id)
     return $stmt->rowCount() >= 1;
 }
 
-// Admin correction of an approved payment (cancel it or fix its amount).
-// Describes what the payment did: a wallet top-up, or the direct payment of a purchase/renewal/extra.
-// wallet_cancel: wallet change that undoes the payment (+ refund to the user, - take back from the user);
-// it is 0 when the linked service is already gone, because the wallet cannot be derived safely then.
 function payment_fix_context($order_id)
 {
     $pay = select("payment_report", "*", "id_order", $order_id, "select");
@@ -1167,7 +1163,6 @@ function payment_fix_context($order_id)
     return $ctx;
 }
 
-// Text lines describing what cancelling an approved payment will do.
 function payment_fix_plan_lines($ctx)
 {
     global $textbotlang;
@@ -1189,7 +1184,6 @@ function payment_fix_plan_lines($ctx)
     return implode("\n", $lines);
 }
 
-// Moves money in the user's wallet. Returns 'none' (nothing to do), 'ok' or 'low' (not enough balance, nothing changed).
 function payment_wallet_move($userId, $delta)
 {
     $delta = intval($delta);
