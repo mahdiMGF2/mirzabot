@@ -1420,12 +1420,13 @@ In this section you can view unapproved payments and approve or reject them.
 🔹 Whitelist only: only whitelisted users\' receipts are confirmed automatically.
 
 ⏳ The delay is set in the auto-confirm time setting.
-⚠️ This only works while "confirm receipts without checking" is on.',
+⚠️ This only works while "confirm receipts without checking" is on.
+
+ℹ️ In whitelist mode, if the list is empty nobody is confirmed automatically.',
                         'autoModeNameBlack' => 'Everyone except the blacklist',
                         'autoModeNameWhite' => 'Whitelist only',
                         'autoModeSwitchToWhite' => '🔁 Switch to: Whitelist only',
                         'autoModeSwitchToBlack' => '🔁 Switch to: Everyone except the blacklist',
-                        'autoModeChanged' => '✅ Auto-confirm mode changed: %s',
                         'askWhiteUserId' => 'Send the numeric ID of the user to add to the whitelist.',
                         'whiteAdded' => '✅ The user was added to the whitelist.',
                         'whiteAlready' => '⚠️ This user is already on the whitelist.',

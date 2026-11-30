@@ -620,6 +620,18 @@ function pay_user_list_save(string $name, array $list): void
 {
     config_set('pay', $name, json_encode(array_values(array_unique(array_map('strval', $list)))));
 }
+function pay_user_lists_locked(callable $fn)
+{
+    global $pdo;
+    $got = (int) $pdo->query("SELECT GET_LOCK('paysetting_auto_lists', 5)")->fetchColumn();
+    try {
+        return $fn();
+    } finally {
+        if ($got === 1) {
+            $pdo->query("SELECT RELEASE_LOCK('paysetting_auto_lists')");
+        }
+    }
+}
 function card_autoconfirm_mode(): string
 {
     return config_get('pay', 'autoconfirm_mode') === 'whitelist' ? 'whitelist' : 'blacklist';

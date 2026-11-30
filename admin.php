@@ -93,7 +93,7 @@ if ($adminrulecheck['rule'] != "administrator") {
         "limitusertest_", "lowbalanceuser_", "manageinvoice_", "manageuser_", "next_pageinvoice_", "next_pageuseragent_",
         "previous_pageinvoice_", "previous_pageuseragent_", "reject_pay_", "removeaffiliate-", "removeaffiliateuser-", "removebotsell_",
         "removefull-", "removehide_", "removeservice-", "removeserviceandback-", "sendmessageuser_", "settimepricesrc_", "setvolumesrc_",
-        "showcarduser-", "autowl_", "autobl_", "statuscronuser-", "unbanuserr_", "unverify-", "updateinfouser_", "verify_", "vieworderuser_", "viewpaymentuser_",
+        "showcarduser-", "statuscronuser-", "unbanuserr_", "unverify-", "updateinfouser_", "verify_", "vieworderuser_", "viewpaymentuser_",
     ];
     $limitedRoleSteps = [
         "GetusernameconfigAndOrdedrs", "addbalancemanual", "addbalanceuser", "addbalanceusercurrent", "adddecriptionblock", "get_number_limit",
@@ -5072,21 +5072,28 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $shopkeyboard, 'HTML');
     config_set('shop', "minbalancebuybulk", $text);
     step('home', $from_id);
-} elseif (preg_match('/^auto(wl|bl)_(\w+)$/', $datain, $dataget) && ($adminrulecheck['rule'] == "administrator" || $adminrulecheck['rule'] == "Seller")) {
+} elseif (preg_match('/^auto(wl|bl)_(\w+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
     $white = $dataget[1] == 'wl';
     $target = $dataget[2];
+    if (!rowExists("user", "id", $target)) {
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['userNotFound'], null, 'HTML');
+        return;
+    }
     $same = $white ? 'Whitelist_auto_cart' : 'Exception_auto_cart';
     $other = $white ? 'Exception_auto_cart' : 'Whitelist_auto_cart';
-    $sameList = pay_user_list($same);
-    if (in_array($target, $sameList, true)) {
-        pay_user_list_save($same, array_values(array_diff($sameList, [$target])));
-        sendmessage($from_id, $textbotlang['Admin']['Payment'][$white ? 'autoWlRemoved' : 'autoBlRemoved'], null, 'HTML');
-    } else {
+    $added = pay_user_lists_locked(function () use ($same, $other, $target) {
+        $sameList = pay_user_list($same);
+        if (in_array($target, $sameList, true)) {
+            pay_user_list_save($same, array_values(array_diff($sameList, [$target])));
+            return false;
+        }
         $sameList[] = $target;
         pay_user_list_save($same, $sameList);
         pay_user_list_save($other, array_values(array_diff(pay_user_list($other), [$target])));
-        sendmessage($from_id, $textbotlang['Admin']['Payment'][$white ? 'autoWlAdded' : 'autoBlAdded'], null, 'HTML');
-    }
+        return true;
+    });
+    $resultKey = $white ? ($added ? 'autoWlAdded' : 'autoWlRemoved') : ($added ? 'autoBlAdded' : 'autoBlRemoved');
+    sendmessage($from_id, $textbotlang['Admin']['Payment'][$resultKey], null, 'HTML');
 } elseif (preg_match('/showcarduser-(.*)/', $datain, $dataget)) {
     $id_user = $dataget[1];
     sendmessage($id_user, $textbotlang['users']['Balance']['cardEnabledNotice'], null, 'HTML');
@@ -9493,25 +9500,37 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
         sendmessage($from_id, $textbotlang['Admin']['Payment']['userNotFound'], $backadmin, 'HTML');
         return;
     }
-    $whiteList = pay_user_list('Whitelist_auto_cart');
-    if (in_array($text, $whiteList, true)) {
+    $addedWhite = pay_user_lists_locked(function () use ($text) {
+        $whiteList = pay_user_list('Whitelist_auto_cart');
+        if (in_array($text, $whiteList, true)) {
+            return false;
+        }
+        $whiteList[] = $text;
+        pay_user_list_save('Whitelist_auto_cart', $whiteList);
+        return true;
+    });
+    if (!$addedWhite) {
         sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteAlready'], $backadmin, 'HTML');
         return;
     }
-    $whiteList[] = $text;
-    pay_user_list_save('Whitelist_auto_cart', $whiteList);
     sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteAdded'], $Exception_auto_cart_keyboard, 'HTML');
     step("home", $from_id);
 } elseif ($text == $textbotlang['keyboard']['removeWhiteUser']) {
     sendmessage($from_id, $textbotlang['Admin']['Payment']['askRemoveWhiteId'], $backadmin, 'HTML');
     step("getidWhiteremove", $from_id);
 } elseif ($user['step'] == "getidWhiteremove") {
-    $whiteList = pay_user_list('Whitelist_auto_cart');
-    if (!in_array($text, $whiteList, true)) {
+    $removedWhite = pay_user_lists_locked(function () use ($text) {
+        $whiteList = pay_user_list('Whitelist_auto_cart');
+        if (!in_array($text, $whiteList, true)) {
+            return false;
+        }
+        pay_user_list_save('Whitelist_auto_cart', array_values(array_diff($whiteList, [$text])));
+        return true;
+    });
+    if (!$removedWhite) {
         sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteNotIn'], $backadmin, 'HTML');
         return;
     }
-    pay_user_list_save('Whitelist_auto_cart', array_values(array_diff($whiteList, [$text])));
     sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteRemoved'], $Exception_auto_cart_keyboard, 'HTML');
     step("home", $from_id);
 } elseif ($text == $textbotlang['keyboard']['showWhiteList']) {

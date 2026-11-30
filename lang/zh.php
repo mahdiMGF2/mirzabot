@@ -1420,12 +1420,13 @@ n2',
 🔹 仅白名单：只有白名单用户的回执会自动确认。
 
 ⏳ 等待时间在自动确认时间设置中配置。
-⚠️ 仅在开启“无需检查直接确认回执”时有效。',
+⚠️ 仅在开启“无需检查直接确认回执”时有效。
+
+ℹ️ 在白名单模式下，如果名单为空，则不会自动确认任何人。',
                         'autoModeNameBlack' => '除黑名单外所有人',
                         'autoModeNameWhite' => '仅白名单',
                         'autoModeSwitchToWhite' => '🔁 切换为：仅白名单',
                         'autoModeSwitchToBlack' => '🔁 切换为：除黑名单外所有人',
-                        'autoModeChanged' => '✅ Auto-confirm mode changed: %s',
                         'askWhiteUserId' => '请发送要加入白名单的用户数字ID。',
                         'whiteAdded' => '✅ 已将用户加入白名单。',
                         'whiteAlready' => '⚠️ 该用户已在白名单中。',
