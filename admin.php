@@ -85,11 +85,11 @@ if ($adminrulecheck['rule'] != "administrator") {
         $textbotlang['Admin']['backMenuBtn'],
         $textbotlang['Admin']['btnKeyboard']['manageUser'],
     ]);
-    $limitedRoleCallbacks = ["admin", "agentlistusers", "alllistusers", "backlistuser", "balanceuserlist", "cartuserlist", "extadminmanual", "listrefral", "searchorder", "searchuser", "stat_all_bot", "zerobalance"];
+    $limitedRoleCallbacks = ["admin", "agentlistusers", "alllistusers", "backlistuser", "balanceuserlist", "cartuserlist", "extadminpay", "listrefral", "searchorder", "searchuser", "stat_all_bot", "zerobalance"];
     $limitedRoleCallbackPrefixes = [
         "Confirm_pay_", "Response_", "acceptblock_", "addbalamceuser_", "addbalanceuser_", "affiliates-", "agenttypshowlist_",
         "banuserlist_", "blockuserfake_", "carduserhide-", "changeloclimitbyuser_", "changestatusadmin_", "confirmaccountdisableadmin_",
-        "confirmchannel-", "confirmnumber_", "confirmremovefulls-", "confirmserivceadmin-", "disableconfig-", "extendadmin_", "hidepanel_",
+        "confirmchannel-", "confirmnumber_", "confirmremovefulls-", "confirmserivceadmin-", "disableconfig-", "extadminplan_", "extendadmin_", "hidepanel_",
         "limitusertest_", "lowbalanceuser_", "manageinvoice_", "manageuser_", "next_pageinvoice_", "next_pageuseragent_",
         "previous_pageinvoice_", "previous_pageuseragent_", "reject_pay_", "removeaffiliate-", "removeaffiliateuser-", "removebotsell_",
         "removefull-", "removehide_", "removeservice-", "removeserviceandback-", "sendmessageuser_", "settimepricesrc_", "setvolumesrc_",
@@ -98,7 +98,7 @@ if ($adminrulecheck['rule'] != "administrator") {
     $limitedRoleSteps = [
         "GetusernameconfigAndOrdedrs", "addbalancemanual", "addbalanceuser", "addbalanceusercurrent", "adddecriptionblock", "get_number_limit",
         "getlimitchangenewbyuser", "getmessageAsAdmin", "getpanelhidebotsaz", "getpricetimesrc", "getpricevolumesrc", "getremovehidepanel",
-        "gettimecustomvolomforextendadmin", "getuserhide", "getvolumecustomuserforextendadmin", "reject-dec", "sendmessagetext",
+        "getuserhide", "reject-dec", "sendmessagetext",
         "sendmessagetid", "show_info",
     ];
     $isAdminButtonText = in_array($text, $textbotlang['keyboard'], true) || in_array($text, $textbotlang['Admin']['btnKeyboard'], true);
@@ -7557,18 +7557,25 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     update("user", "Processing_value_one", $nameloc['id_invoice'], "id", $from_id);
     savedata("clear", "id_invoice", $nameloc['id_invoice']);
     $owner = select("user", "*", "id", $nameloc['id_user'], "select");
-    if (!is_array($owner) || $adminrulecheck['rule'] != "administrator") {
+    $isAdminRole = $adminrulecheck['rule'] == "administrator";
+    if (!is_array($owner)) {
+        if (!$isAdminRole) {
+            sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+            return;
+        }
         sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
         step('gettimecustomvolomforextendadmin', $from_id);
         return;
     }
-    $planrows = admin_extend_plans($nameloc, $owner);
-    $introtext = sprintf($textbotlang['Admin']['order'][empty($planrows) ? 'extAdminNoPlan' : 'extAdminPickPlan'], number_format($owner['Balance']));
-    $planrows[] = [['text' => $textbotlang['Admin']['order']['extAdminManualBtn'], 'callback_data' => 'extadminmanual']];
-    $planrows[] = [['text' => $textbotlang['keyboard']['backToMainMenu2'], 'callback_data' => 'backuser']];
+    $planrows = admin_extend_plans($nameloc, $owner, !$isAdminRole);
+    $introtext = sprintf($textbotlang['Admin']['order'][empty($planrows) ? ($isAdminRole ? 'extAdminNoPlan' : 'extAdminNoPlanLimited') : 'extAdminPickPlan'], number_format($owner['Balance']));
+    if ($isAdminRole) {
+        $planrows[] = [['text' => $textbotlang['Admin']['order']['extAdminManualBtn'], 'callback_data' => 'extadminmanual']];
+    }
+    $planrows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]];
     step('home', $from_id);
     sendmessage($from_id, $introtext, json_encode(['inline_keyboard' => $planrows]), 'HTML');
-} elseif ($datain == "extadminmanual") {
+} elseif ($adminrulecheck['rule'] == "administrator" && $datain == "extadminmanual") {
     $userdate = json_decode((string) $user['Processing_value'], true);
     if (empty($userdate['id_invoice'])) {
         sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
@@ -7577,7 +7584,7 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     deletemessage($from_id, $message_id);
     sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
     step('gettimecustomvolomforextendadmin', $from_id);
-} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminplan_(.*)/', $datain, $dataget)) {
+} elseif (preg_match('/^extadminplan_(.*)/', $datain, $dataget)) {
     $userdate = json_decode((string) $user['Processing_value'], true);
     $nameloc = !empty($userdate['id_invoice']) ? select("invoice", "*", "id_invoice", $userdate['id_invoice'], "select") : false;
     $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
@@ -7597,15 +7604,14 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     $planTime = intval($planproduct['Service_time']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Service_time'];
     $planVolume = intval($planproduct['Volume_constraint']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Volume_constraint'];
     $planconfirmtext = sprintf($textbotlang['Admin']['order']['extAdminConfirm'], $nameloc['username'], $planproduct['name_product'], $planTime, $planVolume, number_format($quote['price']), number_format($quote['cashback']), number_format($quote['charge']), number_format($owner['Balance']));
-    $planconfirmkeyboard = json_encode([
-        'inline_keyboard' => [
-            [['text' => $textbotlang['Admin']['order']['extAdminConfirmBtn'], 'callback_data' => 'extadminpay']],
-            [['text' => $textbotlang['Admin']['order']['extAdminFreeBtn'], 'callback_data' => 'extadminfree']],
-            [['text' => $textbotlang['keyboard']['backToMainMenu2'], 'callback_data' => 'backuser']],
-        ]
-    ]);
+    $planconfirmrows = [[['text' => $textbotlang['Admin']['order']['extAdminConfirmBtn'], 'callback_data' => 'extadminpay']]];
+    if ($adminrulecheck['rule'] == "administrator") {
+        $planconfirmrows[] = [['text' => $textbotlang['Admin']['order']['extAdminFreeBtn'], 'callback_data' => 'extadminfree']];
+    }
+    $planconfirmrows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]];
+    $planconfirmkeyboard = json_encode(['inline_keyboard' => $planconfirmrows]);
     Editmessagetext($from_id, $message_id, $planconfirmtext, $planconfirmkeyboard);
-} elseif ($adminrulecheck['rule'] == "administrator" && ($datain == "extadminpay" || $datain == "extadminfree")) {
+} elseif ($datain == "extadminpay" || ($datain == "extadminfree" && $adminrulecheck['rule'] == "administrator")) {
     Editmessagetext($from_id, $message_id, $text_inline, json_encode(['inline_keyboard' => []]));
     $paid = $datain == "extadminpay";
     $userdate = json_decode((string) $user['Processing_value'], true);
@@ -7633,7 +7639,7 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     $quote = admin_extend_quote($owner, $planproduct);
     $balanceBefore = $owner['Balance'];
     if ($paid && !deductBalance($owner, $quote['charge'])) {
-        sendmessage($from_id, $textbotlang['users']['Balance']['notEnoughBalance'], null, 'HTML');
+        sendmessage($from_id, sprintf($textbotlang['Admin']['order']['extAdminLowBalance'], number_format($owner['Balance']), number_format($quote['charge'])), null, 'HTML');
         return;
     }
     try {

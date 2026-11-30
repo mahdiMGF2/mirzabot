@@ -2310,6 +2310,12 @@ Only plans that fit the user\'s balance are shown, and the plan price is deducte
                         'extAdminNoPlan' => '❌ No plan fits the user\'s wallet balance (%s Toman).
 
 You can renew the service with "Manual volume and days" without deducting from the wallet.',
+                        'extAdminNoPlanLimited' => '❌ No plan fits the user\'s wallet balance (%s Toman).
+
+Top up the user\'s wallet first.',
+                        'extAdminLowBalance' => '❌ The wallet balance of the user (%s Toman) is not enough for this renewal (%s Toman).
+
+Top up the wallet first.',
                         'extAdminManualBtn' => '✍️ Manual volume and days (no deduction)',
                         'extAdminConfirm' => '📜 Renewal invoice for service %s
 

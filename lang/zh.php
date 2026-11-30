@@ -2310,6 +2310,12 @@ support 权限级别可访问用户服务和客服消息回复部分',
                         'extAdminNoPlan' => '❌ 没有与用户钱包余额（%s 土曼）相符的套餐。
 
 您可以使用“手动流量和天数”续费，此方式不会扣除钱包余额。',
+                        'extAdminNoPlanLimited' => '❌ 没有适合用户钱包余额（%s 土曼）的套餐。
+
+请先为用户的钱包充值。',
+                        'extAdminLowBalance' => '❌ 用户钱包余额（%s 土曼）不足以支付本次续费（%s 土曼）。
+
+请先为钱包充值。',
                         'extAdminManualBtn' => '✍️ 手动流量和天数（不扣费）',
                         'extAdminConfirm' => '📜 服务 %s 的续费账单
 
