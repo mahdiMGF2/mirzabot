@@ -24,7 +24,9 @@ window.openEditModal = function (p) {
     var all = document.getElementById('selAll'), form = document.getElementById('bulkForm');
     if (!form) return;
     function rows() { return [].slice.call(document.querySelectorAll('.selRow')); }
+    function visible(tr) { return tr.style.display !== 'none' && !tr.classList.contains('pf-hide'); }
     function sync() {
+        rows().forEach(function (r) { if (r.checked && !visible(r.closest('tr'))) r.checked = false; });
         var ch = rows().filter(function (r) { return r.checked; });
         document.getElementById('selCount').textContent = ch.length;
         form.style.display = ch.length ? '' : 'none';
@@ -32,9 +34,11 @@ window.openEditModal = function (p) {
         ch.forEach(function (r) { var h = document.createElement('input'); h.type = 'hidden'; h.name = 'ids[]'; h.value = r.value; form.appendChild(h); });
     }
     document.addEventListener('change', function (e) {
-        if (e.target === all) { rows().forEach(function (r) { if (r.closest('tr').style.display !== 'none' && !r.closest('tr').classList.contains('pf-hide')) r.checked = all.checked; }); sync(); }
+        if (e.target === all) { rows().forEach(function (r) { if (visible(r.closest('tr'))) r.checked = all.checked; }); sync(); }
         else if (e.target.classList && e.target.classList.contains('selRow')) sync();
     });
+    document.addEventListener('input', function (e) { if (!form.contains(e.target)) sync(); });
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.search-clear')) setTimeout(sync, 0); });
     var opSel = document.getElementById('bulkOp'), hint = document.getElementById('bulkHint');
     function showField() {
         var op = opSel.value;
@@ -54,6 +58,8 @@ window.openEditModal = function (p) {
         sync();
     });
     form.addEventListener('submit', function (e) {
+        sync();
+        if (!form.querySelector('input[name="ids[]"]')) { e.preventDefault(); return; }
         var op = opSel.value, n = document.getElementById('selCount').textContent;
         var msg = form.getAttribute(op === 'delete' ? 'data-confirm-delete' : 'data-confirm-apply').replace('{n}', n);
         if (!confirm(msg)) e.preventDefault();

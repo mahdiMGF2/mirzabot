@@ -56,7 +56,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'bulk'
       db_query($pdo, "UPDATE product SET status_product = ? WHERE id IN ($in)", array_merge([$val === 'disable' ? 'disable' : 'active'], $ids));
     } elseif ($op === 'price_percent') {
       if (!preg_match('/^-?\d{1,3}(\.\d+)?$/', $val) || (float) $val <= -100) { $fail($bt['bulkErrPercent']); }
-      db_query($pdo, "UPDATE product SET price_product = CAST(ROUND(CAST(price_product AS DECIMAL(20,2)) * (1 + ? / 100)) AS CHAR) WHERE id IN ($in)", array_merge([(float) $val], $ids));
+      $sel = $pdo->prepare("SELECT id, price_product FROM product WHERE id IN ($in)");
+      $sel->execute($ids);
+      $upd = $pdo->prepare("UPDATE product SET price_product = ? WHERE id = ?");
+      $pdo->beginTransaction();
+      foreach ($sel->fetchAll(PDO::FETCH_ASSOC) as $priceRow) {
+        $upd->execute([(string) max(0, (int) round(floatval($priceRow['price_product']) * (1 + (float) $val / 100))), $priceRow['id']]);
+      }
+      $pdo->commit();
     } elseif ($op === 'delete') {
       db_query($pdo, "DELETE FROM product WHERE id IN ($in)", $ids);
     } else {
@@ -64,6 +71,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'bulk'
     }
     flash('success', sprintf($bt['bulkDone'], count($ids)));
   } catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+      $pdo->rollBack();
+    }
     flash('error', $bt['bulkErrPrefix'] . $e->getMessage());
   }
   header('Location: product.php');
@@ -460,6 +470,6 @@ include __DIR__ . '/inc/layout_head.php';
   </div>
 </div>
 
-<script src="js/product.js?v=2"></script>
+<script src="js/product.js?v=<?= filemtime(__DIR__ . '/js/product.js') ?>"></script>
 
 <?php include __DIR__ . '/inc/layout_foot.php'; ?>
