@@ -131,7 +131,8 @@ function links_ovira($sub_url)
     if ($decoded !== false) {
         $links = $decoded;
     }
-    return array_values(array_filter(array_map('trim', explode("\n", $links)), fn($link) => strpos($link, '://') !== false));
+    // Skip the feed's header lines (#profile-title, #profile-web-page-url and so on).
+    return array_values(array_filter(array_map('trim', explode("\n", $links)), fn($link) => $link !== '' && $link[0] !== '#' && strpos($link, '://') !== false));
 }
 // ovira_template returns the groups and inbounds a new client gets: the product's
 // template, else the panel's.
