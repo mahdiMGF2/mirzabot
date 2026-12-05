@@ -15,6 +15,7 @@ class PanelRegistry
         'rebecca' => 'Rebeca',
         'nexora' => 'Nexora',
         'wg_mate' => 'WGMate',
+        'ovira' => 'Ovira',
     ];
 
     private static $instances = [];
