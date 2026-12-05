@@ -41,14 +41,14 @@ $backmenu_register([
 ], $shopkeyboard);
 $backmenu_register([
     "get_limit", "get_agent", "get_location", "getcategory", "get_time", "get_price",
-    "gettimereset", "getnote", "endstep", "selectloc",
+    "gettimereset", "getlimitipovira", "getnote", "endstep", "selectloc",
     "getaddpricepeoduct", "getaddpricepeoductloc", "getagentaddpriceproduct",
     "getkampricepeoduct", "getkampricepeoductloc", "getlowpricepeoductloc"
 ], $keyboard_shop_manage);
 $backmenu_register(["get_name_new_category", "getremarkcategory", "removecategory", "editcategory_name"], $keyboard_Category_manage);
 $backmenu_register([
     "change_price", "change_note", "change_categroy", "change_name", "change_type_agent",
-    "change_reset_data", "change_loc_data", "change_val", "change_time",
+    "change_reset_data", "change_loc_data", "change_val", "change_time", "change_limit_ip",
     "getdatainboundproduct", "getlistpanel"
 ], $change_product);
 $backmenu_register([
@@ -764,7 +764,7 @@ if ($datain == "paygwback") {
 } elseif ($text == $textbotlang['Admin']['btnKeyboard']['addPanel'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['managepanel']['Inbound']['getPanelType'], $keyboardtypepanel, 'HTML');
 } elseif (preg_match('/^typepanel#(.+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
-    if (!in_array($dataget[1], ["marzban", "marzneshin", "pasarguard", "mirza_agent", "x-ui_single", "Manualsale", "hiddify", "WGDashboard", "ibsng", "mikrotik", "rebecca", "nexora", "wg_mate"], true)) {
+    if (!in_array($dataget[1], ["marzban", "marzneshin", "pasarguard", "mirza_agent", "x-ui_single", "Manualsale", "hiddify", "WGDashboard", "ibsng", "mikrotik", "rebecca", "nexora", "wg_mate", "ovira"], true)) {
         return;
     }
     deletemessage($from_id, $message_id);
@@ -807,7 +807,7 @@ if ($datain == "paygwback") {
         savedata("save", "username", "null");
         savedata("save", "password", "null");
         finishAddPanel();
-    } elseif (in_array($paneltype, ["WGDashboard", "x-ui_single", "mirza_agent", "rebecca", "nexora", "wg_mate"], true)) {
+    } elseif (in_array($paneltype, ["WGDashboard", "x-ui_single", "mirza_agent", "rebecca", "nexora", "wg_mate", "ovira"], true)) {
         savedata("save", "username", "null");
         sendmessage($from_id, $textbotlang['Admin']['agentbot']['askToken'], $backadmin, 'HTML');
         step('add_password_panel', $from_id);
@@ -1627,6 +1627,21 @@ elseif ($datain == "systemsms") {
         step('getnote', $from_id);
         return;
     }
+    if ($panel && $panel['type'] == "ovira") {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
+        step('getlimitipovira', $from_id);
+        return;
+    }
+    savedata("save", "data_limit_reset", "no_reset");
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
+    step('endstep', $from_id);
+} elseif ($user['step'] == "getlimitipovira") {
+    $limitIp = productDeviceLimitInput($text);
+    if ($limitIp === null) {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
+        return;
+    }
+    savedata("save", "limit_ip", $limitIp);
     savedata("save", "data_limit_reset", "no_reset");
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
@@ -1653,7 +1668,7 @@ elseif ($datain == "systemsms") {
     $stmt->bindParam(':note', $text, PDO::PARAM_STR);
     $stmt->bindParam(':hide_panel', $varhide_panel, PDO::PARAM_STR);
     $stmt->execute();
-    $pdo->prepare("UPDATE product SET display_order = id WHERE id = ?")->execute([$pdo->lastInsertId()]);
+    $pdo->prepare("UPDATE product SET display_order = id, limit_ip = ? WHERE id = ?")->execute([(int) ($userdata['limit_ip'] ?? 0), $pdo->lastInsertId()]);
     sendmessage($from_id, $textbotlang['Admin']['Product']['saveProduct'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['adminSection'] && $adminrulecheck['rule'] == "administrator") {
@@ -1905,7 +1920,16 @@ elseif ($datain == "systemsms") {
     $info_product = $__q36->fetch(PDO::FETCH_ASSOC);
     $count_invoice = select("invoice", "*", "name_product", $info_product['name_product'], "count");
     $infoproduct = sprintf($textbotlang['Admin']['Product']['editSummary'], $info_product['name_product'], $info_product['price_product'], $info_product['Volume_constraint'], $info_product['Location'], $info_product['Service_time'], $info_product['agent'], $info_product['data_limit_reset'], $info_product['note'], $info_product['category'], $count_invoice);
-    sendmessage($from_id, $infoproduct, $change_product, 'HTML');
+    $productKeyboard = $change_product;
+    $productPanel = $info_product ? select("marzban_panel", "*", "name_panel", $info_product['Location'], "select") : false;
+    if ($productPanel && $productPanel['type'] == "ovira") {
+        $limitIp = (int) ($info_product['limit_ip'] ?? 0);
+        $infoproduct .= "\n" . sprintf($textbotlang['Admin']['Product']['deviceLimitLine'], $limitIp > 0 ? $limitIp : $textbotlang['Admin']['Product']['deviceLimitUnlimited']);
+        $productKeyboard = json_decode($change_product, true);
+        array_splice($productKeyboard['keyboard'], count($productKeyboard['keyboard']) - 1, 0, [[['text' => $textbotlang['keyboard']['deviceLimit']]]]);
+        $productKeyboard = json_encode($productKeyboard);
+    }
+    sendmessage($from_id, $infoproduct, $productKeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['price'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewPrice'], $backadmin, 'HTML');
@@ -1923,6 +1947,24 @@ elseif ($datain == "systemsms") {
     $stmt->bindParam(':agent', $user['Processing_value_tow']);
     $stmt->execute();
     sendmessage($from_id, $textbotlang['Admin']['Product']['priceUpdated'], $shopkeyboard, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['deviceLimit'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
+    step('change_limit_ip', $from_id);
+} elseif ($user['step'] == "change_limit_ip") {
+    $limitIp = productDeviceLimitInput($text);
+    if ($limitIp === null) {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
+        return;
+    }
+    $panel = select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
+    $stmt = $pdo->prepare("UPDATE product SET limit_ip = :limit_ip WHERE id = :name_product AND (Location = :Location OR Location = '/all') AND agent = :agent");
+    $stmt->bindValue(':limit_ip', $limitIp, PDO::PARAM_INT);
+    $stmt->bindValue(':name_product', $user['Processing_value']);
+    $stmt->bindValue(':Location', $panel['name_panel'] ?? '');
+    $stmt->bindValue(':agent', $user['Processing_value_tow']);
+    $stmt->execute();
+    sendmessage($from_id, $textbotlang['Admin']['Product']['deviceLimitUpdated'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['note'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewNote'], $backadmin, 'HTML');
@@ -2685,8 +2727,12 @@ elseif ($datain == "systemsms") {
             $total_memory = round($result['total-memory'] / pow(1024, 3), 2);
             sendmessage($from_id, sprintf($textbotlang['Admin']['stats']['mikrotik'], $result['platform'], $result['version'], $result['uptime'], $result['architecture-name'], $result['board-name'], $result['build-time'], $result['cpu'], $result['cpu-count'], $result['cpu-frequency'], $result['cpu-load'], $total_hdd_space, $free_hdd_space, $total_memory, $free_memory, $result['write-sect-since-reboot'], $result['write-sect-total']), $panelOptions['mikrotik'], 'HTML');
         }
-    } elseif (in_array($marzban_list_get['type'], ["rebecca", "nexora", "wg_mate"])) {
-        $Check_connection = $marzban_list_get['type'] == "nexora" ? request_nexora($marzban_list_get['name_panel'], "GET", '/me') : ($marzban_list_get['type'] == "wg_mate" ? request_wgmate($marzban_list_get['name_panel'], "GET", '/auth/me') : Get_System_Stats_rebecca($marzban_list_get['name_panel']));
+    } elseif (in_array($marzban_list_get['type'], ["rebecca", "nexora", "wg_mate", "ovira"])) {
+        if ($marzban_list_get['type'] == "ovira") {
+            $Check_connection = request_ovira($marzban_list_get['name_panel'], "GET", '/auth/me');
+        } else {
+            $Check_connection = $marzban_list_get['type'] == "nexora" ? request_nexora($marzban_list_get['name_panel'], "GET", '/me') : ($marzban_list_get['type'] == "wg_mate" ? request_wgmate($marzban_list_get['name_panel'], "GET", '/auth/me') : Get_System_Stats_rebecca($marzban_list_get['name_panel']));
+        }
         if (empty($Check_connection['error']) && (empty($Check_connection['status']) || $Check_connection['status'] < 400)) {
             $ListSell = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold') AND Service_location = ? AND name_product != ?");
             $ListSell->bindValue(1, $marzban_list_get['name_panel'], PDO::PARAM_STR);
@@ -7161,6 +7207,14 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         }
         update("marzban_panel", "proxies", json_encode(array('protocols' => $userdata['protocols'], 'serverId' => $userdata['serverId'], 'bindings' => array_map(fn($binding) => array('serverId' => $binding['serverId'], 'protocols' => $binding['protocols'], 'isPrimary' => !empty($binding['isPrimary'])), $userdata['bindings'] ?? []))), "name_panel", $user['Processing_value']);
         sendmessage($from_id, $textbotlang['Admin']['managepanel']['protocolSaved'], $panelOptions['rebecca'], 'HTML');
+    } elseif ($panel['type'] == "ovira") {
+        $userdata = getuser_ovira($text, $user['Processing_value'])['user'];
+        if ($userdata === null) {
+            sendmessage($from_id, $textbotlang['users']['status']['userNotFound'], null, 'html');
+            return;
+        }
+        update("marzban_panel", "proxies", json_encode(array('groups' => array_map('intval', $userdata['groups'] ?? []), 'instances' => array_map('intval', $userdata['instances'] ?? []))), "name_panel", $user['Processing_value']);
+        sendmessage($from_id, $textbotlang['Admin']['managepanel']['protocolSaved'], $panelOptions['ovira'], 'HTML');
     } elseif ($panel['type'] == "nexora") {
         $userdata = getuser_nexora($text, $user['Processing_value'])['user'];
         if ($userdata === null) {
@@ -7518,6 +7572,13 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
             return;
         }
         $datainbound = json_encode($data['obj']['inboundIds']);
+    } elseif ($marzban_list_get['type'] == "ovira") {
+        $userdata = getuser_ovira($text, $marzban_list_get['name_panel'])['user'];
+        if ($userdata === null) {
+            sendmessage($from_id, $textbotlang['Admin']['managepanel']['userNotInPanel'], null, 'HTML');
+            return;
+        }
+        $datainbound = json_encode(array('groups' => array_map('intval', $userdata['groups'] ?? []), 'instances' => array_map('intval', $userdata['instances'] ?? [])));
     } elseif ($marzban_list_get['type'] == "ibsng" || $marzban_list_get['type'] == "mikrotik") {
         $datainbound = $text;
     } else {
@@ -8290,7 +8351,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['sendSubLink'], 'callback_data' => "none"],
         ];
     }
-    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate"])) {
+    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate", "ovira"])) {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $statusconnecton, 'callback_data' => "editpanel-connecton-{$panel['conecton']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['firstConnection'], 'callback_data' => "none"],
@@ -8528,7 +8589,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['sendSubLink'], 'callback_data' => "none"],
         ];
     }
-    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate"])) {
+    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate", "ovira"])) {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $statusconnecton, 'callback_data' => "editpanel-connecton-{$panel['conecton']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['firstConnection'], 'callback_data' => "none"],

@@ -87,7 +87,7 @@ The full manual is at **[mirzabot.com/docs](https://mirzabot.com/docs/)**: 61 pa
 | Nexora | WGDashboard (WireGuard) |
 | WG-Mate | MikroTik |
 | IBSng | Mirza Agent |
-| Manual sale | |
+| Manual sale | Ovira |
 
 ---
 
