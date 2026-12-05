@@ -31,7 +31,7 @@ class OviraPanelDriver extends BasePanelDriver
         $Output['status'] = 'successful';
         $Output['username'] = $data_Output['name'];
         $Output['subscription_url'] = $invoice != false ? "https://$domainhosts/sub/" . $invoice['id_invoice'] : $data_Output['subUrl'];
-        $Output['configs'] = links_ovira($data_Output['subUrl']);
+        $Output['configs'] = ($Get_Data_Panel['config'] ?? '') == "onconfig" ? links_ovira($data_Output['subUrl']) : [];
         return $Output;
     }
 
@@ -63,8 +63,9 @@ class OviraPanelDriver extends BasePanelDriver
             'expire' => !empty($user['pending']) ? 0 : (int) $user['expireAt'],
             'online_at' => $online_at,
             'used_traffic' => (int) $user['usedUp'] + (int) $user['usedDown'],
-            // The bot's own /sub/ page serves these links when it hides the panel address.
-            'links' => $invoice != false ? links_ovira($user['subUrl']) : [],
+            // Xray share links, read only when the panel sends configs or the bot's own
+            // /sub/ page serves them; the subscription link covers every protocol.
+            'links' => ($Get_Data_Panel['config'] ?? '') == "onconfig" || $invoice != false ? links_ovira($user['subUrl']) : [],
             'subscription_url' => $invoice != false ? "https://$domainhosts/sub/" . $invoice['id_invoice'] : $user['subUrl'],
             'sub_updated_at' => null,
             'sub_last_user_agent' => null,
@@ -87,7 +88,7 @@ class OviraPanelDriver extends BasePanelDriver
         $Data_User = $this->DataUser($name_panel, $username);
         return array(
             'status' => 'successful',
-            'configs' => links_ovira(json_decode($revoke_sub['body'], true)['subUrl'] ?? ''),
+            'configs' => $Data_User['links'] ?? [],
             'subscription_url' => $Data_User['subscription_url'] ?? (json_decode($revoke_sub['body'], true)['subUrl'] ?? '')
         );
     }
