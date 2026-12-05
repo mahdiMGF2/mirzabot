@@ -448,7 +448,7 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
     if (!is_file('product.json')) {
         file_put_contents('product.json', "{}");
     }
-    $product = [];
+    $rows = [];
     $getdataproduct = $pdo->prepare("SELECT * FROM product WHERE agent = ? ORDER BY display_order, id");
     $getdataproduct->bindValue(1, $userbot['agent'], PDO::PARAM_STR);
     $getdataproduct->execute();
@@ -456,25 +456,16 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
         $panel = select("marzban_panel", "*", "name_panel", $row['Location'], "select");
         if (in_array($panel['name_panel'], $hide_panel))
             continue;
-        $product[] = [$row['name_product']];
-    }
-    $list_product = [
-        'keyboard' => [],
-        'resize_keyboard' => true,
-    ];
-    $list_product['keyboard'][] = [
-        ['text' => "بازگشت به منوی ادمین"],
-    ];
-    foreach ($product as $button) {
-        $list_product['keyboard'][] = [
-            ['text' => $button[0]]
+        $rows[] = [
+            ['text' => $row['name_product'] . " - " . $row['Location'], 'callback_data' => "selectproductprice_" . $row['code_product']]
         ];
     }
-    $json_list_product_list_admin = json_encode($list_product);
+    $json_list_product_list_admin = json_encode(['inline_keyboard' => $rows]);
     sendmessage($from_id, "از لیست زیر محصولی که می خواهید قیمت تنظیم نمایید را انتخاب کنید", $json_list_product_list_admin, 'HTML');
-    step("selectproductprice", $from_id);
-} elseif ($user['step'] == "selectproductprice") {
-    $product = select("product", "*", "name_product", $text, "select");
+} elseif (preg_match('/^selectproductprice_(\w+)$/', $datain, $dataget)) {
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE code_product = ? AND agent = ? LIMIT 1");
+    $stmt->execute([$dataget[1], $userbot['agent']]);
+    $product = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($product == false) {
         sendmessage($from_id, "❌ محصول انتخابی وجود ندارد.", null, 'HTML');
         return;
