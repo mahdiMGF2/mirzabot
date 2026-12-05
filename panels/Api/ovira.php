@@ -11,11 +11,49 @@ function ovira_api_base($url_panel)
     }
     return $base;
 }
+// The oldest Ovira release this driver was built and tested against.
+if (!defined('OVIRA_MIN_VERSION')) {
+    define('OVIRA_MIN_VERSION', '2.4.0');
+}
+// ovira_version_error checks the panel's version (GET /api/meta, no token needed) once
+// per panel address and process. It returns null when the panel is new enough, else
+// the message to show.
+function ovira_version_error($url_panel)
+{
+    static $checked = array();
+    $base = ovira_api_base($url_panel);
+    if (array_key_exists($base, $checked)) {
+        return $checked[$base];
+    }
+    $ch = curl_init($base . '/meta');
+    curl_setopt_array($ch, array(
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT_MS => ($GLOBALS['request_exec_timeout'] ?? null) ?: 10000,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_HTTPHEADER => array('Accept: application/json'),
+    ));
+    $body = curl_exec($ch);
+    if ($body === false) {
+        // Not cached: the panel may be back on the next call.
+        return curl_error($ch);
+    }
+    $version = (string) (json_decode($body, true)['version'] ?? '');
+    $plain = ltrim($version, 'vV');
+    if (preg_match('/^\d+\.\d+\.\d+/', $plain) && version_compare($plain, OVIRA_MIN_VERSION, '>=')) {
+        return $checked[$base] = null;
+    }
+    return $checked[$base] = 'Ovira ' . OVIRA_MIN_VERSION . ' or newer is required (this panel runs ' . ($version !== '' ? $version : 'an unknown version') . '). Update the panel with: ovira update';
+}
 function request_ovira($location, $method, $path, $body = null)
 {
     $panel = select("marzban_panel", "*", "name_panel", $location, "select");
     if (!$panel) {
         return array('status' => null, 'body' => null, 'error' => 'Panel Not Found');
+    }
+    $versionError = ovira_version_error($panel['url_panel']);
+    if ($versionError !== null) {
+        return array('status' => null, 'body' => null, 'error' => $versionError);
     }
     $req = new CurlRequest(ovira_api_base($panel['url_panel']) . $path);
     $req->setHeaders(array(
