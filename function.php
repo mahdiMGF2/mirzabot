@@ -606,10 +606,6 @@ function config_get(string $scope, string $name, $default = null)
     return array_key_exists($name, $all) ? $all[$name] : $default;
 }
 
-// Card-to-card auto confirmation (cronbot/croncard.php) works in one of two modes:
-//  'blacklist' (default): every user is confirmed except those in Exception_auto_cart
-//  'whitelist': only users in Whitelist_auto_cart are confirmed
-// The blacklist always wins. The delay is the usual timeauto_not_verify setting.
 function pay_user_list(string $name): array
 {
     $list = config_get('pay', $name);
