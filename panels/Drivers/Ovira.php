@@ -19,8 +19,7 @@ class OviraPanelDriver extends BasePanelDriver
                 'msg' => 'Ovira usernames are 2-48 English letters, digits, dot, dash, underscore or @, starting with a letter or digit.'
             );
         }
-        $order_get = select("invoice", "*", "username", $usernameC, "select");
-        $ConnectToPanel = adduser_ovira($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $Get_Data_Product['name_product'], $note, $order_get['limit_user'] ?? null);
+        $ConnectToPanel = adduser_ovira($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $Get_Data_Product['name_product'], $note, intval($Get_Data_Product['limit_ip'] ?? 0));
         $data_Output = json_decode($ConnectToPanel['body'] ?? '', true);
         if (ovira_failed($ConnectToPanel) || !isset($data_Output['name'])) {
             return array(
@@ -175,6 +174,11 @@ class OviraPanelDriver extends BasePanelDriver
             'expireAt' => (int) $time_new,
             'expireAfterDays' => 0,
         );
+        // A renewal follows the renewed product's device limit (0 = leave the client's).
+        $product = $vars['product'] ?? null;
+        if (is_array($product) && intval($product['limit_ip'] ?? 0) > 0) {
+            $data['maxDevices'] = intval($product['limit_ip']);
+        }
         return $this->applyModify($username, $panel['name_panel'], $data);
     }
 
