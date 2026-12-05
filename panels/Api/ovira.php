@@ -153,7 +153,8 @@ function ovira_template($location, $name_product)
     }
     return array('groups' => [], 'instances' => []);
 }
-function adduser_ovira($location, $data_limit, $username_ac, $timestamp, $name_product, $note = '', $limitip = null)
+// $limitip is the product's limit_ip (0 = no device cap).
+function adduser_ovira($location, $data_limit, $username_ac, $timestamp, $name_product, $note = '', $limitip = 0)
 {
     $panel = select("marzban_panel", "*", "name_panel", $location, "select");
     $template = ovira_template($location, $name_product);
@@ -171,7 +172,7 @@ function adduser_ovira($location, $data_limit, $username_ac, $timestamp, $name_p
     if (!empty($template['instances'])) {
         $data['instances'] = $template['instances'];
     }
-    if ($limitip != null && $panel['limit_in_panel'] == "1") {
+    if (intval($limitip) > 0) {
         $data['maxDevices'] = intval($limitip);
     }
     $on_hold = $name_product == "usertest" ? $panel['on_hold_test'] != "0" : $panel['conecton'] != "offconecton";
