@@ -41,14 +41,14 @@ $backmenu_register([
 ], $shopkeyboard);
 $backmenu_register([
     "get_limit", "get_agent", "get_location", "getcategory", "get_time", "get_price",
-    "gettimereset", "getnote", "endstep", "selectloc",
+    "gettimereset", "getlimitipovira", "getnote", "endstep", "selectloc",
     "getaddpricepeoduct", "getaddpricepeoductloc", "getagentaddpriceproduct",
     "getkampricepeoduct", "getkampricepeoductloc", "getlowpricepeoductloc"
 ], $keyboard_shop_manage);
 $backmenu_register(["get_name_new_category", "getremarkcategory", "removecategory", "editcategory_name"], $keyboard_Category_manage);
 $backmenu_register([
     "change_price", "change_note", "change_categroy", "change_name", "change_type_agent",
-    "change_reset_data", "change_loc_data", "change_val", "change_time",
+    "change_reset_data", "change_loc_data", "change_val", "change_time", "change_limit_ip",
     "getdatainboundproduct", "getlistpanel"
 ], $change_product);
 $backmenu_register([
@@ -1627,6 +1627,21 @@ elseif ($datain == "systemsms") {
         step('getnote', $from_id);
         return;
     }
+    if ($panel && $panel['type'] == "ovira") {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
+        step('getlimitipovira', $from_id);
+        return;
+    }
+    savedata("save", "data_limit_reset", "no_reset");
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
+    step('endstep', $from_id);
+} elseif ($user['step'] == "getlimitipovira") {
+    $limitIp = productDeviceLimitInput($text);
+    if ($limitIp === null) {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
+        return;
+    }
+    savedata("save", "limit_ip", $limitIp);
     savedata("save", "data_limit_reset", "no_reset");
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
@@ -1653,7 +1668,7 @@ elseif ($datain == "systemsms") {
     $stmt->bindParam(':note', $text, PDO::PARAM_STR);
     $stmt->bindParam(':hide_panel', $varhide_panel, PDO::PARAM_STR);
     $stmt->execute();
-    $pdo->prepare("UPDATE product SET display_order = id WHERE id = ?")->execute([$pdo->lastInsertId()]);
+    $pdo->prepare("UPDATE product SET display_order = id, limit_ip = ? WHERE id = ?")->execute([(int) ($userdata['limit_ip'] ?? 0), $pdo->lastInsertId()]);
     sendmessage($from_id, $textbotlang['Admin']['Product']['saveProduct'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['adminSection'] && $adminrulecheck['rule'] == "administrator") {
@@ -1905,7 +1920,16 @@ elseif ($datain == "systemsms") {
     $info_product = $__q36->fetch(PDO::FETCH_ASSOC);
     $count_invoice = select("invoice", "*", "name_product", $info_product['name_product'], "count");
     $infoproduct = sprintf($textbotlang['Admin']['Product']['editSummary'], $info_product['name_product'], $info_product['price_product'], $info_product['Volume_constraint'], $info_product['Location'], $info_product['Service_time'], $info_product['agent'], $info_product['data_limit_reset'], $info_product['note'], $info_product['category'], $count_invoice);
-    sendmessage($from_id, $infoproduct, $change_product, 'HTML');
+    $productKeyboard = $change_product;
+    $productPanel = $info_product ? select("marzban_panel", "*", "name_panel", $info_product['Location'], "select") : false;
+    if ($productPanel && $productPanel['type'] == "ovira") {
+        $limitIp = (int) ($info_product['limit_ip'] ?? 0);
+        $infoproduct .= "\n" . sprintf($textbotlang['Admin']['Product']['deviceLimitLine'], $limitIp > 0 ? $limitIp : $textbotlang['Admin']['Product']['deviceLimitUnlimited']);
+        $productKeyboard = json_decode($change_product, true);
+        array_splice($productKeyboard['keyboard'], count($productKeyboard['keyboard']) - 1, 0, [[['text' => $textbotlang['keyboard']['deviceLimit']]]]);
+        $productKeyboard = json_encode($productKeyboard);
+    }
+    sendmessage($from_id, $infoproduct, $productKeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['price'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewPrice'], $backadmin, 'HTML');
@@ -1923,6 +1947,24 @@ elseif ($datain == "systemsms") {
     $stmt->bindParam(':agent', $user['Processing_value_tow']);
     $stmt->execute();
     sendmessage($from_id, $textbotlang['Admin']['Product']['priceUpdated'], $shopkeyboard, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['deviceLimit'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
+    step('change_limit_ip', $from_id);
+} elseif ($user['step'] == "change_limit_ip") {
+    $limitIp = productDeviceLimitInput($text);
+    if ($limitIp === null) {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
+        return;
+    }
+    $panel = select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
+    $stmt = $pdo->prepare("UPDATE product SET limit_ip = :limit_ip WHERE id = :name_product AND (Location = :Location OR Location = '/all') AND agent = :agent");
+    $stmt->bindValue(':limit_ip', $limitIp, PDO::PARAM_INT);
+    $stmt->bindValue(':name_product', $user['Processing_value']);
+    $stmt->bindValue(':Location', $panel['name_panel'] ?? '');
+    $stmt->bindValue(':agent', $user['Processing_value_tow']);
+    $stmt->execute();
+    sendmessage($from_id, $textbotlang['Admin']['Product']['deviceLimitUpdated'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['note'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewNote'], $backadmin, 'HTML');
