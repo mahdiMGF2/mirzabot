@@ -3621,7 +3621,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             }
             if ($setting['statuscategorygenral'] == "oncategorys") {
                 $marzban_list_get = select("marzban_panel", "*", "name_panel", $location, "select");
-                if ($setting['statusnamecustom'] == 'onnamecustom') {
+                if ($statusnote) {
                     $backtarget = "buyback";
                 } else {
                     $backtarget = "backuser";
@@ -3722,10 +3722,13 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         step('gettimecustomvol', $from_id);
         return;
     }
+    $activePanelCount = $pdo->prepare("SELECT COUNT(*) FROM marzban_panel WHERE status = 'active' AND (agent = :agent OR agent = 'all')");
+    $activePanelCount->execute([':agent' => $user['agent']]);
+    $panelBack = $activePanelCount->fetchColumn() == 1 ? ($statusnote ? "buyback" : "backuser") : "buybacktow";
     if ($setting['statuscategory'] == "offcategory") {
         if ($setting['statuscategorygenral'] == "oncategorys") {
             $marzban_list_get = select("marzban_panel", "*", "name_panel", $location, "select");
-            Editmessagetext($from_id, $message_id, $textbotlang['users']['sell']['selectCategory'], KeyboardCategory($location, $user['agent'], "buybacktow"));
+            Editmessagetext($from_id, $message_id, $textbotlang['users']['sell']['selectCategory'], KeyboardCategory($location, $user['agent'], $panelBack));
         } else {
             $query = "SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent ORDER BY display_order, id";
             $queryParams = [':loc' => $location, ':agent' => $user['agent']];
@@ -3757,7 +3760,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $statuscustomvolume = json_decode($marzban_list_get['customvolume'], true)[$user['agent']];
         if ($statuscustomvolume == "1" && $marzban_list_get['type'] != "Manualsale")
             $statuscustom = true;
-        $monthkeyboard = keyboardTimeCategory($marzban_list_get['name_panel'], $user['agent'], "productmonth_", "buybacktow", $statuscustom, false);
+        $monthkeyboard = keyboardTimeCategory($marzban_list_get['name_panel'], $user['agent'], "productmonth_", $panelBack, $statuscustom, false);
         Editmessagetext($from_id, $message_id, $textbotlang['users']['sell']['selectDuration'], $monthkeyboard);
     }
 } elseif ($datain == "extendcatback") {
