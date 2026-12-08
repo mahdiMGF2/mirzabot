@@ -1413,6 +1413,31 @@ In this section you can view unapproved payments and approve or reject them.
                         'userExcludeRemoved' => '✅ The user was successfully removed from the list.',
                         'excludeListEmpty' => '❌ There is no user in the list',
                         'excludeListTitle' => 'List of people👇',
+                        'autoWlAdded' => '✅ The user was added to the card-to-card auto-approve whitelist. (The whitelist only matters in "Whitelist only" mode.)',
+                        'autoWlRemoved' => '↩️ The user was removed from the card-to-card auto-approve whitelist.',
+                        'autoModeInfo' => '📌 Current auto-confirm mode: <b>%s</b>
+
+🔹 Everyone except the blacklist: every user\'s receipt is confirmed automatically after the set delay, except blacklisted users.
+🔹 Whitelist only: only whitelisted users\' receipts are confirmed automatically.
+
+⏳ The delay is set in the auto-confirm time setting.
+⚠️ This only works while "confirm receipts without checking" is on.
+
+ℹ️ In whitelist mode, if the list is empty nobody is confirmed automatically.',
+                        'autoModeNameBlack' => 'Everyone except the blacklist',
+                        'autoModeNameWhite' => 'Whitelist only',
+                        'autoModeSwitchToWhite' => '🔁 Switch to: Whitelist only',
+                        'autoModeSwitchToBlack' => '🔁 Switch to: Everyone except the blacklist',
+                        'askWhiteUserId' => 'Send the numeric ID of the user to add to the whitelist.',
+                        'whiteAdded' => '✅ The user was added to the whitelist.',
+                        'whiteAlready' => '⚠️ This user is already on the whitelist.',
+                        'askRemoveWhiteId' => 'Send the numeric ID of the user to remove from the whitelist.',
+                        'whiteRemoved' => '✅ The user was removed from the whitelist.',
+                        'whiteNotIn' => '⚠️ This user is not on the whitelist.',
+                        'whiteListEmpty' => 'The whitelist is empty.',
+                        'whiteListTitle' => '📋 Whitelisted users:',
+                        'autoBlAdded' => '🚫 The user was added to the card-to-card auto-approve blacklist. Their receipts are not approved automatically.',
+                        'autoBlRemoved' => '↩️ The user was removed from the card-to-card auto-approve blacklist.',
                         'approvedByOther' => '✅. The payment was approved by another admin
 👤 User ID: <code>%s</code>
 🛒 Payment tracking code: %s
@@ -2531,6 +2556,9 @@ Node status : %s
                         'panelDown' => '🚨 Dear admin, the panel named <code>%s</code> is not connected.',
                 ],
                 'reportgroup' => [
+                    'xuiMissingInbound' => '⚠️ Deleted inbound on panel "%s"
+
+Inbound(s) %s no longer exist on the panel and were skipped when creating the account (the account is created on the remaining inbounds). Please fix the inbound ids in the panel or product settings.',
                         'newUser' => '🎉 A new user started the bot
  Name: %s
 Username: @%s
@@ -3782,6 +3810,12 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'accountCreateLimit' => '🚨 Account creation limit',
                 'activateAccount' => '💡 Turn on account',
                 'activateCard' => '💳 Activate card number',
+                'addAutoWhitelist' => '✅ Add to card-to-card auto-approve whitelist',
+                'autoConfirmModeBtn' => '🔀 Auto-confirm mode',
+                'addWhiteUser' => '✅ Add user to whitelist',
+                'removeWhiteUser' => '❌ Remove user from whitelist',
+                'showWhiteList' => '👁 Show whitelist',
+                'addAutoBlacklist' => '🚫 Add to card-to-card auto-approve blacklist',
                 'activateSalesBot' => '🤖 Activate sales bot',
                 'activateWebPanel' => '✅ Activate web panel',
                 'activeCardUserList' => 'List of users with active card number.',
@@ -3964,7 +3998,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'educationCategory' => '📗Tutorial category',
                 'educationSection' => '📚 Tutorial section',
                 'enableShowCard' => '💰 Activate card number display',
-                'excludeUser' => '➕ Exempt user',
+                'excludeUser' => '➕ Add user to blacklist',
                 'excludeUserAutoConfirm' => '💳 Exempt user from automatic approval',
                 'exclusiveSubLink' => '💎 Dedicated subscription link',
                 'exportActiveCardUsers' => '📄 Export users with active card number',
@@ -4099,7 +4133,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'rejoin' => '📌 Re-membership',
                 'removeFromAffiliate' => '🔄 Remove from referrals',
                 'removeFromHiddenList' => '❌  Remove user from hidden list',
-                'removeUserFromList' => '❌ Remove user from list',
+                'removeUserFromList' => '❌ Remove user from blacklist',
                 'renameNode' => '🗂 Rename node',
                 'renew' => 'Renew',
                 'renewCurrentPlan' => '♻️ Renew current plan',
@@ -4166,7 +4200,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'showPanel' => '🖥 Show panel',
                 'showProductPrice' => '💰 Show product price',
                 'showTestAccount' => '🎁 Show test',
-                'showUserList' => '👁 Show people list',
+                'showUserList' => '👁 Show blacklist',
                 'start' => 'Start',
                 'startBtn' => 'Start button',
                 'startGift' => '🎁 Start gift',
@@ -4551,6 +4585,40 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'productZeroValue' => '۰',
                 'productsHeading' => 'Registered product',
                 'productsSubtitle' => 'List of products available for sale and managing them.',
+                'filterPanel' => 'Panel',
+                'filterCategory' => 'Category',
+                'filterAgent' => 'User type',
+                'filterStatus' => 'Status',
+                'filterAll' => 'All',
+                'filterReset' => 'Clear filters',
+                'filterShown' => 'Showing',
+                'bulkSelectedSuffix' => 'products selected',
+                'bulkActionLabel' => 'What do you want to change?',
+                'bulkApplyBtn' => 'Apply to selected products',
+                'bulkClearBtn' => 'Clear selection',
+                'bulkOpPrice' => 'Change price (percent)',
+                'bulkOpCategory' => 'Category',
+                'bulkOpAgent' => 'User type',
+                'bulkOpLocation' => 'Panel',
+                'bulkOpStatus' => 'Sales status',
+                'bulkOpDelete' => 'Delete products',
+                'bulkHintPrice' => 'A positive number raises the price and a negative one lowers it; for example 10 means +10% and -5 means -5%.',
+                'bulkHintDelete' => '⚠️ The selected products will be deleted permanently.',
+                'bulkAllPanels' => 'All panels',
+                'bulkNoCategory' => 'No category',
+                'bulkStatusActive' => 'Active',
+                'bulkStatusDisable' => 'Disabled',
+                'bulkPlaceholderNumber' => 'Enter a number',
+                'bulkPlaceholderPercent' => 'Percent, e.g. 10 or -5',
+                'bulkErrNone' => 'No product is selected.',
+                'bulkErrAgent' => 'Invalid user type.',
+                'bulkErrPercent' => 'Invalid percent (e.g. 10 or -5).',
+                'bulkErrOp' => 'Invalid action.',
+                'bulkErrPrefix' => 'Error: ',
+                'bulkDone' => 'The action was applied to %d products.',
+                'bulkConfirmApply' => 'Apply this change to {n} products?',
+                'bulkConfirmDelete' => 'Permanently delete {n} products?',
+                'bulkSelectAll' => 'Select all',
                 'productsTitle' => 'Products',
                 'serviceChangeLocationLabel' => 'Change location',
                 'serviceCloseBtn' => 'From',
