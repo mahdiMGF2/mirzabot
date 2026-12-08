@@ -20,11 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'chang
     } elseif (strlen($new) < 6) {
         flash('error', $textbotlang['panel']['settingsPasswordMinLength']);
     } else {
-        db_query(
-            $pdo,
-            "UPDATE admin SET password = ? WHERE username = ?",
-            [password_hash($new, PASSWORD_BCRYPT, ['cost' => 12]), $_SESSION['admin_user']]
-        );
+        update("admin", "password", password_hash($new, PASSWORD_BCRYPT, ['cost' => 12]), "username", $_SESSION['admin_user']);
         flash('success', $textbotlang['panel']['settingsPasswordChanged']);
     }
     header('Location: settings.php?tab=security');
@@ -268,6 +264,6 @@ include __DIR__ . '/inc/layout_head.php';
 
 <?php endif; ?>
 
-<script src="js/settings.js"></script>
+<script src="js/settings.js?v=<?= filemtime(__DIR__ . '/js/settings.js') ?>"></script>
 
 <?php include __DIR__ . '/inc/layout_foot.php'; ?>

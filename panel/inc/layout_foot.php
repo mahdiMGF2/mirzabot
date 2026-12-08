@@ -13,7 +13,7 @@
 </nav>
 </div>
 
-<script src="js/app.js"></script>
+<script src="js/app.js?v=<?= filemtime(__DIR__ . '/../js/app.js') ?>"></script>
 <?php if (!empty($_SESSION['show_donate'])):
   unset($_SESSION['show_donate']); ?>
 <div class="modal-veil" id="donateModal">

@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'set_role') {
         $newRole = $_POST['new_role'] ?? 'f';
         if (in_array($newRole, ['f', 'n', 'n2', 'all'], true)) {
-            db_query($pdo, "UPDATE user SET agent = ? WHERE id = ?", [$newRole, $id]);
+            update("user", "agent", $newRole, "id", $id);
             flash('success', $textbotlang['panel']['userGroupChangedPrefix'] . user_role_label($newRole) . $textbotlang['panel']['userGroupChangedSuffix']);
         }
     }
@@ -505,6 +505,6 @@ include __DIR__ . '/inc/layout_head.php';
     </div>
 </div>
 
-<script src="js/profile.js"></script>
+<script src="js/profile.js?v=<?= filemtime(__DIR__ . '/js/profile.js') ?>"></script>
 
 <?php include __DIR__ . '/inc/layout_foot.php'; ?>

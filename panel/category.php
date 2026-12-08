@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit'
   if ($cid && $remark !== '') {
     try {
       $pdo->beginTransaction();
-      db_query($pdo, "UPDATE category SET remark=? WHERE id=?", [$remark, $cid]);
+      update("category", "remark", $remark, "id", $cid);
       if (isset($_POST['position'])) {
         move_display_order($pdo, 'category', $cid, (int) $_POST['position']);
       }
