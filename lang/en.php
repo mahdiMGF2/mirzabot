@@ -2089,6 +2089,9 @@ The support access level has access to user services and support message reply s
     🔸 The end of the address must not have a /
     🔹 If you enter an IP, it must have http or https',
                         'addedPanel' => 'Congratulations, your panel was successfully added',
+                        'askPanelToken' => '🔑 Now send the API token of your panel.
+
+⚠️ The token is not the panel login password. Create it in the panel settings and send it here.',
                         'changedLimit' => 'The new limit was successfully set',
                         'changedNamePanel' => '✅ The panel name was successfully changed.',
                         'changedPasswordPanel' => '✅ The panel password was successfully changed.',

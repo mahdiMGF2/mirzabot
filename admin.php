@@ -809,7 +809,7 @@ if ($datain == "paygwback") {
         finishAddPanel();
     } elseif (in_array($paneltype, ["WGDashboard", "x-ui_single", "mirza_agent", "rebecca", "nexora", "wg_mate"], true)) {
         savedata("save", "username", "null");
-        sendmessage($from_id, $textbotlang['Admin']['agentbot']['askToken'], $backadmin, 'HTML');
+        sendmessage($from_id, $textbotlang['Admin']['managepanel']['askPanelToken'], $backadmin, 'HTML');
         step('add_password_panel', $from_id);
     } else {
         sendmessage($from_id, $textbotlang['Admin']['managepanel']['usernameSet'], $backadmin, 'HTML');

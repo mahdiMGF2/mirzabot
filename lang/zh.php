@@ -2089,6 +2089,9 @@ support 权限级别可访问用户服务和客服消息回复部分',
     🔸 地址末尾不能有 /
     🔹 如果输入 IP，必须带有 http 或 https',
                         'addedPanel' => '恭喜，您的面板已成功添加',
+                        'askPanelToken' => '🔑 现在请发送您面板的 API 令牌（token）。
+
+⚠️ 令牌不是面板的登录密码。请在面板设置中创建令牌并发送到这里。',
                         'changedLimit' => '新限制已成功设置',
                         'changedNamePanel' => '✅ 面板名称已成功更改。',
                         'changedPasswordPanel' => '✅ 面板密码已成功更改。',
