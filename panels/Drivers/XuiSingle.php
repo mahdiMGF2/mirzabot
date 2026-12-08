@@ -31,7 +31,11 @@ class XuiSinglePanelDriver extends BasePanelDriver
                 'msg' => $data_Output['status']
             );
         } else {
+            $raw_response = $data_Output;
             $data_Output = json_decode($data_Output['body'], true);
+            if (!is_array($data_Output)) {
+                return $this->invalidPanelResponse($raw_response);
+            }
             if (!$data_Output['success']) {
                 $Output['status'] = 'Unsuccessful';
                 $Output['msg'] = $data_Output['msg'];

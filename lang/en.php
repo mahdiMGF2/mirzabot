@@ -2219,6 +2219,9 @@ Copy a subscription link of an active user and send it again.',
                         'askProtocolSetup' => '📌 To set up the inbound and protocol, you must create a config in your panel, activate the protocols and inbounds you want to be active inside the panel, and send the config\'s username',
                         'groupNameSaved' => '✅ The group name was set successfully.',
                         'protocolSaved' => '✅ Your inbounds and protocols were set up successfully.',
+                        'protocolPanelOffline' => '❌ The bot cannot connect to this panel, so protocol and inbound cannot be set right now.
+
+Check and fix the panel address and the login details or token first, then try again.',
                         'askHideUserId' => '📌 Send the numeric ID of the user for this panel.',
                         'hiddenForUser' => '✅ The panel was successfully hidden for the user',
                         'hiddenListEmpty' => '❌ There is no user in the hidden list',

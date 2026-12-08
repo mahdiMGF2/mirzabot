@@ -29,6 +29,9 @@ class MarzbanPanelDriver extends BasePanelDriver
             );
         }
         $data_Output = json_decode($ConnectToPanel['body'], true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($ConnectToPanel);
+        }
         if (!empty($data_Output['detail']) && $data_Output['detail']) {
             $Output['status'] = 'Unsuccessful';
             if ($data_Output['detail']) {

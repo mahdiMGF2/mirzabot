@@ -29,6 +29,9 @@ class RebecaPanelDriver extends BasePanelDriver
             );
         }
         $data_Output = json_decode($ConnectToPanel['body'], true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($ConnectToPanel);
+        }
         if (!empty($ConnectToPanel['status']) && $ConnectToPanel['status'] >= 400) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $data_Output['detail'] ?? 'Unsuccessful';

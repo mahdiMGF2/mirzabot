@@ -2219,6 +2219,9 @@ support 权限级别可访问用户服务和客服消息回复部分',
                         'askProtocolSetup' => '📌 要设置入站和协议，您必须在面板中创建一个配置，在面板内激活您希望启用的协议和入站，然后发送该配置的用户名',
                         'groupNameSaved' => '✅ 群组名称设置成功。',
                         'protocolSaved' => '✅ 您的入站和协议设置成功。',
+                        'protocolPanelOffline' => '❌ 无法连接到该面板，因此目前无法设置协议和入站。
+
+请先检查并修正面板地址以及登录信息或令牌，然后再试一次。',
                         'askHideUserId' => '📌 请发送此面板用户的数字 ID。',
                         'hiddenForUser' => '✅ 该面板已成功对用户隐藏',
                         'hiddenListEmpty' => '❌ 隐藏列表中没有用户',

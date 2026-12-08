@@ -7122,6 +7122,23 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         step("home", $from_id);
     }
 } elseif ($text == $textbotlang['keyboard']['setProtocolInbound'] || $text == $textbotlang['Admin']['managepanel']['btnSetGroupName']) {
+    if ($text == $textbotlang['keyboard']['setProtocolInbound']) {
+        $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+        $panelConnected = true;
+        if ($panel['type'] == "marzban") {
+            $panelConnected = isset(token_panel($panel['code_panel'], false)['access_token']);
+        } elseif ($panel['type'] == "x-ui_single") {
+            $connectionCheck = status_server_xui($panel);
+            $panelConnected = empty($connectionCheck['error']) && ($connectionCheck['status'] ?? 0) == 200 && !empty(json_decode($connectionCheck['body'] ?? '', true)['success']);
+        } elseif (in_array($panel['type'], ["rebecca", "nexora", "wg_mate"], true)) {
+            $connectionCheck = $panel['type'] == "nexora" ? request_nexora($panel['name_panel'], "GET", '/me') : ($panel['type'] == "wg_mate" ? request_wgmate($panel['name_panel'], "GET", '/auth/me') : Get_System_Stats_rebecca($panel['name_panel']));
+            $panelConnected = empty($connectionCheck['error']) && (empty($connectionCheck['status']) || $connectionCheck['status'] < 400);
+        }
+        if (!$panelConnected) {
+            sendmessage($from_id, $textbotlang['Admin']['managepanel']['protocolPanelOffline'], null, 'HTML');
+            return;
+        }
+    }
     if ($text == $textbotlang['Admin']['managepanel']['btnSetGroupName']) {
         $textsetprotocol = $textbotlang['Admin']['managepanel']['askGroupName'];
     } else {

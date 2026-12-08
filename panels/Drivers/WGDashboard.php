@@ -29,8 +29,12 @@ class WGDashboardPanelDriver extends BasePanelDriver
                 'msg' => $data_Output['error']
             );
         }
+        $wg_status = $data_Output['status'] ?? '?';
         $data_Output = $data_Output['body'];
         $response = json_decode($data_Output['response'], true);
+        if (!is_array($response)) {
+            return $this->invalidPanelResponse(array('status' => $wg_status, 'body' => $data_Output['response']));
+        }
         if (empty($response['status'])) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $response['message'] ?? '';

@@ -41,7 +41,11 @@ class HiddifyPanelDriver extends BasePanelDriver
                 'msg' => $data_Output['status']
             );
         }
+        $raw_response = $data_Output;
         $data_Output = json_decode($data_Output['body'], true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($raw_response);
+        }
         if (isset($data_Output['message']) && $data_Output['message']) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $data_Output['message'];
