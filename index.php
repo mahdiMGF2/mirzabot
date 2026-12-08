@@ -233,7 +233,6 @@ if ($user['User_Status'] == "block" && !in_array($from_id, $admin_ids)) {
     sendmessage($from_id, $textblock, null, 'html');
     return;
 }
-#---------session timeout--------------#
 $sessionTimeoutMin = max(0, intval($setting['session_timeout_min'] ?? 0));
 $lastActive = intval($user['last_message_time']);
 if (
