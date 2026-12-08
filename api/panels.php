@@ -228,6 +228,7 @@ function panel_panel_edit(array $data, string $method): void
             sendJsonResponse(false, "panel name exits", [], 200);
         }
         update("invoice", "Service_location", $data['name'], "Service_location", $panel['name_panel']);
+        update("product", "Location", $data['name'], "Location", $panel['name_panel']);
     }
 
     // The panel/panels responses redact these, so a client that round-trips a
