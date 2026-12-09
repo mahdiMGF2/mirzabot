@@ -2587,6 +2587,14 @@ function deleteFolder($folderPath)
 
     return rmdir($folderPath);
 }
+function productDeviceLimitInput($text)
+{
+    $text = strtr(trim((string) $text), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
+    if ($text === '' || !ctype_digit($text) || strlen($text) > 4 || (int) $text > 1000) {
+        return null;
+    }
+    return (int) $text;
+}
 function isBase64($string)
 {
     if (base64_encode(base64_decode($string, true)) === $string) {

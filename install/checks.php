@@ -496,6 +496,7 @@ function mirza_install_required_files(): array
         'panels/Api/Rebeca.php' => 'پنل ربکا',
         'panels/Api/nexora.php' => 'پنل Nexora',
         'panels/Api/wgmate.php' => 'پنل WG-Mate',
+        'panels/Api/ovira.php' => 'پنل Ovira',
         'panels/Api/WGDashboard.php' => 'پنل WGDashboard',
         'panels/Api/ibsng.php' => 'پنل IBSng',
     ];
