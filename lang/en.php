@@ -1618,6 +1618,8 @@ Send the new number (1 to 1440), or 0 to turn the timeout off.',
 🛍 Product: %s
 💸 Amount: %s Toman
 🧑‍💼 Admin: <code>%s</code>',
+                        'productNotForPanel' => '❌ This product is not defined for the selected panel. Pick one of this panel\'s products from the buttons.',
+                        'productNotFound' => '❌ No product with this name was found.',
                         'stepFour' => '📌 Send the product name.',
                         'stepThree' => '📌 Select the config location.',
                         'stepTwo' => '📌 Send the user\'s config username.',

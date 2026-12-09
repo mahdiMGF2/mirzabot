@@ -4929,8 +4929,26 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['addorder']['stepThree'], $json_list_marzban_panel, 'HTML');
     step('getnamepanelconfig', $from_id);
 } elseif ($user['step'] == "getnamepanelconfig") {
+    if (!is_array(select("marzban_panel", "*", "name_panel", $text, "select"))) {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], $json_list_marzban_panel, 'HTML');
+        return;
+    }
     update("user", "Processing_value_tow", $text, "id", $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], $json_list_product_list_admin, 'HTML');
+    $stmtPanelProducts = $pdo->prepare("SELECT name_product, hide_panel FROM product WHERE (Location = :location OR Location = '/all') AND status_product != 'disable' ORDER BY id");
+    $stmtPanelProducts->execute([':location' => $text]);
+    $panelProductKeyboard = ['keyboard' => [[['text' => $textbotlang['Admin']['backAdminBtn']]]], 'resize_keyboard' => true];
+    $offeredProducts = [];
+    foreach ($stmtPanelProducts->fetchAll(PDO::FETCH_ASSOC) as $panelProductRow) {
+        $hiddenOn = json_decode((string) $panelProductRow['hide_panel'], true);
+        if (is_array($hiddenOn) && in_array($text, $hiddenOn)) {
+            continue;
+        }
+        if (!isset($offeredProducts[$panelProductRow['name_product']])) {
+            $offeredProducts[$panelProductRow['name_product']] = true;
+            $panelProductKeyboard['keyboard'][] = [['text' => $panelProductRow['name_product']]];
+        }
+    }
+    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], json_encode($panelProductKeyboard), 'HTML');
     step('stependforaddorder', $from_id);
 } elseif ($user['step'] == "stependforaddorder") {
     $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') LIMIT 1");
@@ -4939,7 +4957,10 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $user['Processing_value_tow'], "select");
     $owner = select("user", "*", "id", $user['Processing_value'], "select");
     if ($info_product == false || $marzban_list_get == false || !is_array($owner)) {
-        sendmessage($from_id, $textbotlang['users']['status']['error'], $keyboardadmin, 'HTML');
+        $productElsewhere = $pdo->prepare("SELECT 1 FROM product WHERE name_product = ? LIMIT 1");
+        $productElsewhere->execute([$text]);
+        $orderErrorKey = $marzban_list_get == false || !is_array($owner) ? null : ($productElsewhere->fetchColumn() !== false ? 'productNotForPanel' : 'productNotFound');
+        sendmessage($from_id, $orderErrorKey === null ? $textbotlang['users']['status']['error'] : $textbotlang['Admin']['addorder'][$orderErrorKey], $keyboardadmin, 'HTML');
         step("home", $from_id);
         return;
     }
