@@ -62,8 +62,6 @@ class OviraPanelDriver extends BasePanelDriver
             'expire' => !empty($user['pending']) ? 0 : (int) $user['expireAt'],
             'online_at' => $online_at,
             'used_traffic' => (int) $user['usedUp'] + (int) $user['usedDown'],
-            // Xray share links, read only when the panel sends configs or the bot's own
-            // /sub/ page serves them; the subscription link covers every protocol.
             'links' => ($Get_Data_Panel['config'] ?? '') == "onconfig" || $invoice != false ? links_ovira($user['subUrl']) : [],
             'subscription_url' => $invoice != false ? "https://$domainhosts/sub/" . $invoice['id_invoice'] : $user['subUrl'],
             'sub_updated_at' => null,
@@ -174,7 +172,6 @@ class OviraPanelDriver extends BasePanelDriver
             'expireAt' => (int) $time_new,
             'expireAfterDays' => 0,
         );
-        // A renewal follows the renewed product's device limit (0 = leave the client's).
         $product = $vars['product'] ?? null;
         if (is_array($product) && intval($product['limit_ip'] ?? 0) > 0) {
             $data['maxDevices'] = intval($product['limit_ip']);
