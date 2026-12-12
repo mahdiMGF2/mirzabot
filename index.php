@@ -294,6 +294,33 @@ if (floor($TimeLastMessage / 60) >= 1) {
 }
 
 
+if (preg_match('/\A\/start dp_([a-f0-9]{20})\z/', $text, $dornapalReturn)) {
+    if ($Chat_type !== 'private') {
+        return;
+    }
+
+    $payment = select('payment_report', '*', 'id_order', $dornapalReturn[1], 'select');
+    $result = 'unknown';
+    if ($payment && $payment['Payment_Method'] === 'dornapal' && (string) $payment['id_user'] === (string) $from_id) {
+        try {
+            $result = dornapalSettle($payment['dec_not_confirmed']);
+        } catch (Throwable $error) {
+            error_log('Dornapal bot return failed for order ' . $payment['id_order'] . ': ' . $error->getMessage());
+            $result = 'unavailable';
+        }
+    }
+
+    $gatewayTexts = $textbotlang['paymentGateway'];
+    $message = match ($result) {
+        'done' => $gatewayTexts['statusSuccess'],
+        'pending', 'processing', 'unavailable' => $gatewayTexts['dornapalPending'],
+        'review' => $gatewayTexts['dornapalReview'],
+        default => $gatewayTexts['statusFailed'],
+    };
+    sendmessage($from_id, $message, $keyboard, 'HTML');
+    return;
+}
+
 if (strpos($text, "/start ") !== false && $user['step'] != "gettextSystemMessage") {
     $affiliatesid = explode(" ", $text)[1];
     if (!in_array($affiliatesid, ['start', "usertest", "/start", "buy", "help"])) {

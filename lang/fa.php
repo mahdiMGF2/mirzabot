@@ -1914,7 +1914,7 @@ nowpayments.io
                         'dornapalWebhookSetupInstructions' => 'آدرس وب‌هوک را در پنل درناپال ثبت کنید و هر دو کلید را در بات ذخیره کنید. سپس دکمهٔ «آدرس وب‌هوک را ثبت کردم» را بزنید و درگاه را روشن کنید.',
                         'dornapalWebhookAwaitingDelivery' => 'آدرس وب‌هوک با تأیید مدیر ثبت شده و در انتظار اولین وب‌هوک معتبر است.',
                         'dornapalWebhookVerified' => 'دریافت وب‌هوک درناپال تأیید شد.',
-                        'askDornapalMerchantKey' => 'کلید پذیرنده را از تنظیمات درگاه درناپال وارد کنید.',
+                        'askDornapalMerchantKey' => 'کلید درگاه درناپال را از تنظیمات درگاه بردارید و در همین چت بفرستید.',
                         'askDornapalWebhookSecret' => 'این آدرس را کپی کنید و در پنل درناپال، از مسیر «تنظیمات درگاه ← وب‌هوک»، در فیلد آدرس وب‌هوک وارد و ذخیره کنید.
 
 <code>%s</code>
@@ -4273,7 +4273,7 @@ f,n.n2',
                 'zarinPalGateway' => 'زرین پال',
                 'dornapalGateway' => 'درناپال',
                 'dornapalConfirmWebhook' => 'آدرس وب‌هوک را ثبت کردم',
-                'dornapalMerchantKey' => 'کلید پذیرنده درناپال',
+                'dornapalMerchantKey' => 'کلید درگاه درناپال',
                 'dornapalWebhookSecret' => 'کلید وب‌هوک درناپال',
                 'cashbackDornapal' => 'کش‌بک درناپال',
                 'minAmountDornapal' => 'حداقل مبلغ درناپال',

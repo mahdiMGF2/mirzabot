@@ -2853,13 +2853,19 @@ function dornapalRequest(string $operation, array $data, ?string $idempotencyKey
 
 function createPayDornapal(int $amount, string $orderId, string $idempotencyKey): ?array
 {
-    global $domainhosts;
+    global $usernamebot;
+
+    $botUsername = ltrim(trim((string) $usernamebot), '@');
+    if (!preg_match('/\A[A-Za-z0-9_]{5,32}\z/', $botUsername)) {
+        error_log("Dornapal return link requires a valid bot username for order {$orderId}");
+        return null;
+    }
 
     $data = dornapalRequest('request', [
         'amount' => $amount,
         'currency' => 'IRT',
         'order_id' => $orderId,
-        'callback_url' => 'https://' . $domainhosts . '/payment/dornapal.php',
+        'callback_url' => 'https://t.me/' . $botUsername . '?start=' . rawurlencode('dp_' . $orderId),
     ], $idempotencyKey);
 
     $url = $data['paymentUrl'] ?? null;
