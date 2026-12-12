@@ -4898,7 +4898,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     update("user", "Processing_value", $balancelast, "id", $from_id);
     sendmessage($from_id, $textbotlang['users']['Balance']['selectPayment'], $step_payment, 'HTML');
     step('get_step_payment', $from_id);
-} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "plisio", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "iranpay3", "digitaltron", "startelegrams"])) {
+} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "dornapal", "plisio", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "iranpay3", "digitaltron", "startelegrams"])) {
     if ($user['step'] == "get_step_payment_buy") {
         $pending_order = select("invoice", "*", "id_invoice", $user['Processing_value_one'], "select");
         if ($pending_order == false || $pending_order['Status'] != "unpaid") {
@@ -5171,6 +5171,69 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $gethelp = config_get('pay', "helpvariza");
         if ($gethelp != 2) {
             $data = json_decode($gethelp, true);
+            if ($data['type'] == "text") {
+                sendmessage($from_id, $data['text'], null, 'HTML');
+            } elseif ($data['type'] == "photo") {
+                sendphoto($from_id, $data['photoid'], null);
+            } elseif ($data['type'] == "video") {
+                sendvideo($from_id, $data['videoid'], null);
+            }
+        }
+        $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
+        updatePaymentMessageId($message_id, $randomString);
+    } elseif ($datain == "dornapal") {
+        if (!dornapalEnabled()) {
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            return;
+        }
+        $amount = $user['Processing_value'];
+        $mainbalance = max(1000, (int) config_get('pay', 'minbalancedornapal', 1000));
+        $maxbalance = min(29000000, (int) config_get('pay', 'maxbalancedornapal', 29000000));
+        if (!is_numeric($amount) || $amount != (int) $amount || $amount < $mainbalance || $amount > $maxbalance) {
+            $mainbalance = number_format($mainbalance);
+            $maxbalance = number_format($maxbalance);
+            sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => $mainbalance, '{maxbalance}' => $maxbalance]), null, 'HTML');
+            return;
+        }
+        deletemessage($from_id, $message_id);
+        sendmessage($from_id, $textbotlang['users']['Balance']['linkpayments'], $keyboard, 'HTML');
+        // Linked invoice and service payment IDs are limited to 20 characters.
+        $randomString = bin2hex(random_bytes(10));
+        $idempotencyKey = 'dornapal-' . $randomString;
+        try {
+            $pay = createPayDornapal((int) $amount, $randomString, $idempotencyKey);
+            if ($pay === null) {
+                throw new RuntimeException('Could not create Dornapal payment');
+            }
+
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("INSERT INTO payment_report
+                (id_user, id_order, time, price, payment_Status, Payment_Method, dec_not_confirmed,
+                    dornapal_tracking_code, dornapal_delivery_status)
+                VALUES (?, ?, ?, ?, 'Unpaid', 'dornapal', ?, ?, 'pending')");
+            $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), (int) $amount, $pay['authority'], $pay['trackingCode']]);
+            linkPaymentToOrder($randomString, $user);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log("Dornapal creation failed for order {$randomString}: " . $error->getMessage());
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            step('home', $from_id);
+            return;
+        }
+        $paymentkeyboard = json_encode([
+            'inline_keyboard' => [
+                [
+                    ['text' => $textbotlang['users']['Balance']['payments'], 'url' => $pay['paymentUrl']],
+                ]
+            ]
+        ]);
+        $price_format = number_format($user['Processing_value'], 0);
+        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, $price_format);
+        $data = json_decode((string) config_get('pay', 'helpdornapal'), true);
+        if (is_array($data)) {
             if ($data['type'] == "text") {
                 sendmessage($from_id, $data['text'], null, 'HTML');
             } elseif ($data['type'] == "photo") {

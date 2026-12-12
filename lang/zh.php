@@ -1910,6 +1910,17 @@ nowpayments.io
                         'askAqayePardakhtMerchant' => '💳 从 Aghaye Pardakht 获取您的商户代码并在此部分输入
         
 您当前的商户代码：%s',
+'dornapalWebhookPending' => '等待登记 Webhook 地址',
+'dornapalWebhookSetupInstructions' => '在 Dornapal 登记 Webhook 地址，并在机器人中保存两个密钥。然后点击「我已登记 Webhook 地址」并开启网关。',
+'dornapalWebhookAwaitingDelivery' => '管理员已确认登记，正在等待首次收到有效 Webhook。',
+'dornapalWebhookVerified' => '已确认收到 Dornapal Webhook。',
+'askDornapalMerchantKey' => '请输入 Dornapal 支付设置中的商户密钥。',
+'askDornapalWebhookSecret' => '复制以下地址，在 Dornapal 控制面板打开「支付网关设置 → Webhook」，将地址粘贴到 Webhook URL 字段并保存。
+
+<code>%s</code>
+
+然后从同一页面复制 Webhook 密钥，并发送到此聊天。',
+'dornapalWebhookSecretExpected' => '请在 Dornapal 控制面板保存地址，并在此聊天中发送 Webhook 密钥。',
 'askVarizaApiToken' => '💳 请从 Variza 控制面板（个人资料 → API 密钥）输入您的 Variza API 令牌
 
 当前密钥：<code>%s</code>',
@@ -3812,6 +3823,7 @@ f,n.n2',
 🧑‍🦯 您可以通过按下方按钮并选择您的操作系统来获取连接方法',
                 'wheelLuck' => '🎲 幸运转盘',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza（自动点对点转账',
         ],
         'keyboard' => [
@@ -4275,6 +4287,14 @@ f,n.n2',
                 'yes' => '是',
                 'yesterday' => '☀️ 昨天',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalConfirmWebhook' => '我已登记 Webhook 地址',
+                'dornapalMerchantKey' => 'Dornapal 商户密钥',
+                'dornapalWebhookSecret' => 'Dornapal Webhook 密钥',
+                'cashbackDornapal' => 'Dornapal 返现',
+                'minAmountDornapal' => 'Dornapal 最低付款金额',
+                'maxAmountDornapal' => 'Dornapal 最高付款金额',
+                'setEducationDornapal' => 'Dornapal 使用说明',
                 'varizaGateway' => 'Variza',
 'varizaApiToken' => 'Variza API 令牌',
 'varizaWebhookSecret' => 'Variza Webhook 密钥',
@@ -4518,6 +4538,7 @@ f,n.n2',
                 'paymentMethodRialGateway2' => '里亚尔网关 2',
                 'paymentMethodRialGateway3' => '里亚尔网关 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => '总数',
@@ -4946,6 +4967,13 @@ f,n.n2',
 - 💸 交易金额 %s
 - 📥 已存入的 Tron 金额：%s
 - 💳 支付方式：nowpayment',
+                'dornapalPending' => '等待付款确认',
+                'dornapalReview' => '付款已确认，请联系支持人员核查订单。',
+                'reportDornapal' => '💵 Dornapal 付款
+用户 <code>%s</code>
+金额（土曼） %s
+订单 <code>%s</code>
+跟踪码 <code>%s</code>',
                 'reportVariza' => '💵 新付款
 - 👤 用户用户名：@%s
 - 🆔 用户数字 ID：%s

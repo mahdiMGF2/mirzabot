@@ -1913,6 +1913,17 @@ Your current merchant code: %s',
                         'askZarinpalMerchant' => '💳 Obtain your merchant code from ZarinPal and enter it in this section
          
 Your current merchant code: %s',
+                        'dornapalWebhookPending' => 'Awaiting webhook registration',
+                        'dornapalWebhookSetupInstructions' => 'Register the webhook URL in Dornapal and save both keys in the bot. Then tap “I registered the webhook URL” and turn on the gateway.',
+                        'dornapalWebhookAwaitingDelivery' => 'The administrator confirmed registration. Awaiting the first valid webhook.',
+                        'dornapalWebhookVerified' => 'Dornapal webhook delivery confirmed.',
+                        'askDornapalMerchantKey' => 'Enter the merchant key from your Dornapal gateway settings.',
+                        'askDornapalWebhookSecret' => 'Copy this URL. In the Dornapal dashboard, go to Gateway Settings → Webhook, paste it into the webhook URL field, and save.
+
+<code>%s</code>
+
+Then copy the webhook secret from the same page and send it in this chat.',
+                        'dornapalWebhookSecretExpected' => 'Save the URL in the Dornapal dashboard. Send the webhook secret in this chat.',
                         'askVarizaApiToken' => '💳 Enter your Variza API token from Variza panel (Profile → API key)
 
 Current key: <code>%s</code>',
@@ -3812,6 +3823,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
 🧑‍🦯 You can get the connection method by pressing the button below and selecting your operating system',
                 'wheelLuck' => '🎲 Wheel of fortune',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza (auto card-to-card)',
         ],
         'keyboard' => [
@@ -4275,6 +4287,14 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'yes' => 'Yes',
                 'yesterday' => '☀️ Yesterday',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalConfirmWebhook' => 'I registered the webhook URL',
+                'dornapalMerchantKey' => 'Dornapal merchant key',
+                'dornapalWebhookSecret' => 'Dornapal webhook secret',
+                'cashbackDornapal' => 'Dornapal cashback',
+                'minAmountDornapal' => 'Dornapal minimum payment',
+                'maxAmountDornapal' => 'Dornapal maximum payment',
+                'setEducationDornapal' => 'Dornapal instructions',
                 'varizaGateway' => 'Variza',
                 'zarinPalMerchant' => 'ZarinPal merchant',
                 'varizaApiToken' => 'Variza API token',
@@ -4518,6 +4538,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'paymentMethodRialGateway2' => 'Rial gateway 2',
                 'paymentMethodRialGateway3' => 'Rial gateway 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => 'Total count',
@@ -4946,6 +4967,13 @@ Payment method : First Rial currency',
 - 💸 Transaction amount %s
 - 📥 Deposited Tron amount. : %s
 - 💳 Payment method :  nowpayment',
+                'dornapalPending' => 'Awaiting payment confirmation',
+                'dornapalReview' => 'Payment confirmed. Contact support to check fulfillment.',
+                'reportDornapal' => '💵 Dornapal payment
+User <code>%s</code>
+Amount (toman) %s
+Order <code>%s</code>
+Tracking code <code>%s</code>',
                 'reportVariza' => '💵 New payment
 - 👤 User username : @%s
 - 🆔 User numeric ID : %s
