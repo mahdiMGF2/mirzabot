@@ -390,9 +390,9 @@ if ($datain == "paygwback") {
                 'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
                 'Currency Rial 3' => $textbotlang['textbot']['iranPay1'],
                 'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
-                'Star Telegram' => $textbotlang['textbot']['starTelegram']
-
-            ][$tracepay['Payment_Method']];
+                'Star Telegram' => $textbotlang['textbot']['starTelegram'],
+                'AbanGateway' => $textbotlang['textbot']['iranPay4'],
+            ][$tracepay['Payment_Method']] ?? $tracepay['Payment_Method'];
             $paycount .= sprintf($textbotlang['Admin']['report']['gatewayRow'], $status_var, $tracepay['countpay'], $tracepay['sumpay']);
         }
     }
