@@ -1501,6 +1501,17 @@ If you want the time to be unlimited, send the number 0',
                         'priceUpdated' => '✅ The product price was updated',
                         'askNewNote' => 'Send the new note',
                         'noteUpdated' => '✅ The product note was updated',
+                        'askHwidLimit' => '📱 Send the allowed device count for this product.
+
+0 = use PasarGuard default settings',
+                        'askNewHwidLimit' => '📱 Send the allowed device count.
+
+0 = use PasarGuard default settings',
+                        'invalidHwidLimit' => '❌ Invalid value. Send a whole number greater than or equal to 0.',
+                        'hwidUpdated' => '✅ Product device limit updated.',
+                        'hwidOnlyPasarGuard' => '❌ HWID settings are available only for products connected to PasarGuard.',
+                        'hwidSummary' => 'Device limit (HWID): %s',
+                        'hwidDefault' => 'Panel default',
                         'selectNewCategory' => 'Select the new category name',
                         'categoryUpdated' => '✅ The product category was updated',
                         'askNewName' => 'Send the new name',
@@ -4205,6 +4216,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'showCartAfterFirstPay' => '🔒 Show card-to-card after first payment',
                 'showFirstPurchase' => 'Show for first purchase',
                 'productSaleStatus' => '🚦 Sale status',
+                'productHwidLimit' => '📱 Device limit (HWID)',
                 'productAvailable' => '🟢 Available',
                 'productSoldOut' => '🔴 Sold out',
                 'showHiddenPanels' => '🗑 Show hidden panels',
