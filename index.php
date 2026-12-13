@@ -5269,7 +5269,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
                 sendvideo($from_id, $data['videoid'], null);
             }
         }
-        $cardInvoice = config_get('pay', 'dornapal_display_mode') === 'chat'
+        $cardInvoice = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat'
             ? dornapalCardInvoice($pay['authority'], (int) $amount) : null;
         $message_id = $cardInvoice === null ? null : sendmessage($from_id, $cardInvoice['text'], $cardInvoice['keyboard'], 'HTML');
         if (empty($message_id['ok'])) {

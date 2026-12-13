@@ -5833,7 +5833,7 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
             config_set('pay', 'dornapal_registered_webhook', $fingerprint);
         }
     } elseif ($gatewayAction === 'display' && $gatewayKey === 'dornapal') {
-        config_set('pay', 'dornapal_display_mode', config_get('pay', 'dornapal_display_mode') === 'chat' ? 'page' : 'chat');
+        config_set('pay', 'dornapal_display_mode', config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'page' : 'chat');
     }
     $gatewayStatusText = $textbotlang['Admin']['Status'][$gatewayIsOn ? 'statuson' : 'statusoff'];
     $gatewayInstructions = '';
@@ -5848,7 +5848,7 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
             }
             $gatewayInstructions = "\n\n" . $gatewayTexts['dornapalWebhookSetupInstructions'];
         }
-        $displayMode = config_get('pay', 'dornapal_display_mode') === 'chat' ? 'dornapalDisplayChat' : 'dornapalDisplayPage';
+        $displayMode = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'dornapalDisplayChat' : 'dornapalDisplayPage';
         $gatewayInstructions .= "\n\n" . sprintf($gatewayTexts['dornapalDisplayCurrent'], $gatewayTexts[$displayMode]);
     }
     $gatewayRows = json_decode($gateway['keyboard'], true)['inline_keyboard'];
