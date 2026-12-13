@@ -422,6 +422,16 @@ return [
 ❌ این تراکنش به مدت یک روز اعتبار دارد پس از آن امکان پرداخت این تراکنش امکان ندارد.        
 
 ✅ در صورت مشکل میتوانید با پشتیبانی در ارتباط باشید',
+                        'dornapalCardInvoice' => '💰 مبلغ دقیق واریز: <b>%s ریال</b>
+⏳ معتبر تا ساعت <b>%s</b> به وقت تهران
+
+%s
+
+⚠️ دقیقاً همین مبلغ را به یکی از کارت‌های بالا واریز کنید. مبلغ را گرد نکنید. پرداخت پس از تأیید بانکی به‌صورت خودکار ثبت می‌شود.
+بعد از این ساعت واریز نکنید. تأیید واریز بعد از مهلت تضمین نمی‌شود. اگر مهلت گذشته، دوباره برای پرداخت اقدام کنید.',
+                        'dornapalCardDetails' => '💳 شماره کارت: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 نام صاحب کارت: %s',
+                        'dornapalCardBank' => '🏦 بانک: %s',
                         'abangatewayCardInvoice' => '✅ تراکنش شما ایجاد شد
 
 🛒 کد پیگیری: <code>%s</code>
@@ -1910,6 +1920,20 @@ nowpayments.io
                         'askZarinpalMerchant' => '💳 مرچنت کد خود را از زرین پال دریافت و در این قسمت وارد کنید
         
 مرچنت کد فعلی شما : %s',
+                        'dornapalWebhookPending' => 'در انتظار ثبت آدرس وب‌هوک',
+                        'dornapalWebhookSetupInstructions' => 'آدرس وب‌هوک را در پنل درناپال ثبت کنید و هر دو کلید را در بات ذخیره کنید. سپس دکمهٔ «آدرس وب‌هوک را ثبت کردم» را بزنید و درگاه را روشن کنید.',
+                        'dornapalWebhookAwaitingDelivery' => 'آدرس وب‌هوک با تأیید مدیر ثبت شده و در انتظار اولین وب‌هوک معتبر است.',
+                        'dornapalWebhookVerified' => 'دریافت وب‌هوک درناپال تأیید شد.',
+                        'dornapalDisplayCurrent' => 'نحوه نمایش پرداخت: %s',
+                        'dornapalDisplayPage' => 'صفحهٔ پرداخت',
+                        'dornapalDisplayChat' => 'داخل بات',
+                        'askDornapalMerchantKey' => 'کلید درگاه درناپال را از تنظیمات درگاه بردارید و در همین چت بفرستید.',
+                        'askDornapalWebhookSecret' => 'این آدرس را کپی کنید و در پنل درناپال، از مسیر «تنظیمات درگاه ← وب‌هوک»، در فیلد آدرس وب‌هوک وارد و ذخیره کنید.
+
+<code>%s</code>
+
+سپس کلید وب‌هوک (Secret) را از همان صفحه کپی کنید و در همین چت بفرستید.',
+                        'dornapalWebhookSecretExpected' => 'آدرس را در پنل درناپال ذخیره کنید. اینجا کلید وب‌هوک (Secret) را بفرستید.',
                         'askVarizaApiToken' => '💳 کلید API واریزا را از پنل واریزا (پروفایل ← کلید API) دریافت و وارد کنید
 
 کلید فعلی شما: <code>%s</code>',
@@ -3796,6 +3820,7 @@ f,n.n2',
 🧑‍🦯 شما میتوانید شیوه اتصال را  با فشردن دکمه زیر و انتخاب سیستم عامل خود را دریافت کنید',
                 'wheelLuck' => '🎲 گردونه شانس',
                 'zarinPal' => '🟡 زرین پال',
+                'dornapal' => '💳 درناپال (آنی)',
                 'variza' => '💳 واریزا (کارت‌به‌کارت خودکار)',
         ],
         'keyboard' => [
@@ -4259,6 +4284,16 @@ f,n.n2',
                 'yes' => 'بله',
                 'yesterday' => '☀️ دیروز',
                 'zarinPalGateway' => 'زرین پال',
+                'dornapalGateway' => 'درناپال',
+                'dornapalConfirmWebhook' => 'آدرس وب‌هوک را ثبت کردم',
+                'dornapalDisplayMode' => 'تغییر نحوه نمایش پرداخت',
+                'dornapalCopyRial' => 'کپی مبلغ ریالی',
+                'dornapalMerchantKey' => 'کلید درگاه درناپال',
+                'dornapalWebhookSecret' => 'کلید وب‌هوک درناپال',
+                'cashbackDornapal' => 'کش‌بک درناپال',
+                'minAmountDornapal' => 'حداقل مبلغ درناپال',
+                'maxAmountDornapal' => 'حداکثر مبلغ درناپال',
+                'setEducationDornapal' => 'آموزش درناپال',
                 'varizaGateway' => 'واریزا',
                 'zarinPalMerchant' => 'مرچنت زرین پال',
                 'varizaApiToken' => 'کلید API واریزا',
@@ -4502,6 +4537,7 @@ f,n.n2',
                 'paymentMethodRialGateway2' => 'درگاه ریالی ۲',
                 'paymentMethodRialGateway3' => 'درگاه ریالی ۳',
                 'paymentMethodTelegramStar' => 'استار تلگرام',
+                'paymentMethodDornapal' => 'درناپال',
                 'paymentMethodVariza' => 'واریزا',
                 'paymentMethodZarinpal' => 'زرین‌پال',
                 'paymentSearchBtn' => 'تعداد کل',
@@ -4930,6 +4966,13 @@ f,n.n2',
 - 💸 مبلغ تراکنش %s
 - 📥 مبلغ واریز شده ترون. : %s
 - 💳 روش پرداخت :  nowpayment',
+                'dornapalPending' => 'در انتظار تأیید پرداخت',
+                'dornapalReview' => 'پرداخت تأیید شد و اعمال نتیجه نیاز به بررسی پشتیبانی دارد.',
+                'reportDornapal' => '💵 پرداخت درناپال
+کاربر <code>%s</code>
+مبلغ (تومان) %s
+سفارش <code>%s</code>
+کد پیگیری <code>%s</code>',
                 'reportVariza' => '💵 پرداخت جدید
 - 👤 نام کاربری کاربر : @%s
 - 🆔 آیدی عددی کاربر : %s

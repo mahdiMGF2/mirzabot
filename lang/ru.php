@@ -412,6 +412,16 @@ return [
 ❌ Эта транзакция действительна один день; после этого оплата по ней невозможна.        
 
 ✅ Если у вас проблема, вы можете связаться с поддержкой',
+                        'dornapalCardInvoice' => '💰 Точная сумма перевода: <b>%s IRR</b>
+⏳ Действительно до <b>%s</b> по времени Тегерана
+
+%s
+
+⚠️ Переведите точную сумму на одну из указанных карт. Не округляйте сумму. После подтверждения банком платёж будет учтён автоматически.
+Не переводите деньги после указанного времени. Просроченный перевод может остаться неподтверждённым. Если срок истёк, начните новый платёж.',
+                        'dornapalCardDetails' => '💳 Номер карты: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 Владелец карты: %s',
+                        'dornapalCardBank' => '🏦 Банк: %s',
                         'abangatewayCardInvoice' => '✅ Ваша транзакция создана
 
 🛒 Код отслеживания: <code>%s</code>
@@ -1910,6 +1920,20 @@ nowpayments.io
                         'askAqayePardakhtMerchant' => '💳 Получите ваш код продавца от Aghaye Pardakht и введите его в этом разделе
         
 Ваш текущий код продавца: %s',
+                        'dornapalWebhookPending' => 'Ожидание регистрации вебхука',
+                        'dornapalWebhookSetupInstructions' => 'Зарегистрируйте адрес вебхука в Dornapal и сохраните оба ключа в боте. Затем нажмите «Я зарегистрировал адрес вебхука» и включите шлюз.',
+                        'dornapalWebhookAwaitingDelivery' => 'Администратор подтвердил регистрацию. Ожидается первый действительный вебхук.',
+                        'dornapalWebhookVerified' => 'Получение вебхука Dornapal подтверждено.',
+                        'dornapalDisplayCurrent' => 'Способ показа оплаты: %s',
+                        'dornapalDisplayPage' => 'Страница оплаты',
+                        'dornapalDisplayChat' => 'В боте',
+                        'askDornapalMerchantKey' => 'Введите ключ продавца из настроек Dornapal.',
+                        'askDornapalWebhookSecret' => 'Скопируйте этот адрес. В панели Dornapal откройте «Настройки шлюза → Вебхук», вставьте адрес в поле URL вебхука и сохраните.
+
+<code>%s</code>
+
+Затем скопируйте секрет вебхука с той же страницы и отправьте его в этот чат.',
+                        'dornapalWebhookSecretExpected' => 'Сохраните адрес в панели Dornapal. В этот чат отправьте секрет вебхука.',
                         'askVarizaApiToken' => '💳 Введите API-токен Variza из панели Variza (Профиль → API-ключ)
 
 Текущий ключ: <code>%s</code>',
@@ -3812,6 +3836,7 @@ ID пользователя : %s
 🧑‍🦯 Вы можете получить способ подключения, нажав кнопку ниже и выбрав вашу операционную систему',
                 'wheelLuck' => '🎲 Колесо фортуны',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza (автоматический перевод с карты на карту)',
         ],
         'keyboard' => [
@@ -4275,6 +4300,16 @@ ID пользователя : %s
                 'yes' => 'Да',
                 'yesterday' => '☀️ Вчера',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalConfirmWebhook' => 'Я зарегистрировал адрес вебхука',
+                'dornapalDisplayMode' => 'Изменить способ показа оплаты',
+                'dornapalCopyRial' => 'Скопировать сумму в риалах',
+                'dornapalMerchantKey' => 'Ключ продавца Dornapal',
+                'dornapalWebhookSecret' => 'Секрет вебхука Dornapal',
+                'cashbackDornapal' => 'Кешбэк Dornapal',
+                'minAmountDornapal' => 'Минимальный платёж Dornapal',
+                'maxAmountDornapal' => 'Максимальный платёж Dornapal',
+                'setEducationDornapal' => 'Инструкция Dornapal',
                 'varizaGateway' => 'Variza',
                 'varizaApiToken' => 'API-токен Variza',
                 'varizaWebhookSecret' => 'Webhook-секрет Variza',
@@ -4518,6 +4553,7 @@ ID пользователя : %s
                 'paymentMethodRialGateway2' => 'Риаловый шлюз 2',
                 'paymentMethodRialGateway3' => 'Риаловый шлюз 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => 'Общее количество',
@@ -4946,6 +4982,13 @@ ID пользователя : %s
 - 💸 Сумма транзакции %s
 - 📥 Внесённая сумма Tron. : %s
 - 💳 Способ оплаты :  nowpayment',
+                'dornapalPending' => 'Ожидается подтверждение платежа',
+                'dornapalReview' => 'Платёж подтверждён. Обратитесь в поддержку для проверки заказа.',
+                'reportDornapal' => '💵 Платёж Dornapal
+Пользователь <code>%s</code>
+Сумма (туман) %s
+Заказ <code>%s</code>
+Код отслеживания <code>%s</code>',
                 'reportVariza' => '💵 Новый платёж
 - 👤 Имя пользователя : @%s
 - 🆔 Числовой ID пользователя : %s

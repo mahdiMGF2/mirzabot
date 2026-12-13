@@ -67,6 +67,7 @@ $backmenu_register(["apiiranpay4", "endpointiranpay4", "getcashiranpay4", "getda
 $backmenu_register(["getmaindigitaltron", "getmaxdigitaltron", "helpofflinearze"], $tronnowpayments);
 $backmenu_register(["chashbackstar", "gethelpstar", "getmainaqstar", "maxbalancestar"], $Startelegram);
 $backmenu_register(["variza_api_token", "variza_webhook_secret", "getcashvariza", "getmainvariza", "getmaaxvariza", "helpvariza"], $keyboardvariza);
+$backmenu_register(["dornapal_merchant_key", "dornapal_webhook_secret", "getcashdornapal", "getmaindornapal", "getmaaxdornapal", "helpdornapal"], $keyboarddornapal);
 $backmenu_register([
     "addchannelid", "limit_usertest_allusers", "getimagebackgroundqr", "getpricereqagent",
     "getcronvolumere", "on_hold_day", "getdaycron", "getvolumewarn", "getdaywarn", "getlowbalancealert", "getsessiontimeout"
@@ -384,6 +385,7 @@ if ($datain == "paygwback") {
                 'cart to cart' => $textbotlang['textbot']['cartToCart'],
                 'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
                 'zarinpal' => $textbotlang['textbot']['zarinPal'],
+                'dornapal' => $textbotlang['keyboard']['dornapalGateway'],
                 'plisio' => $textbotlang['textbot']['nowPayment'],
                 'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
                 'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
@@ -2493,6 +2495,31 @@ elseif ($datain == "systemsms") {
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboardzarinpal, 'HTML');
     config_set('pay', "merchant_zarinpal", $text);
     step('home', $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['dornapalMerchantKey']) {
+    sendmessage($from_id, $textbotlang['Admin']['gateway']['askDornapalMerchantKey'], $backadmin, 'HTML');
+    step('dornapal_merchant_key', $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['dornapalWebhookSecret']) {
+    $webhookUrl = 'https://' . $domainhosts . '/payment/dornapal_webhook.php';
+    $msg = sprintf($textbotlang['Admin']['gateway']['askDornapalWebhookSecret'], htmlspecialchars($webhookUrl, ENT_QUOTES, 'UTF-8'));
+    sendmessage($from_id, $msg, $backadmin, 'HTML');
+    step('dornapal_webhook_secret', $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && in_array($user['step'], ['dornapal_merchant_key', 'dornapal_webhook_secret'], true)) {
+    $value = trim((string) $text);
+    if ($user['step'] === 'dornapal_webhook_secret' && preg_match('~^https?://~i', $value)) {
+        sendmessage($from_id, $textbotlang['Admin']['gateway']['dornapalWebhookSecretExpected'], $backadmin, 'HTML');
+        return;
+    }
+    if ($isGatewayOptionClick || !dornapalIdentifier($value) || $value === '0') {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    if ($value !== config_get('pay', $user['step'])) {
+        config_set('pay', 'dornapal_registered_webhook', '0');
+        config_set('pay', 'dornapal_verified_webhook', '0');
+        config_set('pay', $user['step'], $value);
+    }
+    step('home', $from_id);
+    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboarddornapal, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['varizaApiToken'] && $adminrulecheck['rule'] == "administrator") {
     $PaySetting = config_get('pay', "variza_api_token");
     $msg = sprintf($textbotlang['Admin']['gateway']['askVarizaApiToken'], $PaySetting);
@@ -5793,18 +5820,41 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     step('home', $from_id);
 } elseif ($datain == "paygwlist" && $adminrulecheck['rule'] == "administrator") {
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['gateway']['intro'], paymentGatewaysKeyboard());
-} elseif (preg_match('/^paygw(toggle)?-(\w+)$/', $datain, $gatewayMatch) && isset($paymentGateways[$gatewayMatch[2]]) && $adminrulecheck['rule'] == "administrator") {
-    [, $isToggle, $gatewayKey] = $gatewayMatch;
+} elseif (preg_match('/^paygw(toggle|confirm|display)?-(\w+)$/', $datain, $gatewayMatch) && isset($paymentGateways[$gatewayMatch[2]]) && $adminrulecheck['rule'] == "administrator") {
+    [, $gatewayAction, $gatewayKey] = $gatewayMatch;
     $gateway = $paymentGateways[$gatewayKey];
     $gatewayIsOn = getPaySettingValue($gateway['setting'], $gateway['off']) == $gateway['on'];
-    if ($isToggle) {
+    if ($gatewayAction === 'toggle') {
         $gatewayIsOn = !$gatewayIsOn;
         config_set('pay', $gateway['setting'], $gatewayIsOn ? $gateway['on'] : $gateway['off']);
+    } elseif ($gatewayAction === 'confirm' && $gatewayKey === 'dornapal') {
+        $fingerprint = dornapalWebhookFingerprint();
+        if ($fingerprint !== null) {
+            config_set('pay', 'dornapal_registered_webhook', $fingerprint);
+        }
+    } elseif ($gatewayAction === 'display' && $gatewayKey === 'dornapal') {
+        config_set('pay', 'dornapal_display_mode', config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'page' : 'chat');
     }
     $gatewayStatusText = $textbotlang['Admin']['Status'][$gatewayIsOn ? 'statuson' : 'statusoff'];
+    $gatewayInstructions = '';
+    if ($gatewayKey === 'dornapal') {
+        $gatewayTexts = $textbotlang['Admin']['gateway'];
+        if (dornapalWebhookMatches('dornapal_registered_webhook')) {
+            $gatewayInstructions = "\n\n" . $gatewayTexts[dornapalWebhookMatches('dornapal_verified_webhook')
+                ? 'dornapalWebhookVerified' : 'dornapalWebhookAwaitingDelivery'];
+        } else {
+            if ($gatewayIsOn) {
+                $gatewayStatusText = $gatewayTexts['dornapalWebhookPending'];
+            }
+            $gatewayInstructions = "\n\n" . $gatewayTexts['dornapalWebhookSetupInstructions'];
+        }
+        $displayMode = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'dornapalDisplayChat' : 'dornapalDisplayPage';
+        $gatewayInstructions .= "\n\n" . sprintf($gatewayTexts['dornapalDisplayCurrent'], $gatewayTexts[$displayMode]);
+    }
     $gatewayRows = json_decode($gateway['keyboard'], true)['inline_keyboard'];
     array_unshift($gatewayRows, [['text' => $gatewayStatusText, 'callback_data' => "paygwtoggle-$gatewayKey"]]);
-    Editmessagetext($from_id, $message_id, sprintf($textbotlang['Admin']['gateway']['detail'], $gateway['label'], $gatewayStatusText), json_encode(['inline_keyboard' => $gatewayRows]));
+    $gatewayDetail = sprintf($textbotlang['Admin']['gateway']['detail'], $gateway['label'], $gatewayStatusText);
+    Editmessagetext($from_id, $message_id, $gatewayDetail . $gatewayInstructions, json_encode(['inline_keyboard' => $gatewayRows]));
 } elseif ($text == $textbotlang['keyboard']['cashbackCartToCart']) {
     sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
     step("getcashcart", $from_id);
@@ -5933,6 +5983,17 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $keyboardvariza, 'HTML');
     step("home", $from_id);
     config_set('pay', "chashbackvariza", $text);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['cashbackDornapal']) {
+    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
+    step("getcashdornapal", $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $user['step'] == "getcashdornapal") {
+    if (!ctype_digit($text) || (int) $text > 100) {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $keyboarddornapal, 'HTML');
+    step("home", $from_id);
+    config_set('pay', "chashbackdornapal", $text);
 } elseif ($text == $textbotlang['keyboard']['addConfig']) {
     $product = [];
     $stmt = $pdo->prepare("SELECT * FROM product WHERE Location = :text or Location = '/all' ORDER BY display_order, id");
@@ -6492,6 +6553,28 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $keyboardvariza, 'HTML');
     step("home", $from_id);
     config_set('pay', "maxbalancevariza", $text);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['minAmountDornapal']) {
+    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
+    step("getmaindornapal", $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $user['step'] == "getmaindornapal") {
+    if (!ctype_digit($text) || (int) $text < 1000 || (int) $text > (int) config_get('pay', 'maxbalancedornapal', 29000000)) {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $keyboarddornapal, 'HTML');
+    step("home", $from_id);
+    config_set('pay', "minbalancedornapal", $text);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['maxAmountDornapal']) {
+    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
+    step("getmaaxdornapal", $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $user['step'] == "getmaaxdornapal") {
+    if (!ctype_digit($text) || (int) $text > 29000000 || (int) $text < (int) config_get('pay', 'minbalancedornapal', 1000)) {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $keyboarddornapal, 'HTML');
+    step("home", $from_id);
+    config_set('pay', "maxbalancedornapal", $text);
 } elseif ($datain == "walletaddress") {
     $texttronseller = sprintf($textbotlang['Admin']['gateway']['askTronWallet'], config_get('pay', "walletaddress"));
     sendmessage($from_id, $texttronseller, $backadmin, 'HTML');
@@ -6999,6 +7082,24 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     }
     step('home', $from_id);
     sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['setEducationDornapal']) {
+    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
+    step("helpdornapal", $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $user['step'] == "helpdornapal") {
+    $tutorial = match (true) {
+        $text === '2' => '0',
+        !empty($photo) => ['type' => 'photo', 'text' => $caption, 'photoid' => $photoid],
+        !empty($video) => ['type' => 'video', 'text' => $caption, 'videoid' => $videoid],
+        !$isGatewayOptionClick && $text !== '' => ['type' => 'text', 'text' => $text],
+        default => null,
+    };
+    if ($tutorial === null) {
+        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
+        return;
+    }
+    config_set('pay', 'helpdornapal', $tutorial);
+    step('home', $from_id);
+    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $keyboarddornapal, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['setEducationCryptoOffline'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
     step("helpofflinearze", $from_id);
