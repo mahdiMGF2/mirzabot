@@ -412,6 +412,16 @@ return [
 ❌ Эта транзакция действительна один день; после этого оплата по ней невозможна.        
 
 ✅ Если у вас проблема, вы можете связаться с поддержкой',
+                        'dornapalCardInvoice' => '💰 Точная сумма перевода: <b>%s IRR</b>
+⏳ Действительно до <b>%s</b> по времени Тегерана
+
+%s
+
+⚠️ Переведите точную сумму на одну из указанных карт. Не округляйте сумму. После подтверждения банком платёж будет учтён автоматически.
+Не переводите деньги после указанного времени. Просроченный перевод может остаться неподтверждённым. Если срок истёк, начните новый платёж.',
+                        'dornapalCardDetails' => '💳 Номер карты: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 Владелец карты: %s',
+                        'dornapalCardBank' => '🏦 Банк: %s',
                         'abangatewayCardInvoice' => '✅ Ваша транзакция создана
 
 🛒 Код отслеживания: <code>%s</code>
@@ -1914,6 +1924,9 @@ nowpayments.io
                         'dornapalWebhookSetupInstructions' => 'Зарегистрируйте адрес вебхука в Dornapal и сохраните оба ключа в боте. Затем нажмите «Я зарегистрировал адрес вебхука» и включите шлюз.',
                         'dornapalWebhookAwaitingDelivery' => 'Администратор подтвердил регистрацию. Ожидается первый действительный вебхук.',
                         'dornapalWebhookVerified' => 'Получение вебхука Dornapal подтверждено.',
+                        'dornapalDisplayCurrent' => 'Способ показа оплаты: %s',
+                        'dornapalDisplayPage' => 'Страница оплаты',
+                        'dornapalDisplayChat' => 'В боте',
                         'askDornapalMerchantKey' => 'Введите ключ продавца из настроек Dornapal.',
                         'askDornapalWebhookSecret' => 'Скопируйте этот адрес. В панели Dornapal откройте «Настройки шлюза → Вебхук», вставьте адрес в поле URL вебхука и сохраните.
 
@@ -4289,6 +4302,8 @@ ID пользователя : %s
                 'zarinPalGateway' => 'ZarinPal',
                 'dornapalGateway' => 'Dornapal',
                 'dornapalConfirmWebhook' => 'Я зарегистрировал адрес вебхука',
+                'dornapalDisplayMode' => 'Изменить способ показа оплаты',
+                'dornapalCopyRial' => 'Скопировать сумму в риалах',
                 'dornapalMerchantKey' => 'Ключ продавца Dornapal',
                 'dornapalWebhookSecret' => 'Секрет вебхука Dornapal',
                 'cashbackDornapal' => 'Кешбэк Dornapal',

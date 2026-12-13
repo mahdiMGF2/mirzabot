@@ -412,6 +412,16 @@ return [
 ❌ 此交易有效期为一天；之后无法对此交易进行付款。        
 
 ✅ 如有问题，您可以联系客服',
+                        'dornapalCardInvoice' => '💰 准确转账金额：<b>%s 里亚尔</b>
+⏳ 有效期至德黑兰时间 <b>%s</b>
+
+%s
+
+⚠️ 请向上述任意一张银行卡转账准确金额，不要四舍五入。银行确认后，付款会自动入账。
+请勿在此时间之后转账。逾期转账可能无法确认。如已过期，请重新发起付款。',
+                        'dornapalCardDetails' => '💳 卡号：<code>%s</code>',
+                        'dornapalCardHolder' => '👤 持卡人：%s',
+                        'dornapalCardBank' => '🏦 银行：%s',
                         'abangatewayCardInvoice' => '✅ 您的交易已创建
 
 🛒 跟踪码：<code>%s</code>
@@ -1914,6 +1924,9 @@ nowpayments.io
 'dornapalWebhookSetupInstructions' => '在 Dornapal 登记 Webhook 地址，并在机器人中保存两个密钥。然后点击「我已登记 Webhook 地址」并开启网关。',
 'dornapalWebhookAwaitingDelivery' => '管理员已确认登记，正在等待首次收到有效 Webhook。',
 'dornapalWebhookVerified' => '已确认收到 Dornapal Webhook。',
+'dornapalDisplayCurrent' => '付款显示方式：%s',
+'dornapalDisplayPage' => '付款页面',
+'dornapalDisplayChat' => '在机器人内',
 'askDornapalMerchantKey' => '请输入 Dornapal 支付设置中的商户密钥。',
 'askDornapalWebhookSecret' => '复制以下地址，在 Dornapal 控制面板打开「支付网关设置 → Webhook」，将地址粘贴到 Webhook URL 字段并保存。
 
@@ -4289,6 +4302,8 @@ f,n.n2',
                 'zarinPalGateway' => 'ZarinPal',
                 'dornapalGateway' => 'Dornapal',
                 'dornapalConfirmWebhook' => '我已登记 Webhook 地址',
+                'dornapalDisplayMode' => '更改付款显示方式',
+                'dornapalCopyRial' => '复制里亚尔金额',
                 'dornapalMerchantKey' => 'Dornapal 商户密钥',
                 'dornapalWebhookSecret' => 'Dornapal Webhook 密钥',
                 'cashbackDornapal' => 'Dornapal 返现',

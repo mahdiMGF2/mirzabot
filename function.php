@@ -2887,6 +2887,113 @@ function dornapalIdentifier($value): bool
     return is_string($value) && preg_match('/\A[\x21-\x7e]{1,255}\z/', $value) === 1;
 }
 
+function dornapalCardInvoice(string $authority, int $requestedToman): ?array
+{
+    global $textbotlang;
+
+    $curl = curl_init('https://api.dornapal.ir/api/v1/public/payments/' . rawurlencode($authority));
+    if ($curl === false) {
+        return null;
+    }
+    curl_setopt_array($curl, [
+        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 5,
+    ]);
+    $response = curl_exec($curl);
+    if ($response === false || (int) curl_getinfo($curl, CURLINFO_HTTP_CODE) !== 200) {
+        return null;
+    }
+
+    $details = json_decode($response, true);
+    $payment = $details['payment'] ?? [];
+    $method = $details['paymentMethod'] ?? [];
+    $payable = filter_var($method['payableAmount']['amount'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $deadlineAt = $payment['deadlineAt'] ?? null;
+    if (($payment['authority'] ?? null) !== $authority
+        || ($payment['status'] ?? null) !== 'PENDING'
+        || ($payment['requestedAmount']['currency'] ?? null) !== 'IRR'
+        || filter_var($payment['requestedAmount']['amount'] ?? null, FILTER_VALIDATE_INT) !== $requestedToman * 10
+        || ($method['type'] ?? null) !== 'CARD_TO_CARD'
+        || ($method['payableAmount']['currency'] ?? null) !== 'IRR'
+        || $payable === false
+        || !is_string($deadlineAt)
+        || !preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})\z/', $deadlineAt)) {
+        return null;
+    }
+
+    $deadline = strtotime($deadlineAt);
+    $transfers = $method['transfers'] ?? [];
+    if ($deadline === false || $deadline <= time() || !is_array($transfers) || count($transfers) !== 1) {
+        return null;
+    }
+    $deadlineTime = (new DateTimeImmutable('@' . $deadline))->setTimezone(new DateTimeZone('Asia/Tehran'))->format('H:i:s');
+    $transfer = reset($transfers);
+    if (!is_array($transfer) || !array_key_exists('confirmedAt', $transfer) || $transfer['confirmedAt'] !== null
+        || ($transfer['amount']['currency'] ?? null) !== 'IRR'
+        || filter_var($transfer['amount']['amount'] ?? null, FILTER_VALIDATE_INT) !== $payable) {
+        return null;
+    }
+
+    $destinations = $method['destinations'] ?? null;
+    if (!is_array($destinations)) {
+        return null;
+    }
+    $cards = [];
+    foreach ($destinations as $destination) {
+        $number = $destination['cardNumber'] ?? null;
+        $holder = $destination['holderName'] ?? null;
+        $bank = $destination['bank']['name'] ?? null;
+        if (($destination['type'] ?? null) === 'BANK_CARD'
+            && is_string($number) && preg_match('/\A[0-9]{16}\z/', $number)
+            && is_string($holder) && trim($holder) !== '') {
+            $cards[$number] ??= [
+                'number' => $number,
+                'holder' => trim($holder),
+                'bank' => is_string($bank) ? trim($bank) : '',
+                'priority' => (int) ($destination['priority'] ?? PHP_INT_MAX),
+            ];
+        }
+    }
+    if ($cards === []) {
+        return null;
+    }
+    usort($cards, static fn(array $a, array $b) => $a['priority'] <=> $b['priority']);
+
+    $lang = $textbotlang['users']['Balance'];
+    $cardLines = [];
+    $rows = [];
+    $holders = array_unique(array_column($cards, 'holder'));
+    $sharedHolder = count($cards) > 1 && count($holders) === 1;
+    if ($sharedHolder) {
+        $cardLines[] = sprintf($lang['dornapalCardHolder'], htmlspecialchars($cards[0]['holder'], ENT_QUOTES, 'UTF-8'));
+    }
+    foreach ($cards as $card) {
+        $cardText = sprintf($lang['dornapalCardDetails'], $card['number']);
+        if ($card['bank'] !== '') {
+            $cardText .= "\n" . sprintf($lang['dornapalCardBank'], htmlspecialchars($card['bank'], ENT_QUOTES, 'UTF-8'));
+        }
+        if (!$sharedHolder) {
+            $cardText .= "\n" . sprintf($lang['dornapalCardHolder'], htmlspecialchars($card['holder'], ENT_QUOTES, 'UTF-8'));
+        }
+        $cardLines[] = $cardText;
+        $rows[] = [[
+            'text' => $textbotlang['keyboard']['copyCardNumber'] . ' ' . $card['number'],
+            'copy_text' => ['text' => $card['number']],
+        ]];
+    }
+    $rows[] = [[
+        'text' => $textbotlang['keyboard']['dornapalCopyRial'],
+        'copy_text' => ['text' => (string) $payable],
+    ]];
+
+    return [
+        'text' => sprintf($lang['dornapalCardInvoice'], number_format($payable), $deadlineTime, implode("\n\n", $cardLines)),
+        'keyboard' => json_encode(['inline_keyboard' => $rows]),
+    ];
+}
+
 function dornapalWebhookEvent(string $raw, string $timestamp, string $signature, string $eventId, string $secret, int $now): ?array
 {
     if ($secret === '' || $secret === '0'
@@ -2942,6 +3049,22 @@ function dornapalSettle(string $authority, ?string $eventId = null): string
 
     $orderId = $payment['id_order'];
     if ($payment['payment_Status'] !== 'paid') {
+        if ($eventId === null) {
+            // Reserve the next interactive Verify atomically. Signed webhooks can still Verify immediately.
+            $attempt = $pdo->prepare("UPDATE payment_report
+                SET at_updated = DATE_FORMAT(UTC_TIMESTAMP(), '%Y/%m/%d %H:%i:%s')
+                WHERE id = ? AND payment_Status <> 'paid'
+                  AND (at_updated IS NULL OR at_updated <= DATE_FORMAT(UTC_TIMESTAMP() - INTERVAL 30 SECOND, '%Y/%m/%d %H:%i:%s'))");
+            $attempt->execute([$payment['id']]);
+            if ($attempt->rowCount() === 0) {
+                $current = dornapalPayment($authority);
+                if (!$current) {
+                    return 'unknown';
+                }
+                return $current['payment_Status'] === 'paid' ? $current['dornapal_delivery_status'] : 'pending';
+            }
+        }
+
         $verified = dornapalRequest('verify', ['authority' => $authority]);
         if ($verified === []) {
             return 'unavailable';

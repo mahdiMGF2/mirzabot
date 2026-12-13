@@ -5269,7 +5269,12 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
                 sendvideo($from_id, $data['videoid'], null);
             }
         }
-        $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
+        $cardInvoice = config_get('pay', 'dornapal_display_mode') === 'chat'
+            ? dornapalCardInvoice($pay['authority'], (int) $amount) : null;
+        $message_id = $cardInvoice === null ? null : sendmessage($from_id, $cardInvoice['text'], $cardInvoice['keyboard'], 'HTML');
+        if (empty($message_id['ok'])) {
+            $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
+        }
         updatePaymentMessageId($message_id, $randomString);
     } elseif ($datain == "plisio") {
         $rates = rate_arze();

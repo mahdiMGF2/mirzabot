@@ -154,6 +154,7 @@ $payValues = [
     'dornapal_webhook_secret' => '0',
     'dornapal_registered_webhook' => '0',
     'dornapal_verified_webhook' => '0',
+    'dornapal_display_mode' => 'page',
     'minbalancedornapal' => '1000',
     'maxbalancedornapal' => '29000000',
     'chashbackdornapal' => '0',

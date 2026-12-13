@@ -412,6 +412,16 @@ Use the button below to pay👇🏻',
 ❌ This transaction is valid for one day; after that, payment for this transaction is not possible.        
 
 ✅ If you have a problem, you can contact support',
+                        'dornapalCardInvoice' => '💰 Exact transfer amount: <b>%s IRR</b>
+⏳ Valid until <b>%s</b> Tehran time
+
+%s
+
+⚠️ Transfer this exact amount to one of the cards above. Do not round it. The payment is recorded automatically after bank confirmation.
+Do not transfer after this time. Late transfers may go unconfirmed. If the deadline has passed, start a new payment.',
+                        'dornapalCardDetails' => '💳 Card number: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 Cardholder: %s',
+                        'dornapalCardBank' => '🏦 Bank: %s',
                         'abangatewayCardInvoice' => '✅ Your transaction was created
 
 🛒 Tracking code: <code>%s</code>
@@ -1917,6 +1927,9 @@ Your current merchant code: %s',
                         'dornapalWebhookSetupInstructions' => 'Register the webhook URL in Dornapal and save both keys in the bot. Then tap “I registered the webhook URL” and turn on the gateway.',
                         'dornapalWebhookAwaitingDelivery' => 'The administrator confirmed registration. Awaiting the first valid webhook.',
                         'dornapalWebhookVerified' => 'Dornapal webhook delivery confirmed.',
+                        'dornapalDisplayCurrent' => 'Payment display: %s',
+                        'dornapalDisplayPage' => 'Payment page',
+                        'dornapalDisplayChat' => 'In the bot',
                         'askDornapalMerchantKey' => 'Enter the merchant key from your Dornapal gateway settings.',
                         'askDornapalWebhookSecret' => 'Copy this URL. In the Dornapal dashboard, go to Gateway Settings → Webhook, paste it into the webhook URL field, and save.
 
@@ -4289,6 +4302,8 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'zarinPalGateway' => 'ZarinPal',
                 'dornapalGateway' => 'Dornapal',
                 'dornapalConfirmWebhook' => 'I registered the webhook URL',
+                'dornapalDisplayMode' => 'Change payment display',
+                'dornapalCopyRial' => 'Copy amount in rials',
                 'dornapalMerchantKey' => 'Dornapal merchant key',
                 'dornapalWebhookSecret' => 'Dornapal webhook secret',
                 'cashbackDornapal' => 'Dornapal cashback',
