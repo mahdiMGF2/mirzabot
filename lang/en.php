@@ -3416,6 +3416,7 @@ User username : @%s',
 🔑 Test accounts: %s
 👤 Number of users: %s people
 ',
+                'tomorrow' => '⏭ Tomorrow',
                         'today' => '
 🕐 <b>Statistics of the current day</b>
 
@@ -3462,6 +3463,20 @@ User username : @%s',
 🔑 Test accounts: %s
 👤 Number of users: %s people
 ',
+                                                'selectedMonth' => '🕐 <b>Statistics for selected month</b>
+⏳ Date range: %s to %s
+🛍 Orders: %s
+💸 Order revenue: %s
+🧲 Renewals: %s
+💰 Renewal revenue: %s
+📦 Extra volume: %s
+💰 Extra volume revenue: %s
+⏱️ Extra time: %s
+💰 Extra time revenue: %s
+📍 Location changes: %s
+💰 Location change revenue: %s
+🔑 Test accounts: %s
+👤 New users: %s',
                         'thisMonth' => '
 🕐 <b>Statistics of the current month</b>
 
@@ -4056,6 +4071,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'cashbackIranPay4' => '🎁 AbanGateway cashback',
                 'setEducationIranPay4' => '📚 AbanGateway guide',
                 'lastHourStats' => '⏱️ Last hour',
+                                'nextMonth' => '⏭ Next month',
                 'lastMonth' => '⛅️ Previous month',
                 'locationChangeLimit' => '🌍 Location change limit',
                 'lotteryWinAmount' => '🎲 User\'s winning amount',

@@ -450,242 +450,182 @@ if ($datain == "paygwback") {
     $countextendday = (int) $stmt->fetchColumn();
     $statisticsall = sprintf($textbotlang['Admin']['stats']['lastHour'], $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countextendday);
     Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "yesterday_stat") {
-    $start_time = date('Y/m/d', strtotime("-1 days")) . " 00:00:00";
-    $end_time = date('Y/m/d', strtotime("-1 days")) . " 23:59:59";
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid'  AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
+} elseif (
+    $datain == "yesterday_stat"
+    || $datain == "today_stat"
+    || preg_match('/^stats_(prev|next)_(\d{8})$/', $datain, $statsDateMatch)
+) {
+    $todayDate = new DateTimeImmutable('today');
+    if ($datain === "today_stat") {
+        $selectedDate = $todayDate;
+    } elseif ($datain === "yesterday_stat") {
+        $selectedDate = $todayDate->modify('-1 day');
+    } else {
+        $baseDate = DateTimeImmutable::createFromFormat('!Ymd', $statsDateMatch[2]);
+        $dateErrors = DateTimeImmutable::getLastErrors();
+        if (!$baseDate || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0)) || $baseDate->format('Ymd') !== $statsDateMatch[2]) {
+            $baseDate = $todayDate;
+        }
+        $selectedDate = $statsDateMatch[1] === 'prev'
+            ? $baseDate->modify('-1 day')
+            : $baseDate->modify('+1 day');
+        if ($selectedDate > $todayDate) {
+            $selectedDate = $todayDate;
+        }
+    }
+
+    $start_time = $selectedDate->format('Y/m/d') . " 00:00:00";
+    $end_time = $selectedDate->format('Y/m/d') . ($selectedDate->format('Y-m-d') === $todayDate->format('Y-m-d') ? " " . date('H:i:s') : " 23:59:59");
+    $start_time_timestamp = $selectedDate->setTime(0, 0, 0)->getTimestamp();
+    $end_time_timestamp = $selectedDate->format('Y-m-d') === $todayDate->format('Y-m-d')
+        ? time()
+        : $selectedDate->setTime(23, 59, 59)->getTimestamp();
+
+    $sql = "SELECT COUNT(*) AS count, COALESCE(SUM(price_product), 0) AS sum FROM invoice WHERE time_sell BETWEEN :requestedDate AND :requestedDateend AND Status != 'Unpaid' AND name_product != :testName";
     $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
+    $stmt->execute([
+        ':requestedDate' => $start_time_timestamp,
+        ':requestedDateend' => $end_time_timestamp,
+        ':testName' => $textbotlang['common']['labels']['testServiceName'],
+    ]);
     $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
+    $count_order = (int) ($statorder['count'] ?? 0);
+    $sum_order = number_format((float) ($statorder['sum'] ?? 0), 0);
+
+    $sql = "SELECT COUNT(*) FROM invoice WHERE time_sell BETWEEN :requestedDate AND :requestedDateend AND name_product = :testName";
     $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
+    $stmt->execute([
+        ':requestedDate' => $start_time_timestamp,
+        ':requestedDateend' => $end_time_timestamp,
+        ':testName' => $textbotlang['common']['labels']['testServiceName'],
+    ]);
+    $count_test = (int) $stmt->fetchColumn();
+
+    $serviceStats = [];
+    foreach (['extend_user', 'extra_user', 'extra_time_user', 'change_location'] as $serviceType) {
+        $sql = "SELECT COUNT(*) AS count, COALESCE(SUM(price), 0) AS sum FROM service_other WHERE time BETWEEN :requestedDate AND :requestedDateend AND type = :serviceType AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':requestedDate' => $start_time,
+            ':requestedDateend' => $end_time,
+            ':serviceType' => $serviceType,
+        ]);
+        $serviceStats[$serviceType] = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['count' => 0, 'sum' => 0];
+    }
+
+    $count_extend = (int) ($serviceStats['extend_user']['count'] ?? 0);
+    $sum_extend = number_format((float) ($serviceStats['extend_user']['sum'] ?? 0), 0);
+    $count_extra_volume = (int) ($serviceStats['extra_user']['count'] ?? 0);
+    $sum_extra_volume = number_format((float) ($serviceStats['extra_user']['sum'] ?? 0), 0);
+    $count_extra_time = (int) ($serviceStats['extra_time_user']['count'] ?? 0);
+    $sum_extrat_time = number_format((float) ($serviceStats['extra_time_user']['sum'] ?? 0), 0);
+    $count_change_location = (int) ($serviceStats['change_location']['count'] ?? 0);
+    $sum_change_location = number_format((float) ($serviceStats['change_location']['sum'] ?? 0), 0);
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE register BETWEEN :requestedDate AND :requestedDateend AND register != 'none'");
+    $stmt->execute([
+        ':requestedDate' => $start_time_timestamp,
+        ':requestedDateend' => $end_time_timestamp,
+    ]);
     $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['yesterday'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "today_stat") {
-    $start_time = date('Y/m/d') . " 00:00:00";
-    $end_time = date('Y/m/d H:i:s');
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid' AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
+
+    $reportTemplate = $selectedDate->format('Y-m-d') === $todayDate->format('Y-m-d')
+        ? $textbotlang['Admin']['stats']['today']
+        : $textbotlang['Admin']['stats']['yesterday'];
+    $statisticsall = sprintf(
+        $reportTemplate,
+        $start_time,
+        $end_time,
+        $count_order,
+        $sum_order,
+        $count_extend,
+        $sum_extend,
+        $count_extra_volume,
+        $sum_extra_volume,
+        $count_extra_time,
+        $sum_extrat_time,
+        $count_change_location,
+        $sum_change_location,
+        $count_test,
+        $countuser_new
+    );
+
+    $keyboard_stat_daily = build_daily_stats_keyboard($pdo, $textbotlang, $selectedDate->format('Y-m-d'));
+    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat_daily, 'HTML');
+} elseif ($datain == "stats_noop") {
+    // Acknowledge the callback without changing the displayed report.
+    telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id]);
+} elseif (
+    $datain == "month_old_stat"
+    || $datain == "month_current_stat"
+    || preg_match('/^month_(prev|next)_(\d{6})$/', $datain, $monthStatsMatch)
+) {
+    $currentMonth = new DateTimeImmutable('first day of this month');
+    if ($datain === 'month_current_stat') {
+        $selectedMonth = $currentMonth;
+    } elseif ($datain === 'month_old_stat') {
+        $selectedMonth = $currentMonth->modify('-1 month');
+    } else {
+        $baseMonth = DateTimeImmutable::createFromFormat('!Ym', $monthStatsMatch[2]);
+        $monthErrors = DateTimeImmutable::getLastErrors();
+        if (!$baseMonth || ($monthErrors !== false && ($monthErrors['warning_count'] > 0 || $monthErrors['error_count'] > 0)) || $baseMonth->format('Ym') !== $monthStatsMatch[2]) {
+            $baseMonth = $currentMonth;
+        }
+        $selectedMonth = $monthStatsMatch[1] === 'prev'
+            ? $baseMonth->modify('-1 month')
+            : $baseMonth->modify('+1 month');
+        if ($selectedMonth > $currentMonth) {
+            $selectedMonth = $currentMonth;
+        }
+    }
+
+    $monthStart = $selectedMonth->modify('first day of this month')->setTime(0, 0, 0);
+    $monthEndExclusive = $monthStart->modify('+1 month');
+    $start_time = $monthStart->format('Y/m/d') . ' 00:00:00';
+    $end_time = $monthEndExclusive->modify('-1 second')->format('Y/m/d H:i:s');
+    $start_time_timestamp = $monthStart->getTimestamp();
+    $end_time_timestamp = $monthEndExclusive->getTimestamp() - 1;
+    $testName = $textbotlang['common']['labels']['testServiceName'];
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) AS count, COALESCE(SUM(price_product), 0) AS sum FROM invoice WHERE time_sell BETWEEN :start AND :end AND status != 'Unpaid' AND name_product != :testName");
+    $stmt->execute([':start' => $start_time_timestamp, ':end' => $end_time_timestamp, ':testName' => $testName]);
+    $statorder = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['count' => 0, 'sum' => 0];
+    $count_order = (int) $statorder['count'];
+    $sum_order = number_format((float) $statorder['sum'], 0);
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE time_sell BETWEEN :start AND :end AND name_product = :testName");
+    $stmt->execute([':start' => $start_time_timestamp, ':end' => $end_time_timestamp, ':testName' => $testName]);
+    $count_test = (int) $stmt->fetchColumn();
+
+    $serviceStats = [];
+    foreach (['extend_user', 'extra_user', 'extra_time_user', 'change_location'] as $serviceType) {
+        $stmt = $pdo->prepare("SELECT COUNT(*) AS count, COALESCE(SUM(price), 0) AS sum FROM service_other WHERE time BETWEEN :start AND :end AND type = :serviceType AND COALESCE(status, '') NOT IN ('unpaid', 'failed')");
+        $stmt->execute([':start' => $start_time, ':end' => $end_time, ':serviceType' => $serviceType]);
+        $serviceStats[$serviceType] = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['count' => 0, 'sum' => 0];
+    }
+    $count_extend = (int) $serviceStats['extend_user']['count'];
+    $sum_extend = number_format((float) $serviceStats['extend_user']['sum'], 0);
+    $count_extra_volume = (int) $serviceStats['extra_user']['count'];
+    $sum_extra_volume = number_format((float) $serviceStats['extra_user']['sum'], 0);
+    $count_extra_time = (int) $serviceStats['extra_time_user']['count'];
+    $sum_extrat_time = number_format((float) $serviceStats['extra_time_user']['sum'], 0);
+    $count_change_location = (int) $serviceStats['change_location']['count'];
+    $sum_change_location = number_format((float) $serviceStats['change_location']['sum'], 0);
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE register BETWEEN :start AND :end AND register != 'none'");
+    $stmt->execute([':start' => $start_time_timestamp, ':end' => $end_time_timestamp]);
     $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['today'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "month_old_stat") {
-    $firstDayLastMonth = new DateTime('first day of last month');
-    $lastDayLastMonth = new DateTime('last day of last month');
-    $start_time = $firstDayLastMonth->format('Y/m/d');
-    $end_time = $lastDayLastMonth->format('Y/m/d');
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid'  AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['lastMonth'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "month_current_stat") {
-    $firstDayLastMonth = new DateTime('first day of this month');
-    $lastDayLastMonth = new DateTime('last day of this month');
-    $start_time = $firstDayLastMonth->format('Y/m/d');
-    $end_time = $lastDayLastMonth->format('Y/m/d');
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid'  AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['thisMonth'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
+
+    $statisticsall = sprintf(
+        $textbotlang['Admin']['stats']['selectedMonth'] ?? $textbotlang['Admin']['stats']['thisMonth'],
+        $monthStart->format('Y/m/d'),
+        $monthEndExclusive->modify('-1 day')->format('Y/m/d'),
+        $count_order, $sum_order, $count_extend, $sum_extend,
+        $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time,
+        $count_change_location, $sum_change_location, $count_test, $countuser_new
+    );
+    $keyboard_stat_monthly = build_monthly_stats_keyboard($pdo, $textbotlang, $selectedMonth->format('Y-m'));
+    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat_monthly, 'HTML');
 } elseif ($datain == "view_stat_time") {
     sendmessage($from_id, sprintf($textbotlang['Admin']['getStats'], date('Y/m/d')), $backadmin, 'HTML');
     step("get_time_start", $from_id);

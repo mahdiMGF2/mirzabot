@@ -3416,6 +3416,7 @@ f,n.n2',
 🔑 测试账户：%s 个
 👤 用户数量：%s 人
 ',
+                'tomorrow' => '⏭ 明天',
                         'today' => '
 🕐 <b>当天统计</b>
 
@@ -3462,6 +3463,20 @@ f,n.n2',
 🔑 测试账户：%s 个
 👤 用户数量：%s 人
 ',
+                                                'selectedMonth' => '🕐 <b>所选月份统计</b>
+⏳ 日期范围：%s 至 %s
+🛍 订单数：%s
+💸 订单金额：%s
+🧲 续费数：%s
+💰 续费金额：%s
+📦 额外流量：%s
+💰 额外流量金额：%s
+⏱️ 额外时长：%s
+💰 额外时长金额：%s
+📍 位置变更：%s
+💰 位置变更金额：%s
+🔑 测试账户：%s
+👤 新用户：%s',
                         'thisMonth' => '
 🕐 <b>本月统计</b>
 
@@ -4056,6 +4071,7 @@ f,n.n2',
                 'cashbackIranPay4' => '🎁 AbanGateway 返现',
                 'setEducationIranPay4' => '📚 AbanGateway 教程',
                 'lastHourStats' => '⏱️ 过去一小时',
+                                'nextMonth' => '⏭ 下个月',
                 'lastMonth' => '⛅️ 上月',
                 'locationChangeLimit' => '🌍 位置更改限制',
                 'lotteryWinAmount' => '🎲 用户中奖金额',
