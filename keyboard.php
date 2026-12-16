@@ -1536,6 +1536,64 @@ function paymentGatewaysKeyboard()
     $rows[] = [['text' => $textbotlang['keyboard']['walletAddress'], 'callback_data' => "walletaddress"]];
     return json_encode(['inline_keyboard' => $rows]);
 }
+function userListKeyboard($type, $page)
+{
+    global $pdo, $textbotlang;
+    $where = [
+        'all' => "1",
+        'balance' => "Balance != 0",
+        'negative' => "Balance < 0",
+        'refral' => "affiliatescount != '0'",
+        'card' => "cardpayment = '1'",
+        'agents' => "agent != 'f'",
+        'n' => "agent = 'n'",
+        'n2' => "agent = 'n2'"
+    ][$type];
+    $perPage = 10;
+    $lastPage = max(1, (int) ceil($pdo->query("SELECT COUNT(*) FROM user WHERE $where")->fetchColumn() / $perPage));
+    $page = max(1, min($page, $lastPage));
+    $offset = ($page - 1) * $perPage;
+    $rows = [
+        [
+            ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
+            ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
+            ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
+        ]
+    ];
+    foreach ($pdo->query("SELECT id, username FROM user WHERE $where ORDER BY id LIMIT $offset, $perPage") as $row) {
+        $rows[] = [
+            [
+                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
+                'callback_data' => "manageuser_" . $row['id']
+            ],
+            [
+                'text' => $row['username'],
+                'callback_data' => "username"
+            ],
+            [
+                'text' => $row['id'],
+                'callback_data' => $row['id']
+            ]
+        ];
+    }
+    $rows[] = [
+        [
+            'text' => $textbotlang['users']['page']['next'],
+            'callback_data' => "userlist_{$type}_" . ($page < $lastPage ? $page + 1 : 1)
+        ],
+        [
+            'text' => $textbotlang['users']['page']['previous'],
+            'callback_data' => "userlist_{$type}_" . max(1, $page - 1)
+        ]
+    ];
+    $rows[] = [
+        [
+            'text' => $textbotlang['keyboard']['backToPrev'],
+            'callback_data' => 'backlistuser'
+        ]
+    ];
+    return json_encode(['inline_keyboard' => $rows]);
+}
 $Exception_auto_cart_keyboard = json_encode([
     'keyboard' => [
         [['text' => $textbotlang['keyboard']['excludeUser']], ['text' => $textbotlang['keyboard']['removeUserFromList']]],

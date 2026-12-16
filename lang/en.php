@@ -1849,10 +1849,6 @@ Current value: %s Toman',
                         'deleted' => '📌 The selected section was deleted.',
                 ],
                 'gateway' => [
-                        'askMinAmount' => '💵 Send the minimum payable amount for this gateway in Toman.',
-                        'askMaxAmount' => '💵 Send the maximum payable amount for this gateway in Toman.',
-                        'askCashback' => '🎁 Send the cashback percentage for payments with this gateway. Send 0 to disable it.',
-                        'askEducation' => '📚 Send the tutorial text for this gateway.',
                         'detail' => "💳 Gateway: <b>%s</b>\n\nStatus: %s\n\n📌 Tap the buttons to change the status or settings.",
                         'cubepayFeeOn' => "✅ Passing the fee to the customer is <b>on</b>.\n\n💵 Current value: <b>%s</b>\nIt is added to the customer's invoice, while their balance is still topped up with the amount they requested.",
                         'cubepayFeeOff' => "❌ Passing the fee to the customer is <b>off</b>.",
@@ -2410,7 +2406,6 @@ If you used /all when defining the product, you must send /all if you want this 
                         'askAgentVolume' => '📌 Set the minimum price you want the agent to pay per gigabyte of volume',
                         'saved' => '✅ The price was saved successfully.',
                         'askAgentTime' => '📌 Set the minimum price you want the agent to pay per day of time',
-                        'askPaymentCashback2' => '📌 In this section you can set what percentage is credited to the user\'s account as a gift after payment. ( To disable this feature, send zero )',
                         'customServiceIntro' => '📌 Before submitting the information, read the text below. 
 1 - This feature is for the custom service.
 2 - If all your panels have the same price, instead of setting each price individually you can use this feature to set the prices all at once.

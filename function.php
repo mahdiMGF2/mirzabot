@@ -606,6 +606,20 @@ function config_get(string $scope, string $name, $default = null)
     return array_key_exists($name, $all) ? $all[$name] : $default;
 }
 
+function sendGatewayTutorial($chat_id, $settingName)
+{
+    $data = json_decode((string) config_get('pay', $settingName), true);
+    if (!is_array($data)) {
+        return;
+    }
+    if ($data['type'] == "text") {
+        sendmessage($chat_id, $data['text'], null, 'HTML');
+    } elseif ($data['type'] == "photo") {
+        sendphoto($chat_id, $data['photoid'], $data['text']);
+    } elseif ($data['type'] == "video") {
+        sendvideo($chat_id, $data['videoid'], $data['text']);
+    }
+}
 function pay_user_list(string $name): array
 {
     $list = config_get('pay', $name);
