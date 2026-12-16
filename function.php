@@ -802,6 +802,77 @@ function channel(array $id_channel)
         return $channel_link;
     }
 }
+function statsOverallText()
+{
+    global $pdo, $textbotlang;
+    $testName = $textbotlang['common']['labels']['testServiceName'];
+    $users = $pdo->query("SELECT COUNT(*) AS total, SUM(Balance) AS balance, SUM(agent != 'f') AS agents, SUM(agent = 'n') AS agents_n, SUM(agent = 'n2') AS agents_n2 FROM user")->fetch(PDO::FETCH_ASSOC);
+    $sumpanel = select("marzban_panel", "*", null, null, "count");
+    $stmt = $pdo->prepare("SELECT COUNT(*) AS count, SUM(price_product) AS sum FROM invoice WHERE Status != 'Unpaid' AND name_product != ?");
+    $stmt->execute([$testName]);
+    $sold = $stmt->fetch(PDO::FETCH_ASSOC);
+    $stmt = $pdo->prepare("SELECT COUNT(*) AS count, SUM(price_product) AS sum, SUM(IF(time_sell BETWEEN ? AND ?, price_product, 0)) AS yesterday FROM invoice WHERE Status IN ('active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold') AND name_product != ?");
+    $stmt->execute([strtotime('yesterday'), strtotime('today') - 1, $testName]);
+    $active = $stmt->fetch(PDO::FETCH_ASSOC);
+    $statisticsorder = (int) $pdo->query("SELECT COUNT(DISTINCT id_user) FROM invoice WHERE Status != 'Unpaid'")->fetchColumn();
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE name_product = ?");
+    $stmt->execute([$testName]);
+    $count_usertest = (int) $stmt->fetchColumn();
+    $extendsum = (float) $pdo->query("SELECT SUM(price) FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')")->fetchColumn();
+    $invoicesum = (float) ($active['sum'] ?? 0);
+    $invoicesumall = (float) ($sold['sum'] ?? 0);
+    $statistics = (int) $users['total'];
+    $ratecustomer = $statistics > 0 ? round(($statisticsorder / $statistics) * 100, 2) : 0;
+    $avgbuy_customer = $statisticsorder > 0 ? number_format($invoicesum / $statisticsorder) : '0';
+    $monthe_buy = number_format((float) ($active['yesterday'] ?? 0) * 30);
+    $percent_of_extend = $invoicesum > 0 ? min(round(($extendsum / $invoicesum) * 100, 2), 100) : 0;
+    $paycount = "";
+    $paymentLabels = [
+        'cart to cart' => $textbotlang['textbot']['cartToCart'],
+        'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
+        'zarinpal' => $textbotlang['textbot']['zarinPal'],
+        'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
+        'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
+        'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
+        'Currency Rial 3' => $textbotlang['textbot']['iranPay1'],
+        'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
+        'Star Telegram' => $textbotlang['textbot']['starTelegram']
+    ];
+    foreach ($pdo->query("SELECT SUM(price) AS sumpay, Payment_Method, COUNT(price) AS countpay FROM payment_report WHERE payment_Status = 'paid' AND Payment_Method NOT IN ('add balance by admin','low balance by admin') GROUP BY Payment_Method") as $payment) {
+        $status_var = $paymentLabels[$payment['Payment_Method']] ?? $payment['Payment_Method'];
+        $paycount .= sprintf($textbotlang['Admin']['report']['gatewayRow'], $status_var, $payment['countpay'], $payment['sumpay']);
+    }
+    return sprintf($textbotlang['Admin']['stats']['overall'], $statistics, $statisticsorder, $count_usertest, $users['balance'], $sold['count'], $active['count'], number_format($invoicesumall, 0), $invoicesum, number_format($extendsum, 0), $ratecustomer, $avgbuy_customer, $monthe_buy, $percent_of_extend, $users['agents'], $users['agents_n'], $users['agents_n2'], $sumpanel, $paycount);
+}
+function statsRangeText($textKey, $start_time, $end_time)
+{
+    global $pdo, $textbotlang;
+    $testName = $textbotlang['common']['labels']['testServiceName'];
+    $range = [strtotime($start_time), strtotime($end_time)];
+    $stmt = $pdo->prepare("SELECT COUNT(*) AS count, SUM(price_product) AS sum FROM invoice WHERE time_sell BETWEEN ? AND ? AND Status != 'Unpaid' AND name_product != ?");
+    $stmt->execute([...$range, $testName]);
+    $orders = $stmt->fetch(PDO::FETCH_ASSOC);
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE time_sell BETWEEN ? AND ? AND name_product = ?");
+    $stmt->execute([...$range, $testName]);
+    $count_test = (int) $stmt->fetchColumn();
+    $stmt = $pdo->prepare("SELECT type, COUNT(*) AS count, SUM(price) AS sum FROM service_other WHERE time BETWEEN ? AND ? AND type IN ('extend_user', 'extra_user', 'extra_time_user', 'change_location') AND (type = 'change_location' OR COALESCE(status, '') NOT IN ('unpaid', 'failed')) GROUP BY type");
+    $stmt->execute([$start_time, $end_time]);
+    $services = $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE register BETWEEN ? AND ? AND register != 'none'");
+    $stmt->execute($range);
+    $countuser_new = (int) $stmt->fetchColumn();
+    $values = [$orders['count'], number_format((float) ($orders['sum'] ?? 0))];
+    foreach (['extend_user', 'extra_user', 'extra_time_user', 'change_location'] as $type) {
+        $values[] = $services[$type]['count'] ?? 0;
+        $values[] = number_format((float) ($services[$type]['sum'] ?? 0));
+    }
+    $values[] = $count_test;
+    $values[] = $countuser_new;
+    if ($textKey != 'lastHour') {
+        array_unshift($values, $start_time, $end_time);
+    }
+    return vsprintf($textbotlang['Admin']['stats'][$textKey], $values);
+}
 function isValidDate($date)
 {
     return (strtotime($date) != false);
