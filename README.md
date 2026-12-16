@@ -49,6 +49,7 @@
 - [Languages](#-languages)
 - [Support the Project](#-support-the-project)
 - [Contributors](#-contributors)
+- [License](#-license)
 
 ---
 
@@ -234,6 +235,19 @@ If Mirza Bot helps your business, you can support its development with a crypto 
 <a href="https://github.com/mahdiMGF2/mirzabot/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=mahdiMGF2/mirzabot" alt="Contributors"/>
 </a>
+
+---
+
+## 📄 License
+
+Copyright (C) 2025 [MirzaBot](https://github.com/mahdiMGF2/mirzabot) and contributors.
+
+Mirza Bot is released under the [GNU AGPL v3](LICENSE), with the additional terms in [NOTICE](NOTICE):
+
+- Keep the `NOTICE` file and the attribution to **MirzaBot** in the web panel footer and the bot's about message.
+- Do not present this project, or a renamed copy of it, as your own original work.
+- Do not use the MirzaBot name to sell copies of this project or services based on it.
+- If you run a modified version, mark it as modified and offer its source code to its users.
 
 ---
 

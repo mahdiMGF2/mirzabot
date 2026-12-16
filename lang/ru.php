@@ -2458,7 +2458,7 @@ f,n.n2',
                         'aboutBot' => '💎 | Version Bot: %s
 📌 | Version Mini App: 0.1.1
 
-<blockquote>🔹 | Этот бот полностью бесплатный и разработан командой Mirza</blockquote>
+<blockquote>🔹 | Этот бот полностью бесплатный и разработан командой MirzaBot</blockquote>
 
 <blockquote>🔹 | Любая продажа или взимание платы за этого бота считается нарушением.</blockquote>
 

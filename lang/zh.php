@@ -2458,7 +2458,7 @@ f,n.n2',
                         'aboutBot' => '💎 | Version Bot: %s
 📌 | Version Mini App: 0.1.1
 
-<blockquote>🔹 | 此机器人完全免费，由 Mirza 团队开发</blockquote>
+<blockquote>🔹 | 此机器人完全免费，由 MirzaBot 团队开发</blockquote>
 
 <blockquote>🔹 | 任何对此机器人的出售或收费均视为违规。</blockquote>
 
