@@ -235,8 +235,6 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         'linkpayments' => 'Creating payment link...',
                         'notEnoughBalance' => '❌ Your balance is not enough for this. Please top up your account first.',
                         'maxpurchasereached' => '❌ You have reached your maximum purchase limit. Please first top up your account, then purchase a new service or renew an existing one',
-                        'nowpayments' => '❌ Error 
-    The minimum amount for payment via this gateway is 1 USD.',
                         'payments' => 'Payment',
                         'receiptimage' => '🖼 Submitted receipt image',
                         'rejectPay' => '❌ Reject payment',
@@ -266,7 +264,6 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         'addedNotice5' => '💰Dear user, an amount of %s Toman was added to your balance.',
                         'confirmError' => '❌ An error occurred during confirmation. Please perform the payment steps again',
                         'depositRange' => '❌ The minimum deposit amount for this payment method must be {mainbalance} and the maximum {maxbalance} Toman',
-                        'depositRangePlisio' => '❌ The minimum deposit amount for this payment method must be {mainbalance} and the maximum {maxbalance} Toman',
                         'cardRetrieveError' => '❌ An internal error occurred while retrieving the bank card. Please try again later.',
                         'noActiveCard' => '❌ No active bank card was found for this payment method. Please try again later or contact support.',
                         'receiptCooldown' => '❗ You sent a receipt in the last 2 minutes. Please send a new receipt in 2 minutes.',
@@ -288,26 +285,6 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         'deducted' => '❌ Dear user, an amount of %s Toman was deducted from your wallet balance.',
                         'lessThanPrice' => 'The balance is less than the product price',
                         'cardInstruction' => 'To pay, deposit the amount to the card number below',
-                        'cryptoInstruction' => '
-<b>💲 To top up your wallet balance via cryptocurrency, click the payment button at the end of the message</b>
-
-⚠️ Note:  the payment time is 30 minutes; after 30 minutes the transaction will be canceled
-
-🌐 Some domestic sites for buying cryptocurrency 👇
-🔸 nikpardakht.com
-🔹 webpurse.org
-🔸 bitpin.ir
-🔹 sarmayex.com
-🔸 ok-ex.io
-🔹 nobitex.ir
-🔸 bitbarg.com
-🔹 cafearz.com
-🔸 pay98.app
-🔢 Invoice number : %s
-💰 Invoice amount : %s Toman
-📊 Dollar price: %s Toman as of now
-
-Use the button below to pay👇🏻',
                         'cryptoInstruction2' => '
 <b>💲 To top up your wallet balance via cryptocurrency, click the payment button at the end of the message</b>
 
@@ -363,11 +340,6 @@ Use the button below to pay👇🏻',
                         'queueBusy' => 'The number of people in the payment gateway queue is extremely high 📊
 
 ‼️Please use another payment method for now',
-                        'giftDepositPlisio' => '🎁 Dear user, the amount of %s Toman has been deposited into your account as a gift.',
-                        'plisioExpired' => '❌ The transaction below expired due to non-payment. Please do not pay any amount for this transaction
-
-🛒 Order code: %s
-💰 Amount:  %s Toman',
                         'refundCreateFailed' => '💎  Dear user, because the service was not created, an amount of %s Toman was added to your wallet.',
                         'refundRenewFailed' => '💎  Dear user, because the service was not renewed, an amount of %s Toman was added to your wallet.',
                         'transactionCreated' => '✅ Your transaction was created
@@ -1893,13 +1865,6 @@ Current value: %s Toman',
                         'intro' => '📌 From the list below you can manage the gateways.
 
 ⚠️ The Mirza team gives no guarantee for the gateways, and all use and responsibility is on you',
-                        'askPlisioApi' => '⚙️ Please send your Plisio API Key.
-
-🔑 To get your API key, visit the following site:
-plisio.net
-
-📌 Your current key:
-<code>%s</code>',
                         'askNowPaymentsApi' => '⚙️ Please send your NowPayments API Key.
 
 🔑 To get your API key, visit the following site:
@@ -2858,12 +2823,6 @@ Error creating config from the admin panel
 %s
 Admin ID: %s
 Panel name: %s',
-                        'errorCryptoLink' => '
-                        ⭕️ A user intended to pay with the currency gateway, but creating the payment link encountered an error and no link was given to the user
-✍️ Error reason : %s
-            
-User ID : %s
-User username : @%s',
                         'errorCryptoLink2' => '
                         ⭕️ A user intended to pay with the currency gateway, but creating the payment link encountered an error and no link was given to the user
 ✍️ Error reason : %s
@@ -3215,14 +3174,6 @@ User username : @%s',
 User ID : %s
 Payment method : %s
 User username : @%s',
-                        'newPaymentPlisio' => '💵 New payment
-- 👤 User username : @%s
-- 🆔User numeric ID : %s
-- 💸 Transaction amount %s
-- 🔗 <a href = "%s">Payment link </a>
-- 🔗 <a href = "%s">plisio payment link </a>
-- 📥 Deposited Tron amount. : %s
-- 💳 Payment method :  plisio',
                         'renewed' => '📣 Account renewal details were registered in your bot .
     
 ▫️User numeric ID : <code>%s</code>
@@ -3767,7 +3718,6 @@ After joining, click the check membership button',
  Service information :
 {config}
 🧑‍🦯 You can get the connection method by pressing the button below and selecting your operating system',
-                'nowPayment' => '💰 Crypto Payment with Plisio',
                 'nowPaymentTron' => '💵 Tron crypto deposit',
                 'paymentNotVerify' => 'Rial gateway',
                 'preInvoice' => '📇 Your pro forma invoice:
@@ -3868,7 +3818,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'allUsers' => 'All users',
                 'alreadyReviewed' => 'This request has been reviewed by another admin',
                 'apiIranPay' => 'Rial currency gateway api',
-                'apiPlisio' => '🧩 api plisio',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 App download link',
                 'appDownloadLinkAlt' => '🔗App download link',
@@ -3914,7 +3863,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'feeAmountIranPay2' => '💵 CubePay fee value',
                 'cashbackIranPay3' => '💰 Third Rial currency cashback',
                 'cashbackNowPayment' => '💰 nowpayment cashback',
-                'cashbackPlisio' => '💰 plisio cashback',
                 'cashbackStar' => '💰 Star cashback',
                 'cashbackZarinPal' => '💰 ZarinPal cashback',
                 'category' => 'Category',
@@ -4076,7 +4024,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'maxAmountIranPay2' => '⬆️ Maximum CubePay amount',
                 'maxAmountIranPay3' => '⬆️ Maximum third Rial currency amount',
                 'maxAmountNowPayment' => '⬆️ Maximum nowpayment amount',
-                'maxAmountPlisio' => '⬆️ Maximum plisio amount',
                 'maxAmountStar' => '⬆️ Maximum Star amount',
                 'maxAmountZarinPal' => '⬆️ Maximum ZarinPal amount',
                 'maxChargeBalance' => '⬆️ Maximum balance top-up',
@@ -4091,7 +4038,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'minAmountIranPay2' => '⬇️ Minimum CubePay amount',
                 'minAmountIranPay3' => '⬇️ Minimum third Rial currency amount',
                 'minAmountNowPayment' => '⬇️ Minimum nowpayment amount',
-                'minAmountPlisio' => '⬇️ Minimum plisio amount',
                 'minAmountStar' => '⬇️ Minimum Star amount',
                 'minAmountZarinPal' => '⬇️ Minimum ZarinPal amount',
                 'minBulkBalance' => '⬇️ Minimum balance for bulk purchase',
@@ -4185,7 +4131,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'setEducationIranPay2' => '📚 Set CubePay tutorial',
                 'setEducationIranPay3' => '📚 Set third Rial currency tutorial',
                 'setEducationNowPayment' => '📚 Set nowpayment tutorial',
-                'setEducationPlisio' => '📚 Set plisio tutorial',
                 'setEducationStar' => '📚 Set Star tutorial',
                 'setEducationZarinPal' => '📚 Set ZarinPal tutorial',
                 'setFirstPrize' => '1️⃣ Set first place prize',

@@ -235,8 +235,6 @@ return [
                         'linkpayments' => '正在创建支付链接……',
                         'notEnoughBalance' => '❌ 您的余额不足，请先充值。',
                         'maxpurchasereached' => '❌ 您已达到购买上限。请先为账户充值，然后再购买新服务或续费现有服务',
-                        'nowpayments' => '❌ 错误 
-    通过此网关支付的最低金额为 1 美元。',
                         'payments' => '支付',
                         'receiptimage' => '🖼 已提交的收据图片',
                         'rejectPay' => '❌ 拒绝支付',
@@ -266,7 +264,6 @@ return [
                         'addedNotice5' => '💰尊敬的用户，已向您的余额添加 %s 托曼。',
                         'confirmError' => '❌ 确认过程中发生错误。请重新执行付款步骤',
                         'depositRange' => '❌ 此支付方式的最低存款金额必须为 {mainbalance}，最高为 {maxbalance} 托曼',
-                        'depositRangePlisio' => '❌ 此支付方式的最低存款金额必须为 {mainbalance}，最高为 {maxbalance} 托曼',
                         'cardRetrieveError' => '❌ 检索银行卡时发生内部错误。请稍后再试。',
                         'noActiveCard' => '❌ 未找到此支付方式的有效银行卡。请稍后再试或联系客服。',
                         'receiptCooldown' => '❗ 您在过去 2 分钟内已发送收据。请 2 分钟后再发送新收据。',
@@ -288,26 +285,6 @@ return [
                         'deducted' => '❌ 尊敬的用户，已从您的钱包余额中扣除 %s 托曼。',
                         'lessThanPrice' => '余额少于产品价格',
                         'cardInstruction' => '如需付款，请将金额存入下方卡号',
-                        'cryptoInstruction' => '
-<b>💲 要通过加密货币充值您的钱包余额，请点击消息末尾的付款按钮</b>
-
-⚠️ 注意：付款时间为 30 分钟；30 分钟后交易将被取消
-
-🌐 一些购买加密货币的国内网站 👇
-🔸 nikpardakht.com
-🔹 webpurse.org
-🔸 bitpin.ir
-🔹 sarmayex.com
-🔸 ok-ex.io
-🔹 nobitex.ir
-🔸 bitbarg.com
-🔹 cafearz.com
-🔸 pay98.app
-🔢 发票编号：%s
-💰 发票金额：%s 托曼
-📊 美元价格：截至此刻 %s 托曼
-
-请使用下方按钮付款👇🏻',
                         'cryptoInstruction2' => '
 <b>💲 要通过加密货币充值您的钱包余额，请点击消息末尾的付款按钮</b>
 
@@ -363,11 +340,6 @@ return [
                         'queueBusy' => '支付网关队列中的人数极多 📊
 
 ‼️目前请使用其他支付方式',
-                        'giftDepositPlisio' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
-                        'plisioExpired' => '❌ 以下交易因未付款而过期。请不要为此交易支付任何金额
-
-🛒 订单代码：%s
-💰 金额：%s 托曼',
                         'refundCreateFailed' => '💎  尊敬的用户，由于服务未创建，金额 %s 托曼已添加到您的钱包。',
                         'refundRenewFailed' => '💎  尊敬的用户，由于服务未续费，金额 %s 托曼已添加到您的钱包。',
                         'transactionCreated' => '✅ 您的交易已创建
@@ -1893,13 +1865,6 @@ trojan://xyz',
                         'intro' => '📌 在下方列表中，您可以管理网关。
 
 ⚠️ Mirza 团队不对网关提供任何保证，所有使用和责任由您承担',
-                        'askPlisioApi' => '⚙️ 请发送您的 Plisio API 密钥。
-
-🔑 要获取 API 密钥，请访问以下网站：
-plisio.net
-
-📌 您当前的密钥：
-<code>%s</code>',
                         'askNowPaymentsApi' => '⚙️ 请发送您的 NowPayments API 密钥。
 
 🔑 要获取 API 密钥，请访问以下网站：
@@ -2858,12 +2823,6 @@ f,n.n2',
 %s
 管理员 ID：%s
 面板名称：%s',
-                        'errorCryptoLink' => '
-                        ⭕️ 一位用户打算使用货币网关付款，但创建付款链接遇到错误，未向用户提供链接
-✍️ 错误原因：%s
-            
-用户 ID：%s
-用户用户名：@%s',
                         'errorCryptoLink2' => '
                         ⭕️ 一位用户打算使用货币网关付款，但创建付款链接遇到错误，未向用户提供链接
 ✍️ 错误原因：%s
@@ -3215,14 +3174,6 @@ f,n.n2',
 用户 ID：%s
 支付方式：%s
 用户用户名：@%s',
-                        'newPaymentPlisio' => '💵 新付款
-- 👤 用户用户名：@%s
-- 🆔用户数字 ID：%s
-- 💸 交易金额 %s
-- 🔗 <a href = "%s">付款链接 </a>
-- 🔗 <a href = "%s">plisio 付款链接 </a>
-- 📥 已存入的 Tron 金额：%s
-- 💳 支付方式：plisio',
                         'renewed' => '📣 账户续费详情已记录在您的机器人中。
     
 ▫️用户数字 ID：<code>%s</code>
@@ -3767,7 +3718,6 @@ f,n.n2',
  服务信息：
 {config}
 🧑‍🦯 您可以通过按下方按钮并选择您的操作系统来获取连接方法',
-                'nowPayment' => '💰 使用 Plisio 支付加密货币',
                 'nowPaymentTron' => '💵 Tron 加密货币充值',
                 'paymentNotVerify' => '里亚尔网关',
                 'preInvoice' => '📇 您的预开发票：
@@ -3868,7 +3818,6 @@ f,n.n2',
                 'allUsers' => '所有用户',
                 'alreadyReviewed' => '此请求已由另一位管理员审核',
                 'apiIranPay' => '里亚尔货币网关 api',
-                'apiPlisio' => '🧩 api plisio',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 应用下载链接',
                 'appDownloadLinkAlt' => '🔗应用下载链接',
@@ -3914,7 +3863,6 @@ f,n.n2',
                 'feeAmountIranPay2' => '💵 CubePay 手续费数值',
                 'cashbackIranPay3' => '💰 第三里亚尔货币返现',
                 'cashbackNowPayment' => '💰 nowpayment 返现',
-                'cashbackPlisio' => '💰 plisio 返现',
                 'cashbackStar' => '💰 Star 返现',
                 'cashbackZarinPal' => '💰 ZarinPal 返现',
                 'category' => '分类',
@@ -4076,7 +4024,6 @@ f,n.n2',
                 'maxAmountIranPay2' => '⬆️ CubePay 最高金额',
                 'maxAmountIranPay3' => '⬆️ 第三里亚尔货币最高金额',
                 'maxAmountNowPayment' => '⬆️ nowpayment 最高金额',
-                'maxAmountPlisio' => '⬆️ plisio 最高金额',
                 'maxAmountStar' => '⬆️ Star 最高金额',
                 'maxAmountZarinPal' => '⬆️ ZarinPal 最高金额',
                 'maxChargeBalance' => '⬆️ 最高余额充值',
@@ -4091,7 +4038,6 @@ f,n.n2',
                 'minAmountIranPay2' => '⬇️ CubePay 最低金额',
                 'minAmountIranPay3' => '⬇️ 第三里亚尔货币最低金额',
                 'minAmountNowPayment' => '⬇️ nowpayment 最低金额',
-                'minAmountPlisio' => '⬇️ plisio 最低金额',
                 'minAmountStar' => '⬇️ Star 最低金额',
                 'minAmountZarinPal' => '⬇️ ZarinPal 最低金额',
                 'minBulkBalance' => '⬇️ 批量购买最低余额',
@@ -4185,7 +4131,6 @@ f,n.n2',
                 'setEducationIranPay2' => '📚 设置 CubePay 教程',
                 'setEducationIranPay3' => '📚 设置第三里亚尔货币教程',
                 'setEducationNowPayment' => '📚 设置 nowpayment 教程',
-                'setEducationPlisio' => '📚 设置 plisio 教程',
                 'setEducationStar' => '📚 设置 Star 教程',
                 'setEducationZarinPal' => '📚 设置 ZarinPal 教程',
                 'setFirstPrize' => '1️⃣ 设置第一名奖品',

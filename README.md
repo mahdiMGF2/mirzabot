@@ -102,7 +102,6 @@ The full manual is at **[mirzabot.com/docs](https://mirzabot.com/docs/)**: 61 pa
 | Aqayepardakht | Online gateway |
 | IranPay | Online gateway |
 | NOWPayments | Crypto |
-| Plisio | Crypto |
 | CubePay | Crypto |
 | Offline crypto | Manual (admin approval) |
 | Telegram Stars | Telegram |

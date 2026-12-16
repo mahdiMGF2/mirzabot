@@ -1662,24 +1662,6 @@ function DirectPayment($order_id, $image = 'images.jpg')
         sendmessage($Payment_report['id_user'], sprintf($textbotlang['users']['Balance']['chargedThanks'], $Payment_report['price'], $Payment_report['id_order']), null, 'HTML');
     }
 }
-function plisio($order_id, $price, $from_id)
-{
-    $apinowpayments = config_get('pay', "apinowpayment");
-    $api_key = $apinowpayments;
-
-    $url = 'https://api.plisio.net/api/v1/invoices/new';
-    $url .= '?source_currency=USD';
-    $url .= '&source_amount=' . urlencode($price);
-    $url .= '&order_number=' . urlencode($order_id);
-    $url .= '&email=customer@plisio.net';
-    $url .= '&order_name=' . urlencode('TopUp - ' . $from_id);
-    $url .= '&language=fa';
-    $url .= '&api_key=' . urlencode($api_key);
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
-    return $response['data'];
-}
 function checkConnection($address, $port)
 {
     $socket = @stream_socket_client("tcp://$address:$port", $errno, $errstr, 5);

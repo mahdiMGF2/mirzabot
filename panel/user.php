@@ -352,7 +352,6 @@ include __DIR__ . '/inc/layout_head.php';
                                     'low balance by admin' => $textbotlang['panel']['userMethodAdminDeduct'],
                                     'zarinpal' => $textbotlang['panel']['userMethodZarinpal'],
                                     'aqayepardakht' => $textbotlang['panel']['userMethodAqayePardakht'],
-                                    'plisio' => 'Plisio',
                                     'nowpayment' => 'NowPayment',
                                     'Star Telegram' => $textbotlang['panel']['userMethodTelegramStar'],
                                     'Currency Rial 1' => $textbotlang['panel']['userMethodRial1'],

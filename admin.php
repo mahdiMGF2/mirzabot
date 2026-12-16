@@ -59,7 +59,6 @@ $backmenu_register(["getidExceptio", "getidExceptioremove", "getidWhite", "getid
 $backmenu_register(["apiternado", "getcashiranpay2", "getfeeiranpay2", "getmaaxiranpay2", "getmainiranpay2", "helpiranpay2"], $trnado);
 $backmenu_register(["merchant_zarinpal", "getcashzarinpal", "getmaaxzarinpal", "getmainaqzarinpal", "helpzarinpal"], $keyboardzarinpal);
 $backmenu_register(["merchant_id_aqayepardakht", "getcashahaypar", "getmaaxaqayepardakht", "getmainaqayepardakht", "helpaqayepardakht"], $aqayepardakht);
-$backmenu_register(["apinowpayment", "getcashplisio", "gethelpplisio", "getmainplisio", "getmaxplisio"], $NowPaymentsManage);
 $backmenu_register(["marchent_tronseller", "getcashnowpayment", "gethelpnowpayment", "getmainaqnowpayment", "maxbalancenowpayment"], $nowpayment_setting_keyboard);
 $backmenu_register(["marchent_floypay", "getcashiranpay1", "gethelpiranpay1", "getmaaxiranpay1", "getmainiranpay1"], $Swapinokey);
 $backmenu_register(["apiiranpay", "getcashiranpay3", "helpiranpay3", "maxbalanceiranpay", "minbalanceiranpay"], $iranpaykeyboard);
@@ -384,7 +383,6 @@ if ($datain == "paygwback") {
                 'cart to cart' => $textbotlang['textbot']['cartToCart'],
                 'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
                 'zarinpal' => $textbotlang['textbot']['zarinPal'],
-                'plisio' => $textbotlang['textbot']['nowPayment'],
                 'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
                 'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
                 'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
@@ -392,7 +390,7 @@ if ($datain == "paygwback") {
                 'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
                 'Star Telegram' => $textbotlang['textbot']['starTelegram']
 
-            ][$tracepay['Payment_Method']];
+            ][$tracepay['Payment_Method']] ?? $tracepay['Payment_Method'];
             $paycount .= sprintf($textbotlang['Admin']['report']['gatewayRow'], $status_var, $tracepay['countpay'], $tracepay['sumpay']);
         }
     }
@@ -2457,15 +2455,6 @@ elseif ($datain == "systemsms") {
         sendmessage($from_id, $textbotlang['Admin']['card']['saveFailed'], $backadmin, 'HTML');
         step('home', $from_id);
     }
-} elseif ($text == "🧩 api plisio" && $adminrulecheck['rule'] == "administrator") {
-    $PaySetting = config_get('pay', "apinowpayment");
-    $textcart = sprintf($textbotlang['Admin']['gateway']['askPlisioApi'], $PaySetting);
-    sendmessage($from_id, $textcart, $backadmin, 'HTML');
-    step('apinowpayment', $from_id);
-} elseif ($user['step'] == "apinowpayment") {
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $NowPaymentsManage, 'HTML');
-    config_set('pay', "apinowpayment", $text);
-    step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['apiNowPayment']) {
     $PaySetting = config_get('pay', "marchent_tronseller");
     $texttronseller = sprintf($textbotlang['Admin']['gateway']['askNowPaymentsApi'], $PaySetting);
@@ -5889,17 +5878,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $Swapinokey, 'HTML');
     step("home", $from_id);
     config_set('pay', "chashbackiranpay1", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackPlisio']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashplisio", $from_id);
-} elseif ($user['step'] == "getcashplisio") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $CartManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackplisio", $text);
 } elseif ($text == $textbotlang['keyboard']['cashbackNowPayment']) {
     sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
     step("getcashnowpayment", $from_id);
@@ -6338,28 +6316,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $CartManage, 'HTML');
     step("home", $from_id);
     config_set('pay', "maxbalancecart", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountPlisio']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainplisio", $from_id);
-} elseif ($user['step'] == "getmainplisio") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $NowPaymentsManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalanceplisio", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountPlisio']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaxplisio", $from_id);
-} elseif ($user['step'] == "getmaxplisio") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $NowPaymentsManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalanceplisio", $text);
 } elseif ($text == $textbotlang['keyboard']['minAmountCryptoOffline']) {
     sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
     step("getmaindigitaltron", $from_id);
@@ -6761,40 +6717,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     }
     step('home', $from_id);
     sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $nowpayment_setting_keyboard, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationPlisio'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("gethelpplisio", $from_id);
-} elseif ($user['step'] == "gethelpplisio") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpplisio", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpplisio", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpplisio", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpplisio", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['setEducationIranPay1'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
     step("gethelpiranpay1", $from_id);
