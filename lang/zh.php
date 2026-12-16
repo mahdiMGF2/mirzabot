@@ -227,8 +227,6 @@ return [
                         'errorLinkPayment' => '❌ 创建支付链接时出错，请联系客服解决。',
                         'errorprice' => '❌ 错误 
 💬 请仅输入数字',
-                        'expired' => '支付链接已过期，无法再处理',
-                        'finished' => '您的支付已成功确认',
                         'insufficientbalance' => '❌ 您的余额不足以购买该服务。
 💸 如需充值，请输入金额（托曼）：
 ✅ 最低金额 %s 托曼，最高金额 %s 托曼',
@@ -241,7 +239,6 @@ return [
                         'selectPayment' => '💵 请选择您的支付方式',
                         'sendReceipt' => '🚀 您的支付收据已发送。经管理员审核通过后，金额将存入您的钱包',
                         'sendReceiptAndConfig' => '🚀 您的收据已发送，审核后将向您发送服务详情',
-                        'waiting' => '等待支付确认',
                         'zarinpal' => '❌ 错误 
     通过此网关支付的最低金额为 5000 托曼。',
                         'variza' => '❌ 错误 
@@ -260,7 +257,6 @@ return [
                         'addedNotice2' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
                         'addedNotice3' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
                         'manualAddNote' => '📝 管理员备注：%s',
-                        'addedNotice4' => '💰尊敬的用户，已向您的余额添加 %s 托曼。',
                         'addedNotice5' => '💰尊敬的用户，已向您的余额添加 %s 托曼。',
                         'confirmError' => '❌ 确认过程中发生错误。请重新执行付款步骤',
                         'depositRange' => '❌ 此支付方式的最低存款金额必须为 {mainbalance}，最高为 {maxbalance} 托曼',
@@ -671,7 +667,6 @@ https://t.me/%s?start=%s',
                         'planNotAvailable' => '❌ 无法使用当前套餐续费。请从头执行各步骤并选择其他套餐。',
                         'restartError' => '❌ 发生了错误。请从头执行续费步骤。',
                         'errorSupport' => '❌ 续费服务时发生错误；请联系客服',
-                        'genericError' => '❌ 续费过程中发生错误。请联系客服',
                         'giftCharged' => '恭喜 🎉
 📌 作为续费礼品，金额 %s 托曼已充值到您的账户',
                         'giftChargedFn' => '恭喜 🎉
@@ -1043,7 +1038,6 @@ https://t.me/%s?start=%s',
                         'deleteRequestRejected' => '❌ 尊敬的用户，您使用用户名 %s 的删除请求未获批准。
         
         未批准原因：%s',
-                        'deleteRequestApproved' => '✅ 尊敬的用户，您使用用户名 %s 的删除请求已获批准。',
                         'deleteRequestApproved2' => '✅ 尊敬的用户，您使用用户名 %s 的删除请求已获批准。',
                         'servicesFound' => '🛍 找到 {countservice} 个服务。要查看和管理服务，请点击其中一个服务',
                         'infoUnavailable' => '❌ 目前无法查看账户信息',
@@ -1289,7 +1283,6 @@ n2',
                         'askMaxDeposit' => '📌 请发送最高充值金额',
                         'maxDepositSaved' => '✅ 最高充值金额已设置。',
                         'askChargeAmount' => '📌 请发送您要为用户账户充值的金额。',
-                        'addedToUserNotice' => '❌ 已向用户余额添加 %s 托曼。',
                         'resetToZero' => '用户 %s 的余额已重置为零',
                 ],
                 'Channel' => [
@@ -1666,8 +1659,6 @@ n2',
 状态：已批准 (%s)',
                 ],
                 'agentbot' => [
-                        'askToken' => '📌 请发送令牌（token）',
-                        'limitReached' => '❌ 目前您仅限为您的代理创建 15 个机器人。',
                         'alreadyInstalled' => '❌ 此机器人已安装；无法重新安装。',
                         'intro' => '📌 通过此部分，您可以为您的代理创建一个销售机器人，使代理能够使用自己的专属机器人进行销售
 
@@ -1829,7 +1820,6 @@ trojan://xyz',
 当前时间： ',
                         'setVolumeRemove' => '📌 请发送在流量用尽后多少天删除账户。账户时间根据用户最后一次连接计算。此功能适用于 Marzban 和 3x-ui 面板
 当前时间： ',
-                        'cannotDeleteUnlimited' => '❌ 由于流量和时间均为无限，无法删除该服务。',
                         'askOnHoldDays' => '在此部分，您必须设置：如果用户在若干天后仍未连接到其配置且处于 on_hold 状态，则向用户发送消息',
                         'askVolumeAlert' => '📌 在此部分，您可以设置：当用户的流量达到 x 时发送警告消息。请以 GB 为单位发送流量。',
                         'askLowBalanceAlert' => '📌 当用户钱包余额达到或低于此金额时，将向其发送一次提醒。
@@ -1856,8 +1846,6 @@ trojan://xyz',
                         'cubepayFeeSavedPercent' => "✅ 已保存 — <b>%s%%</b> 百分比手续费\n\n示例：100,000 土曼的订单，客户需支付 <b>%s</b> 土曼。",
                         'cubepayFeeSavedFixed' => "✅ 已保存 — <b>%s 土曼</b> 固定手续费\n\n示例：100,000 土曼的订单，客户需支付 <b>%s</b> 土曼。",
                         'askDailyLimit' => "⏳ 请发送 AbanGateway <b>成功</b>支付的每日上限。\n\n<b>0</b> 表示无上限。",
-                        'off' => '已关闭',
-                        'on' => '已开启',
                         'intro' => '📌 在下方列表中，您可以管理网关。
 
 ⚠️ Mirza 团队不对网关提供任何保证，所有使用和责任由您承担',
@@ -2617,14 +2605,6 @@ f,n.n2',
 用户用户名：%s
 发票中的交易金额：%s
 管理员存入的交易金额：%s',
-                        'deleteRequestApproved' => '⭕️ 一位管理员批准了用户提出删除请求的服务
-        
-批准用户的信息： 
-
-🪪 数字 ID：<code>%s</code>
-💰 退款金额：%s 托曼
-👤 用户名：%s
-        取消请求者的数字 ID：%s',
                         'deleteRequestApproved2' => '⭕️ 一位管理员批准了用户提出删除请求的服务
         
 批准用户的信息： 
@@ -3929,7 +3909,6 @@ f,n.n2',
                 'deleteProduct' => '❌ 删除产品',
                 'deleteSalesBot' => '❌ 删除销售机器人',
                 'deleteService' => '❌ 删除服务',
-                'deleteServiceAlt' => '❌删除服务',
                 'deleteServiceFull' => '🗑 彻底删除服务',
                 'deleteUserAffiliates' => '🔄 删除用户的下线',
                 'diamondPayment' => '💎 付款',
@@ -4136,7 +4115,6 @@ f,n.n2',
                 'setSupportId' => '👤 设置客服 ID',
                 'setTestAccountLimitAll' => '➕ 所有人的测试账户创建限制',
                 'setThirdPrize' => '3️⃣ 设置第三名奖品',
-                'settings' => '⚙️ 设置',
                 'settleDebt' => '💎 结清欠款',
                 'lowBalanceAlert' => '💰 余额提醒',
                 'shareLink' => '🔗 分享链接',
@@ -4558,7 +4536,6 @@ f,n.n2',
                 'bulkNoCategory' => '无分类',
                 'bulkStatusActive' => '启用',
                 'bulkStatusDisable' => '已禁用',
-                'bulkPlaceholderNumber' => '输入数字',
                 'bulkPlaceholderPercent' => '百分比，例如 10 或 -5',
                 'bulkErrNone' => '未选择任何产品。',
                 'bulkErrAgent' => '用户类型无效。',

@@ -108,7 +108,6 @@ if (isset($update['message']['successful_payment'])) {
     $Balance_id = select("user", "*", "id", $Payment_report['id_user'], "select");
     if ($pricecashback != "0") {
         $result = ($Payment_report['price'] * $pricecashback) / 100;
-        $Balance_confrim = intval($Balance_id['Balance']) + $result;
         addBalance($Balance_id['id'], $result);
         $text_report = sprintf($textbotlang['users']['Discount']['gift-deposit'], $result);
         sendmessage($Balance_id['id'], $text_report, null, 'HTML');
@@ -418,7 +417,6 @@ if ($user['joinchannel'] != "active") {
                 $useraffiliates = select("user", "*", 'id', $affiliatesid, "select");
                 if ($marzbanDiscountaffiliates['Discount'] == "onDiscountaffiliates") {
                     $marzbanDiscountaffiliates = select("affiliates", "*", null, null, "select");
-                    $Balance_add_user = $useraffiliates['Balance'] + $marzbanDiscountaffiliates['price_Discount'];
                     addBalance($affiliatesid, $marzbanDiscountaffiliates['price_Discount']);
                     $addbalancediscount = number_format($marzbanDiscountaffiliates['price_Discount'], 0);
                     sendmessage($affiliatesid, strtr($textbotlang['users']['affiliates']['balanceGift'], ['{addbalancediscount}' => $addbalancediscount, '{from_id}' => $from_id]), null, 'html');
@@ -837,9 +835,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $countservice = $stmt->rowCount();
         $pages = 1;
         update("user", "pagenumber", $pages, "id", $from_id);
-        $page = 1;
-        $items_per_page = 20;
-        $start_index = ($page - 1) * $items_per_page;
         $keyboardlists = [
             'inline_keyboard' => [],
         ];
@@ -1299,7 +1294,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     if (!$nameloc || $nameloc['id_user'] != $from_id) {
         return;
     }
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $ManagePanel->RemoveUser($nameloc['Service_location'], $nameloc['username']);
     update('invoice', 'status', 'removebyuser', 'id_invoice', $id_invoice);
     $tetremove = sprintf($textbotlang['Admin']['reportgroup']['userDeletedService'], $nameloc['username']);
@@ -1352,18 +1346,10 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         return;
     }
     $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
-    $bakinfos = json_encode([
-        'inline_keyboard' => [
-            [
-                ['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "productcheckdata"],
-            ]
-        ]
-    ]);
     if ($DataUserOut['status'] == "Unsuccessful") {
         sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
         return;
     }
-    $config = "";
     if ($dataget[2] == "1520") {
         for ($i = 0; $i < count($DataUserOut['links']); ++$i) {
             $randomString = bin2hex(random_bytes(3));
@@ -1458,7 +1444,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['featureUnavailable'], null, 'html');
         return;
     }
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $bakinfos = json_encode([
         'inline_keyboard' => [
             [
@@ -1609,7 +1594,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         'monthe' => $monthenumber
     ]);
     $productextend = ['inline_keyboard' => []];
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $statusshowprice = config_get('shop', "statusshowprice");
     while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
         if (intval($user['pricediscount']) != 0) {
@@ -2047,7 +2031,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     if (!invoiceBelongsToUser($nameloc, $from_id)) {
         return;
     }
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
     if ($DataUserOut['status'] == "Unsuccessful") {
         sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
@@ -2712,8 +2695,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         step('home', $from_id);
         return;
     }
-    $eextraprice = json_decode($marzban_list_get['priceextravolume'], true);
-    $extrapricevalue = $eextraprice[$user['agent']];
     $priceextratime = $extratimepricevalue * $text;
     $keyboardsetting = json_encode([
         'inline_keyboard' => [
@@ -2723,7 +2704,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         ]
     ]);
     $priceextratime = number_format($priceextratime, 0);
-    $extrapricevalues = number_format($extrapricevalue, 0);
     $textextra = sprintf($textbotlang['users']['extraTime']['invoiceCreated'], $extratimepricevalue, $text, $priceextratime);
     sendmessage($from_id, $textextra, $keyboardsetting, 'HTML');
     step('home', $from_id);
@@ -2806,8 +2786,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         'old_volume' => $DataUserOut['data_limit'],
         'expire_old' => $DataUserOut['expire']
     ));
-    $timeservice = $DataUserOut['expire'] - time();
-    $day = floor($timeservice / 86400);
     $extra_time = $ManagePanel->extra_time($nameloc['username'], $marzban_list_get['code_panel'], $extratimeday);
     if ($extra_time['status'] == false) {
         addBalance($from_id, $pricelasttime);
@@ -2888,7 +2866,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['status']['errorusertest'], null, 'html');
         return;
     }
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
     if (isset($DataUserOut['status']) && in_array($DataUserOut['status'], ["expired", "limited", "disabled"])) {
         sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
@@ -2925,7 +2902,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     if (!invoiceBelongsToUser($nameloc, $from_id)) {
         return;
     }
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $stmt = $pdo->prepare("INSERT IGNORE INTO cancel_service (id_user, username,description,status) VALUES (?, ?, ?, ?)");
     $descriptions = "0";
     $Status = "waiting";
@@ -3003,7 +2979,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['transfer']['transferNotValid'], null, 'html');
         return;
     }
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
     if (isset($DataUserOut['status']) && in_array($DataUserOut['status'], ["expired", "limited", "disabled"])) {
         sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
@@ -3430,7 +3405,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     step("getextsupport", $from_id);
 } elseif ($user['step'] == "getextsupport") {
     $trakingdetail = select("support_message", "*", "Tracking", $user['Processing_value']);
-    $time = date('Y/m/d H:i:s');
     update("support_message", "status", "Answered", "Tracking", $user['Processing_value']);
     update("support_message", "result", $text, "Tracking", $user['Processing_value']);
     $textSendAdminToUser = sprintf($textbotlang['users']['support']['messageFromAdmin'], $text);
@@ -5622,7 +5596,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             ]
         ]
     ]);
-    $textdiscount = "";
     $format_price_cart = number_format($PaymentReport['price'], 0);
     $payment_order = paymentOrder($PaymentReport['id_order']);
     $get_invoice = $payment_order['invoice'];
@@ -5736,7 +5709,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     $service_order = $payment_order['service'];
     $service_value = $service_order ? json_decode($service_order['value'], true) : [];
     if ($get_invoice) {
-        $textdiscount = "";
         $textsendrasid = sprintf($textbotlang['Admin']['reportgroup']['newPaymentService2'], $get_invoice['username'], $get_invoice['name_product'], $get_invoice['Volume'], $get_invoice['Service_time'], $first_name, $from_id, $from_id, $format_balance, $PaymentReport['id_order'], $username, $format_price_cart);
         sendmessage($from_id, $textbotlang['users']['Balance']['sendReceiptAndConfig'], $keyboard, 'HTML');
     } elseif ($service_order && $service_order['type'] == "extend_user") {
@@ -5946,7 +5918,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     addBalance($reagent['reagent'], $price_gift_Start);
     $Balance_add_user = $user['Balance'] + $price_gift_Start;
     addBalance($from_id, $price_gift_Start);
-    $addbalancediscount = number_format($price_gift_Start, 0);
     sendmessage($reagent['reagent'], $textbotlang['users']['affiliates']['joinedGift'], null, 'html');
     sendmessage($from_id, $textbotlang['users']['affiliates']['joinGiftActivated'], null, 'html');
     $report_join_gift = sprintf($textbotlang['Admin']['reportgroup']['membershipGiftPaid'], $from_id, $username, $reagent['reagent'], $user['Balance'], $Balance_add_user, $useraffiliates['Balance'], $Balance_add_regent);
@@ -6641,17 +6612,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['status']['infoUnavailable'], null, 'HTML');
         step('home', $from_id);
         return;
-    }
-    $statuscustomvolume = json_decode($marzban_list_get['customvolume'] ?? '[]', true)[$user['agent']] ?? null;
-    if (in_array(usernameMethodKey($marzban_list_get['MethodUsername']), ['customUsername', 'customUsernameRandom'], true)) {
-        $datakeyboard = "prodcutservicesom_";
-    } else {
-        $datakeyboard = "prodcutserviceom_";
-    }
-    if ($statuscustomvolume == "1" && $marzban_list_get['type'] != "Manualsale") {
-        $statuscustom = true;
-    } else {
-        $statuscustom = false;
     }
     Editmessagetext($from_id, $message_id, $textbotlang['users']['extend']['selectservice'], KeyboardProduct($marzban_list_get['name_panel'], $query, $user['pricediscount'], "serviceextendselects-", false, "backuser", $username, "customsellvolume", $queryParams));
 } elseif (preg_match('/^serviceextendselects-(.*)-(.*)/', $datain, $dataget)) {
