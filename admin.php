@@ -1536,8 +1536,7 @@ elseif ($datain == "systemsms") {
     $count_invoice = select("invoice", "*", "name_product", $info_product['name_product'], "count");
     $infoproduct = sprintf($textbotlang['Admin']['Product']['editSummary'], $info_product['name_product'], $info_product['price_product'], $info_product['Volume_constraint'], $info_product['Location'], $info_product['Service_time'], $info_product['agent'], $info_product['data_limit_reset'], $info_product['note'], $info_product['category'], $count_invoice);
     $productKeyboard = $change_product;
-    $productPanel = $info_product ? select("marzban_panel", "*", "name_panel", $info_product['Location'], "select") : false;
-    if ($productPanel && $productPanel['type'] == "ovira") {
+    if ($info_product && $panel && $panel['type'] == "ovira") {
         $limitIp = (int) ($info_product['limit_ip'] ?? 0);
         $infoproduct .= "\n" . sprintf($textbotlang['Admin']['Product']['deviceLimitLine'], $limitIp > 0 ? $limitIp : $textbotlang['Admin']['Product']['deviceLimitUnlimited']);
         $productKeyboard = json_decode($change_product, true);
@@ -5462,8 +5461,16 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         } elseif ($panel['type'] == "x-ui_single") {
             $connectionCheck = status_server_xui($panel);
             $panelConnected = empty($connectionCheck['error']) && ($connectionCheck['status'] ?? 0) == 200 && !empty(json_decode($connectionCheck['body'] ?? '', true)['success']);
-        } elseif (in_array($panel['type'], ["rebecca", "nexora", "wg_mate"], true)) {
-            $connectionCheck = $panel['type'] == "nexora" ? request_nexora($panel['name_panel'], "GET", '/me') : ($panel['type'] == "wg_mate" ? request_wgmate($panel['name_panel'], "GET", '/auth/me') : Get_System_Stats_rebecca($panel['name_panel']));
+        } elseif (in_array($panel['type'], ["rebecca", "nexora", "wg_mate", "ovira"], true)) {
+            if ($panel['type'] == "nexora") {
+                $connectionCheck = request_nexora($panel['name_panel'], "GET", '/me');
+            } elseif ($panel['type'] == "wg_mate") {
+                $connectionCheck = request_wgmate($panel['name_panel'], "GET", '/auth/me');
+            } elseif ($panel['type'] == "ovira") {
+                $connectionCheck = request_ovira($panel['name_panel'], "GET", '/auth/me');
+            } else {
+                $connectionCheck = Get_System_Stats_rebecca($panel['name_panel']);
+            }
             $panelConnected = empty($connectionCheck['error']) && (empty($connectionCheck['status']) || $connectionCheck['status'] < 400);
         }
         if (!$panelConnected) {
@@ -5559,9 +5566,14 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         update("marzban_panel", "proxies", json_encode(array('protocols' => $userdata['protocols'], 'serverId' => $userdata['serverId'], 'bindings' => array_map(fn($binding) => array('serverId' => $binding['serverId'], 'protocols' => $binding['protocols'], 'isPrimary' => !empty($binding['isPrimary'])), $userdata['bindings'] ?? []))), "name_panel", $user['Processing_value']);
         sendmessage($from_id, $textbotlang['Admin']['managepanel']['protocolSaved'], $panelOptions['rebecca'], 'HTML');
     } elseif ($panel['type'] == "ovira") {
-        $userdata = getuser_ovira($text, $user['Processing_value'])['user'];
+        $oviraResp = getuser_ovira($text, $user['Processing_value']);
+        $userdata = $oviraResp['user'];
         if ($userdata === null) {
-            sendmessage($from_id, $textbotlang['users']['status']['userNotFound'], null, 'html');
+            if (!empty($oviraResp['notFound'])) {
+                sendmessage($from_id, $textbotlang['users']['status']['userNotFound'], null, 'html');
+            } else {
+                sendmessage($from_id, panelErrorText(ovira_error_msg($oviraResp)), null, 'HTML');
+            }
             return;
         }
         update("marzban_panel", "proxies", json_encode(array('groups' => array_map('intval', $userdata['groups'] ?? []), 'instances' => array_map('intval', $userdata['instances'] ?? []))), "name_panel", $user['Processing_value']);
@@ -5924,9 +5936,14 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
         }
         $datainbound = json_encode($data['obj']['inboundIds']);
     } elseif ($marzban_list_get['type'] == "ovira") {
-        $userdata = getuser_ovira($text, $marzban_list_get['name_panel'])['user'];
+        $oviraResp = getuser_ovira($text, $marzban_list_get['name_panel']);
+        $userdata = $oviraResp['user'];
         if ($userdata === null) {
-            sendmessage($from_id, $textbotlang['Admin']['managepanel']['userNotInPanel'], null, 'HTML');
+            if (!empty($oviraResp['notFound'])) {
+                sendmessage($from_id, $textbotlang['Admin']['managepanel']['userNotInPanel'], null, 'HTML');
+            } else {
+                sendmessage($from_id, panelErrorText(ovira_error_msg($oviraResp)), null, 'HTML');
+            }
             return;
         }
         $datainbound = json_encode(array('groups' => array_map('intval', $userdata['groups'] ?? []), 'instances' => array_map('intval', $userdata['instances'] ?? [])));

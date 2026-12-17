@@ -1059,7 +1059,7 @@ $panelOptionRows = [
 $panelOptionRows['mikrotik'] = $panelOptionRows['ibsng'];
 $panelOptionRows['nexora'] = $panelOptionRows['rebecca'];
 $panelOptionRows['wg_mate'] = $panelOptionRows['rebecca'];
-$panelOptionRows['ovira'] = $panelOptionRows['rebecca'];
+$panelOptionRows['ovira'] = array_values(array_filter($panelOptionRows['rebecca'], fn($row) => $row !== ['inboundDeactivate']));
 $panelOptions = [];
 foreach ($panelOptionRows as $panelType => $panelRows) {
     $panelKeyboardRows = [[['text' => $textbotlang['keyboard']['panelFeatureStatus']]]];

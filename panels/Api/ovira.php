@@ -29,12 +29,20 @@ function ovira_version_error($url_panel)
     if ($body === false) {
         return curl_error($ch);
     }
-    $version = (string) (json_decode($body, true)['version'] ?? '');
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($status < 200 || $status >= 300) {
+        return "Ovira panel returned HTTP {$status} for /api/meta";
+    }
+    $version = json_decode($body, true)['version'] ?? null;
+    if (!is_string($version) || $version === '') {
+        $excerpt = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags((string) $body))), 0, 150);
+        return "Ovira panel answered without a version (HTTP {$status}): {$excerpt}";
+    }
     $plain = ltrim($version, 'vV');
     if (preg_match('/^\d+\.\d+\.\d+/', $plain) && version_compare($plain, OVIRA_MIN_VERSION, '>=')) {
         return $checked[$base] = null;
     }
-    return $checked[$base] = 'Ovira ' . OVIRA_MIN_VERSION . ' or newer is required (this panel runs ' . ($version !== '' ? $version : 'an unknown version') . '). Update the panel with: ovira update';
+    return $checked[$base] = 'Ovira ' . OVIRA_MIN_VERSION . ' or newer is required (this panel runs ' . $version . '). Update the panel with: ovira update';
 }
 function request_ovira($location, $method, $path, $body = null)
 {
@@ -92,6 +100,7 @@ function getuser_ovira($username_account, $location)
     do {
         $response = request_ovira($location, "GET", '/clients?size=' . $size . '&page=' . $page . '&q=' . rawurlencode($username_account));
         $response['user'] = null;
+        $response['notFound'] = false;
         if (ovira_failed($response)) {
             return $response;
         }
@@ -106,6 +115,7 @@ function getuser_ovira($username_account, $location)
         $page++;
     } while (($page - 1) * $size < $total && $page <= 20);
     $response['status'] = 404;
+    $response['notFound'] = true;
     $response['body'] = json_encode(array('error' => 'User not found'));
     return $response;
 }

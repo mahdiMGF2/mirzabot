@@ -20,7 +20,16 @@ class OviraPanelDriver extends BasePanelDriver
             );
         }
         $ConnectToPanel = adduser_ovira($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $Get_Data_Product['name_product'], $note, intval($Get_Data_Product['limit_ip'] ?? 0));
+        if (!empty($ConnectToPanel['error'])) {
+            return array(
+                'status' => 'Unsuccessful',
+                'msg' => ovira_error_msg($ConnectToPanel)
+            );
+        }
         $data_Output = json_decode($ConnectToPanel['body'] ?? '', true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($ConnectToPanel);
+        }
         if (ovira_failed($ConnectToPanel) || !isset($data_Output['name'])) {
             return array(
                 'status' => 'Unsuccessful',
@@ -173,8 +182,8 @@ class OviraPanelDriver extends BasePanelDriver
             'expireAfterDays' => 0,
         );
         $product = $vars['product'] ?? null;
-        if (is_array($product) && intval($product['limit_ip'] ?? 0) > 0) {
-            $data['maxDevices'] = intval($product['limit_ip']);
+        if (is_array($product)) {
+            $data['maxDevices'] = max(0, intval($product['limit_ip'] ?? 0));
         }
         return $this->applyModify($username, $panel['name_panel'], $data);
     }
