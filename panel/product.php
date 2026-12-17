@@ -3,6 +3,33 @@ require_once __DIR__ . '/inc/config.php';
 require_once __DIR__ . '/inc/icons.php';
 require_auth();
 
+/** Return true only for PasarGuard (Marzban-compatible API v1) panels. */
+function panel_product_supports_hwid(PDO $pdo, string $panelName): bool
+{
+  if ($panelName === '' || $panelName === '/all') {
+    return false;
+  }
+  $stmt = $pdo->prepare("SELECT type, version_panel FROM marzban_panel WHERE name_panel = ? LIMIT 1");
+  $stmt->execute([$panelName]);
+  $panel = $stmt->fetch(PDO::FETCH_ASSOC);
+  return $panel && ($panel['type'] ?? '') === 'marzban' && (string) ($panel['version_panel'] ?? '') === '1';
+}
+
+function product_hwid_limit_from_post(PDO $pdo, string $panelName): ?int
+{
+  if (!panel_product_supports_hwid($pdo, $panelName)) {
+    return null;
+  }
+  $raw = trim((string) ($_POST['hwid_limit'] ?? ''));
+  if ($raw === '') {
+    return null; // Use PasarGuard's panel default.
+  }
+  if (!ctype_digit($raw) || (int) $raw < 1 || (int) $raw > 1000) {
+    throw new InvalidArgumentException('HWID limit must be between 1 and 1000, or empty for the panel default.');
+  }
+  return (int) $raw;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add') {
   csrf_check_post();
   $name = trim($_POST['name_product'] ?? '');
@@ -18,10 +45,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add')
   }
   $code = bin2hex(random_bytes(2));
   try {
+    $panelName = trim((string) ($_POST['namepanel'] ?? ''));
+    $hwidLimit = product_hwid_limit_from_post($pdo, $panelName);
     db_query(
       $pdo,
-      "INSERT INTO product (name_product,code_product,price_product,Volume_constraint,Service_time,Location,agent,data_limit_reset,note,category,hide_panel,one_buy_status) VALUES (?,?,?,?,?,?,?,'no_reset',?,?,'{}','0')",
-      [$name, $code, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '']
+      "INSERT INTO product (name_product,code_product,price_product,Volume_constraint,Service_time,Location,agent,data_limit_reset,note,category,hide_panel,one_buy_status,hwid_limit) VALUES (?,?,?,?,?,?,?,'no_reset',?,?,'{}','0',?)",
+      [$name, $code, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $panelName, $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', $hwidLimit]
     );
     db_query($pdo, "UPDATE product SET display_order = id, limit_ip = ? WHERE id = ?", [max(0, (int) ($_POST['limit_ip'] ?? 0)), $pdo->lastInsertId()]);
     flash('success', $textbotlang['panel']['productAddedPrefix'] . $name . $textbotlang['panel']['productAddedSuffix']);
@@ -87,10 +116,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit'
   if ($pid && $name !== '') {
     try {
       $pdo->beginTransaction();
+      $panelName = trim((string) ($_POST['namepanel'] ?? ''));
+      $hwidLimit = product_hwid_limit_from_post($pdo, $panelName);
       db_query(
         $pdo,
-        "UPDATE product SET name_product=?,price_product=?,Volume_constraint=?,Service_time=?,Location=?,agent=?,note=?,category=?,limit_ip=? WHERE id=?",
-        [$name, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', max(0, (int) ($_POST['limit_ip'] ?? 0)), $pid]
+        "UPDATE product SET name_product=?,price_product=?,Volume_constraint=?,Service_time=?,Location=?,agent=?,note=?,category=?,limit_ip=?,hwid_limit=? WHERE id=?",
+        [$name, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $panelName, $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', max(0, (int) ($_POST['limit_ip'] ?? 0)), $hwidLimit, $pid]
       );
       if (isset($_POST['position'])) {
         move_display_order($pdo, 'product', $pid, (int) $_POST['position']);
@@ -357,10 +388,10 @@ include __DIR__ . '/inc/layout_head.php';
           </div>
           <div class="field">
             <label><?= $textbotlang['panel']['productFieldCategory'] ?></label>
-            <select name="namepanel" class="select">
+            <select name="namepanel" id="add_panel" class="select">
               <option value=""><?= $textbotlang['panel']['productFieldNote'] ?></option>
               <?php foreach ($panels as $pl): ?>
-                <option value="<?= htmlspecialchars($pl['name_panel'] ?? $pl['id']) ?>">
+                <option value="<?= htmlspecialchars($pl['name_panel'] ?? $pl['id']) ?>" data-panel-type="<?= htmlspecialchars($pl['type'] ?? '') ?>" data-panel-version="<?= htmlspecialchars((string) ($pl['version_panel'] ?? '')) ?>">
                   <?= htmlspecialchars($pl['name_panel'] ?? $pl['id']) ?>
                 </option><?php endforeach; ?>
             </select>
@@ -376,6 +407,11 @@ include __DIR__ . '/inc/layout_head.php';
           <div class="field">
             <label><?= $textbotlang['panel']['productLimitIp'] ?></label>
             <input type="number" min="0" name="limit_ip" class="input" value="0">
+          </div>
+          <div class="field hwid-field" id="addHwidField" style="display:none">
+            <label><?= $textbotlang['panel']['productLimitHwid'] ?></label>
+            <input type="number" min="1" max="1000" name="hwid_limit" class="input" placeholder="<?= htmlspecialchars($textbotlang['panel']['productHwidDefault']) ?>">
+            <small class="cf"><?= $textbotlang['panel']['productHwidHelp'] ?></small>
           </div>
           <div class="field full">
             <label><?= $textbotlang['panel']['productColDescription'] ?></label>
@@ -439,7 +475,7 @@ include __DIR__ . '/inc/layout_head.php';
             <select name="namepanel" id="edit_panel" class="select">
               <option value=""><?= $textbotlang['panel']['productDetailLocation'] ?></option>
               <?php foreach ($panels as $pl): ?>
-                <option value="<?= htmlspecialchars($pl['name_panel'] ?? $pl['id']) ?>">
+                <option value="<?= htmlspecialchars($pl['name_panel'] ?? $pl['id']) ?>" data-panel-type="<?= htmlspecialchars($pl['type'] ?? '') ?>" data-panel-version="<?= htmlspecialchars((string) ($pl['version_panel'] ?? '')) ?>">
                   <?= htmlspecialchars($pl['name_panel'] ?? $pl['id']) ?>
                 </option><?php endforeach; ?>
             </select>
@@ -455,6 +491,11 @@ include __DIR__ . '/inc/layout_head.php';
           <div class="field">
             <label><?= $textbotlang['panel']['productLimitIp'] ?></label>
             <input type="number" min="0" name="limit_ip" id="edit_limit_ip" class="input" value="0">
+          </div>
+          <div class="field hwid-field" id="editHwidField" style="display:none">
+            <label><?= $textbotlang['panel']['productLimitHwid'] ?></label>
+            <input type="number" min="1" max="1000" name="hwid_limit" id="edit_hwid_limit" class="input" placeholder="<?= htmlspecialchars($textbotlang['panel']['productHwidDefault']) ?>">
+            <small class="cf"><?= $textbotlang['panel']['productHwidHelp'] ?></small>
           </div>
           <div class="field full">
             <label><?= $textbotlang['panel']['productUnlimitedLabel'] ?></label>

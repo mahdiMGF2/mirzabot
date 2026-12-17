@@ -41,14 +41,14 @@ $backmenu_register([
 ], $shopkeyboard);
 $backmenu_register([
     "get_limit", "get_agent", "get_location", "getcategory", "get_time", "get_price",
-    "gettimereset", "getnote", "endstep", "selectloc",
+    "gettimereset", "getnote", "endstep", "get_hwid_limit", "selectloc",
     "getaddpricepeoduct", "getaddpricepeoductloc", "getagentaddpriceproduct",
     "getkampricepeoduct", "getkampricepeoductloc", "getlowpricepeoductloc"
 ], $keyboard_shop_manage);
 $backmenu_register(["get_name_new_category", "getremarkcategory", "removecategory", "editcategory_name"], $keyboard_Category_manage);
 $backmenu_register([
     "change_price", "change_note", "change_categroy", "change_name", "change_type_agent",
-    "change_reset_data", "change_loc_data", "change_val", "change_time",
+    "change_reset_data", "change_loc_data", "change_val", "change_time", "change_hwid_limit",
     "getdatainboundproduct", "getlistpanel"
 ], $change_product);
 $backmenu_register([
@@ -1250,24 +1250,62 @@ elseif ($datain == "systemsms") {
     savedata("save", "data_limit_reset", $text);
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote2'], $backadmin, 'HTML');
     step('endstep', $from_id);
-} elseif ($user['step'] == "endstep") {
+} elseif ($user['step'] == "endstep" || $user['step'] == "get_hwid_limit") {
     $userdata = json_decode($user['Processing_value'], true);
+    if (!is_array($userdata)) {
+        $userdata = [];
+    }
+
+    if ($user['step'] == "endstep") {
+        $userdata['note'] = $text;
+        savedata("save", "note", $text);
+        $productPanel = ($userdata['Location'] ?? '') !== '/all'
+            ? select("marzban_panel", "type,version_panel", "name_panel", $userdata['Location'], "select")
+            : false;
+        $hasPasarGuardPanel = false;
+        if (($userdata['Location'] ?? '') === '/all') {
+            $checkPasarGuard = $pdo->query("SELECT COUNT(*) FROM marzban_panel WHERE type = 'marzban' AND version_panel = '1' AND status = 'active'");
+            $hasPasarGuardPanel = (int) $checkPasarGuard->fetchColumn() > 0;
+        } else {
+            $hasPasarGuardPanel = $productPanel && $productPanel['type'] === 'marzban' && (string) ($productPanel['version_panel'] ?? '0') === '1';
+        }
+        if ($hasPasarGuardPanel) {
+            sendmessage($from_id, $textbotlang['Admin']['Product']['askHwidLimit'], $backadmin, 'HTML');
+            step('get_hwid_limit', $from_id);
+            return;
+        }
+        $hwidLimit = null;
+    } else {
+        if (!ctype_digit((string) $text)) {
+            sendmessage($from_id, $textbotlang['Admin']['Product']['invalidHwidLimit'], $backadmin, 'HTML');
+            return;
+        }
+        $hwidInput = (int) $text;
+        $hwidLimit = $hwidInput > 0 ? $hwidInput : null;
+    }
+
     $randomString = bin2hex(random_bytes(2));
     $varhide_panel = "{}";
-    if (!isset($userdata['category']))
+    if (!isset($userdata['category'])) {
         $userdata['category'] = null;
-    $stmt = $pdo->prepare("INSERT IGNORE INTO product (name_product,code_product,price_product,Volume_constraint,Service_time,Location,agent,data_limit_reset,note,category,hide_panel,one_buy_status) VALUES (:name_product,:code_product,:price_product,:Volume_constraint,:Service_time,:Location,:agent,:data_limit_reset,:note,:category,:hide_panel,'0')");
-    $stmt->bindParam(':name_product', $userdata['name_product']);
-    $stmt->bindParam(':code_product', $randomString);
-    $stmt->bindParam(':price_product', $userdata['price_product']);
-    $stmt->bindParam(':Volume_constraint', $userdata['Volume_constraint']);
-    $stmt->bindParam(':Service_time', $userdata['Service_time']);
-    $stmt->bindParam(':Location', $userdata['Location']);
-    $stmt->bindParam(':agent', $userdata['agent']);
-    $stmt->bindParam(':data_limit_reset', $userdata['data_limit_reset']);
-    $stmt->bindParam(':category', $userdata['category'], PDO::PARAM_STR);
-    $stmt->bindParam(':note', $text, PDO::PARAM_STR);
-    $stmt->bindParam(':hide_panel', $varhide_panel, PDO::PARAM_STR);
+    }
+    $stmt = $pdo->prepare("INSERT IGNORE INTO product (name_product,code_product,price_product,Volume_constraint,Service_time,Location,agent,data_limit_reset,note,category,hide_panel,one_buy_status,hwid_limit) VALUES (:name_product,:code_product,:price_product,:Volume_constraint,:Service_time,:Location,:agent,:data_limit_reset,:note,:category,:hide_panel,'0',:hwid_limit)");
+    $stmt->bindValue(':name_product', $userdata['name_product']);
+    $stmt->bindValue(':code_product', $randomString);
+    $stmt->bindValue(':price_product', $userdata['price_product']);
+    $stmt->bindValue(':Volume_constraint', $userdata['Volume_constraint']);
+    $stmt->bindValue(':Service_time', $userdata['Service_time']);
+    $stmt->bindValue(':Location', $userdata['Location']);
+    $stmt->bindValue(':agent', $userdata['agent']);
+    $stmt->bindValue(':data_limit_reset', $userdata['data_limit_reset']);
+    $stmt->bindValue(':category', $userdata['category'], PDO::PARAM_STR);
+    $stmt->bindValue(':note', $userdata['note'] ?? '', PDO::PARAM_STR);
+    $stmt->bindValue(':hide_panel', $varhide_panel, PDO::PARAM_STR);
+    if ($hwidLimit === null) {
+        $stmt->bindValue(':hwid_limit', null, PDO::PARAM_NULL);
+    } else {
+        $stmt->bindValue(':hwid_limit', $hwidLimit, PDO::PARAM_INT);
+    }
     $stmt->execute();
     $pdo->prepare("UPDATE product SET display_order = id WHERE id = ?")->execute([$pdo->lastInsertId()]);
     sendmessage($from_id, $textbotlang['Admin']['Product']['saveProduct'], $shopkeyboard, 'HTML');
@@ -1520,7 +1558,38 @@ elseif ($datain == "systemsms") {
     $info_product = $__q36->fetch(PDO::FETCH_ASSOC);
     $count_invoice = select("invoice", "*", "name_product", $info_product['name_product'], "count");
     $infoproduct = sprintf($textbotlang['Admin']['Product']['editSummary'], $info_product['name_product'], $info_product['price_product'], $info_product['Volume_constraint'], $info_product['Location'], $info_product['Service_time'], $info_product['agent'], $info_product['data_limit_reset'], $info_product['note'], $info_product['category'], $count_invoice);
+    $hwidSummary = $info_product['hwid_limit'] === null ? $textbotlang['Admin']['Product']['hwidDefault'] : (string) (int) $info_product['hwid_limit'];
+    $infoproduct .= "\n" . sprintf($textbotlang['Admin']['Product']['hwidSummary'], $hwidSummary);
     sendmessage($from_id, $infoproduct, $change_product, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['productHwidLimit'] && $adminrulecheck['rule'] == "administrator") {
+    $panel = select("marzban_panel", "type,version_panel", "code_panel", $user['Processing_value_one'], "select");
+    if (!$panel || $panel['type'] !== 'marzban' || (string) ($panel['version_panel'] ?? '0') !== '1') {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['hwidOnlyPasarGuard'], $shopkeyboard, 'HTML');
+        step('home', $from_id);
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askNewHwidLimit'], $backadmin, 'HTML');
+    step('change_hwid_limit', $from_id);
+} elseif ($user['step'] == "change_hwid_limit") {
+    if (!ctype_digit((string) $text)) {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidHwidLimit'], $backadmin, 'HTML');
+        return;
+    }
+    $hwidInput = (int) $text;
+    $panel = select("marzban_panel", "type,version_panel,name_panel", "code_panel", $user['Processing_value_one'], "select");
+    if (!$panel || $panel['type'] !== 'marzban' || (string) ($panel['version_panel'] ?? '0') !== '1') {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['hwidOnlyPasarGuard'], $shopkeyboard, 'HTML');
+        step('home', $from_id);
+        return;
+    }
+    $stmt = $pdo->prepare("UPDATE product SET hwid_limit = :hwid_limit WHERE id = :id AND (Location = :Location OR Location = '/all') AND agent = :agent");
+    $stmt->bindValue(':hwid_limit', $hwidInput > 0 ? $hwidInput : null, $hwidInput > 0 ? PDO::PARAM_INT : PDO::PARAM_NULL);
+    $stmt->bindValue(':id', (int) $user['Processing_value'], PDO::PARAM_INT);
+    $stmt->bindValue(':Location', $panel['name_panel'], PDO::PARAM_STR);
+    $stmt->bindValue(':agent', $user['Processing_value_tow'], PDO::PARAM_STR);
+    $stmt->execute();
+    sendmessage($from_id, $textbotlang['Admin']['Product']['hwidUpdated'], $change_product, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['price'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewPrice'], $backadmin, 'HTML');

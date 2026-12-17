@@ -1,3 +1,23 @@
+window.updateProductHwidVisibility = function (mode) {
+    var prefix = mode === 'edit' ? 'edit' : 'add';
+    var select = document.getElementById(prefix === 'edit' ? 'edit_panel' : 'add_panel');
+    var field = document.getElementById(prefix === 'edit' ? 'editHwidField' : 'addHwidField');
+    if (!select || !field) return;
+    var option = select.options[select.selectedIndex];
+    var isPasarGuard = !!option && option.getAttribute('data-panel-type') === 'marzban' && option.getAttribute('data-panel-version') === '1';
+    field.style.display = isPasarGuard ? '' : 'none';
+    var input = field.querySelector('input[name=\"hwid_limit\"]');
+    if (!isPasarGuard && input) input.value = '';
+};
+
+(function () {
+    var addSelect = document.getElementById('add_panel');
+    var editSelect = document.getElementById('edit_panel');
+    if (addSelect) addSelect.addEventListener('change', function () { window.updateProductHwidVisibility('add'); });
+    if (editSelect) editSelect.addEventListener('change', function () { window.updateProductHwidVisibility('edit'); });
+    window.updateProductHwidVisibility('add');
+})();
+
 window.openEditModal = function (p) {
     document.getElementById('edit_id').value = p.id || '';
     document.getElementById('edit_name').value = p.name_product || '';
@@ -8,6 +28,8 @@ window.openEditModal = function (p) {
     document.getElementById('edit_agent').value = p.agent || '';
     document.getElementById('edit_note').value = p.note || '';
     document.getElementById('edit_limit_ip').value = p.limit_ip || 0;
+    var hwidInput = document.getElementById('edit_hwid_limit');
+    if (hwidInput) hwidInput.value = p.hwid_limit == null ? '' : p.hwid_limit;
     document.getElementById('edit_position').value = p.position || '';
 
     var sel = document.getElementById('edit_panel');
@@ -17,6 +39,7 @@ window.openEditModal = function (p) {
         }
     }
 
+    if (window.updateProductHwidVisibility) window.updateProductHwidVisibility('edit');
     openModal('editModal');
 };
 

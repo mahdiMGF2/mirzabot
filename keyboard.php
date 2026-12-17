@@ -1006,17 +1006,24 @@ $paymentom = json_encode([
         [['text' => $textbotlang['users']['backbtn'], 'callback_data' => "backuser"]]
     ]
 ]);
+$changeProductRows = [
+    [['text' => $textbotlang['keyboard']['price']], ['text' => $textbotlang['keyboard']['volume']], ['text' => $textbotlang['keyboard']['time']]],
+    [['text' => $textbotlang['keyboard']['productName']], ['text' => $textbotlang['keyboard']['userType']]],
+    [['text' => $textbotlang['keyboard']['volumeResetType']], ['text' => $textbotlang['keyboard']['note']]],
+    [['text' => $textbotlang['keyboard']['productLocation']], ['text' => $textbotlang['keyboard']['category']]],
+    [['text' => $textbotlang['keyboard']['setInbound']], ['text' => $textbotlang['keyboard']['showFirstPurchase']]],
+    [['text' => $textbotlang['keyboard']['productSaleStatus']]],
+    [['text' => $textbotlang['keyboard']['hidePanel']], ['text' => $textbotlang['keyboard']['deleteAllHiddenPanels']]],
+];
+$editingPanel = !empty($users['Processing_value_one'])
+    ? select("marzban_panel", "type,version_panel", "code_panel", $users['Processing_value_one'], "select")
+    : false;
+if ($editingPanel && $editingPanel['type'] === 'marzban' && (string) ($editingPanel['version_panel'] ?? '0') === '1') {
+    $changeProductRows[] = [['text' => $textbotlang['keyboard']['productHwidLimit']]];
+}
+$changeProductRows[] = [['text' => $textbotlang['Admin']['backAdminBtn']], ['text' => $textbotlang['Admin']['backMenuBtn']]];
 $change_product = json_encode([
-    'keyboard' => [
-        [['text' => $textbotlang['keyboard']['price']], ['text' => $textbotlang['keyboard']['volume']], ['text' => $textbotlang['keyboard']['time']]],
-        [['text' => $textbotlang['keyboard']['productName']], ['text' => $textbotlang['keyboard']['userType']]],
-        [['text' => $textbotlang['keyboard']['volumeResetType']], ['text' => $textbotlang['keyboard']['note']]],
-        [['text' => $textbotlang['keyboard']['productLocation']], ['text' => $textbotlang['keyboard']['category']]],
-        [['text' => $textbotlang['keyboard']['setInbound']], ['text' => $textbotlang['keyboard']['showFirstPurchase']]],
-        [['text' => $textbotlang['keyboard']['productSaleStatus']]],
-        [['text' => $textbotlang['keyboard']['hidePanel']], ['text' => $textbotlang['keyboard']['deleteAllHiddenPanels']]],
-        [['text' => $textbotlang['Admin']['backAdminBtn']], ['text' => $textbotlang['Admin']['backMenuBtn']]]
-    ],
+    'keyboard' => $changeProductRows,
     'resize_keyboard' => true
 ]);
 

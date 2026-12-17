@@ -246,6 +246,18 @@ function adduser($location, $data_limit, $username_ac, $timestamp, $note = '', $
         if (isset($inbounds)) {
             $data['group_ids'] = $inbounds;
         }
+        // PasarGuard is stored as Marzban with version_panel=1.
+        // NULL means use PasarGuard's panel default; only positive product limits are sent.
+        if ($name_product !== false && $name_product !== "usertest") {
+            $hwidStmt = $GLOBALS['pdo']->prepare(
+                "SELECT hwid_limit FROM product WHERE name_product = ? AND (Location = ? OR Location = '/all') ORDER BY Location = '/all' LIMIT 1"
+            );
+            $hwidStmt->execute([$name_product, $location]);
+            $productHwidLimit = $hwidStmt->fetchColumn();
+            if ($productHwidLimit !== false && $productHwidLimit !== null && (int) $productHwidLimit > 0) {
+                $data['hwid_limit'] = (int) $productHwidLimit;
+            }
+        }
         if ($name_product == "usertest") {
             if ($marzban_list_get['on_hold_test'] == "0") {
                 if ($timestamp == 0) {
