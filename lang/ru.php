@@ -4192,6 +4192,7 @@ ID пользователя : %s
                 'wheelOfLuck' => '🎲 Колесо фортуны',
                 'yes' => 'Да',
                 'yesterday' => '☀️ Вчера',
+                'zagros' => 'Zagros',
                 'zarinPalGateway' => 'ZarinPal',
                 'varizaGateway' => 'Variza',
                 'varizaApiToken' => 'API-токен Variza',

@@ -4,6 +4,7 @@ class PanelRegistry
 {
     private static $types = [
         'marzban' => 'Marzban',
+        'zagros' => 'Zagros',
         'marzneshin' => 'Marzneshin',
         'x-ui_single' => 'XuiSingle',
         'hiddify' => 'Hiddify',

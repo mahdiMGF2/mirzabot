@@ -336,8 +336,8 @@ function panel_set_inbounds(array $data, string $method): void
     }
 
     $proxy_output = null;
-    if ($panel['type'] == "marzban") {
-        $DataUserOut = getuser($data['input'], $panel['name_panel']);
+    if (in_array($panel['type'], ["marzban", "zagros"], true)) {
+        $DataUserOut = $panel['type'] == "zagros" ? zagros_get_user($data['input'], $panel['name_panel']) : getuser($data['input'], $panel['name_panel']);
         if (!empty($DataUserOut['error']))
             sendJsonResponse(false, $DataUserOut['error'], [], 200);
         if (!empty($DataUserOut['status']) && $DataUserOut['status'] != 200)

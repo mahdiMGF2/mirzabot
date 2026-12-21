@@ -1830,6 +1830,7 @@ function finishAddPanel()
     $panelNotes = [
         "x-ui_single" => "noteSetInboundAndDomain",
         "marzban" => "noteSetProtocolInbound",
+        "zagros" => "noteSetProtocolInbound",
         "WGDashboard" => "noteSetInboundId",
         "ibsng" => "noteSetGroupNameIbsng",
         "mikrotik" => "noteMikrotikAccounting",

@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Api/Marzban.php';
+require_once __DIR__ . '/Api/Zagros.php';
 require_once __DIR__ . '/Api/x-ui_single.php';
 require_once __DIR__ . '/Api/hiddify.php';
 require_once __DIR__ . '/Api/marzneshin.php';
