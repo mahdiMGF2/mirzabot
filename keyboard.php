@@ -246,14 +246,6 @@ $aqayepardakht = json_encode([
         [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
     ]
 ]);
-$NowPaymentsManage = json_encode([
-    'inline_keyboard' => [
-        [['text' => $textbotlang['keyboard']['apiPlisio'], 'callback_data' => "paygwopt-apiPlisio"], ['text' => $textbotlang['keyboard']['cashbackPlisio'], 'callback_data' => "paygwopt-cashbackPlisio"]],
-        [['text' => $textbotlang['keyboard']['minAmountPlisio'], 'callback_data' => "paygwopt-minAmountPlisio"], ['text' => $textbotlang['keyboard']['maxAmountPlisio'], 'callback_data' => "paygwopt-maxAmountPlisio"]],
-        [['text' => $textbotlang['keyboard']['setEducationPlisio'], 'callback_data' => "paygwopt-setEducationPlisio"]],
-        [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
-    ]
-]);
 $setting_panel = json_encode([
     'keyboard' => [
         [['text' => $textbotlang['keyboard']['featureStatus']], ['text' => $textbotlang['keyboard']['adminSection']]],
@@ -268,7 +260,6 @@ $setting_panel = json_encode([
     'resize_keyboard' => true
 ]);
 $PaySettingcard = getPaySettingValue("Cartstatus");
-$PaySettingnow = getPaySettingValue("nowpaymentstatus");
 $PaySettingaqayepardakht = getPaySettingValue("statusaqayepardakht");
 $PaySettingpv = getPaySettingValue("Cartstatuspv");
 $usernamecart = getPaySettingValue("CartDirect");
@@ -283,7 +274,6 @@ $zarinpal = getPaySettingValue("zarinpalstatus");
 $affilnecurrency = getPaySettingValue("digistatus");
 $arzireyali3 = getPaySettingValue("statusiranpay3");
 $abangateway4 = getPaySettingValue("statusiranpay4", "offiranpay4");
-$paymentstatussnotverify = getPaySettingValue("paymentstatussnotverify");
 $paymentsstartelegram = getPaySettingValue("statusstar");
 $payment_status_nowpayment = getPaySettingValue("statusnowpayment");
 $step_payment = [
@@ -302,11 +292,6 @@ if ($PaySettingcard == "oncard" && intval($users['cardpayment']) == 1) {
 }
 if (($paymentexits == 0 && $paymentverify == "onpayverify"))
     unset($step_payment['inline_keyboard']);
-if ($PaySettingnow == "onnowpayment") {
-    $step_payment['inline_keyboard'][] = [
-        ['text' => $textbotlang['textbot']['nowPayment'], 'callback_data' => "plisio"]
-    ];
-}
 if ($payment_status_nowpayment == "1") {
     $step_payment['inline_keyboard'][] = [
         ['text' => $textbotlang['textbot']['cryptoPayment'], 'callback_data' => "nowpayment"]
@@ -365,11 +350,6 @@ if (
 ) {
     $step_payment['inline_keyboard'][] = [
         ['text' => $textbotlang['textbot']['variza'], 'callback_data' => "variza"]
-    ];
-}
-if ($paymentstatussnotverify == "onverifypay") {
-    $step_payment['inline_keyboard'][] = [
-        ['text' => $textbotlang['textbot']['paymentNotVerify'], 'callback_data' => "paymentnotverify"]
     ];
 }
 if (intval($paymentsstartelegram) == 1) {
@@ -1539,7 +1519,6 @@ $nowpayment_setting_keyboard = json_encode([
 ]);
 $paymentGateways = [
     'card' => ['label' => $textbotlang['keyboard']['cartToCartGateway'], 'setting' => 'Cartstatus', 'on' => 'oncard', 'off' => 'offcard', 'keyboard' => $CartManage],
-    'plisio' => ['label' => 'Plisio', 'setting' => 'nowpaymentstatus', 'on' => 'onnowpayment', 'off' => 'offnowpayment', 'keyboard' => $NowPaymentsManage],
     'nowpayment' => ['label' => 'NOWPayments', 'setting' => 'statusnowpayment', 'on' => '1', 'off' => '0', 'keyboard' => $nowpayment_setting_keyboard],
     'iranpay1' => ['label' => $textbotlang['keyboard']['iranPay1Label'], 'setting' => 'statusSwapWallet', 'on' => 'onSwapinoBot', 'off' => 'offSwapinoBot', 'keyboard' => $Swapinokey],
     'iranpay2' => ['label' => $textbotlang['keyboard']['iranPay2Label'], 'setting' => 'statustarnado', 'on' => 'onternado', 'off' => 'offternado', 'keyboard' => $trnado],
@@ -1569,6 +1548,64 @@ function paymentGatewaysKeyboard()
         ['text' => $textbotlang['keyboard']['minChargeBalance'], 'callback_data' => "mainbalanceaccount"],
     ];
     $rows[] = [['text' => $textbotlang['keyboard']['walletAddress'], 'callback_data' => "walletaddress"]];
+    return json_encode(['inline_keyboard' => $rows]);
+}
+function userListKeyboard($type, $page)
+{
+    global $pdo, $textbotlang;
+    $where = [
+        'all' => "1",
+        'balance' => "Balance != 0",
+        'negative' => "Balance < 0",
+        'refral' => "affiliatescount != '0'",
+        'card' => "cardpayment = '1'",
+        'agents' => "agent != 'f'",
+        'n' => "agent = 'n'",
+        'n2' => "agent = 'n2'"
+    ][$type];
+    $perPage = 10;
+    $lastPage = max(1, (int) ceil($pdo->query("SELECT COUNT(*) FROM user WHERE $where")->fetchColumn() / $perPage));
+    $page = max(1, min($page, $lastPage));
+    $offset = ($page - 1) * $perPage;
+    $rows = [
+        [
+            ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
+            ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
+            ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
+        ]
+    ];
+    foreach ($pdo->query("SELECT id, username FROM user WHERE $where ORDER BY id LIMIT $offset, $perPage") as $row) {
+        $rows[] = [
+            [
+                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
+                'callback_data' => "manageuser_" . $row['id']
+            ],
+            [
+                'text' => $row['username'],
+                'callback_data' => "username"
+            ],
+            [
+                'text' => $row['id'],
+                'callback_data' => $row['id']
+            ]
+        ];
+    }
+    $rows[] = [
+        [
+            'text' => $textbotlang['users']['page']['next'],
+            'callback_data' => "userlist_{$type}_" . ($page < $lastPage ? $page + 1 : 1)
+        ],
+        [
+            'text' => $textbotlang['users']['page']['previous'],
+            'callback_data' => "userlist_{$type}_" . max(1, $page - 1)
+        ]
+    ];
+    $rows[] = [
+        [
+            'text' => $textbotlang['keyboard']['backToPrev'],
+            'callback_data' => 'backlistuser'
+        ]
+    ];
     return json_encode(['inline_keyboard' => $rows]);
 }
 $Exception_auto_cart_keyboard = json_encode([

@@ -239,7 +239,6 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
         sendmessage($from_id, $textbotlang['Admin']['notUser'], null, 'HTML');
         return;
     }
-    $date = date("Y-m-d");
     $__q28 = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold') AND id_user = ? AND bottype = ?");
     $__q28->bindValue(1, $id_user, PDO::PARAM_STR);
     $__q28->bindValue(2, $ApiToken, PDO::PARAM_STR);
@@ -269,10 +268,6 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
         $sumvolume = $__q32->fetch(PDO::FETCH_ASSOC);
     }
     $user = select("user", "*", "id", $id_user, "select");
-    $roll_Status = [
-        '1' => $textbotlang['Admin']['manageUser']['acceptedPhone'],
-        '0' => $textbotlang['Admin']['manageUser']['failedPhone'],
-    ][$user['roll_Status']];
     if ($subbuyuser['SUM(price_product)'] == null)
         $subbuyuser['SUM(price_product)'] = 0;
     $user['Balance'] = number_format($user['Balance']);
@@ -288,7 +283,6 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
     } else {
         $lastmessage = jdate('Y/m/d H:i:s', $user['last_message_time']);
     }
-    $datefirst = time() - 86400;
     $desired_date_time_start = time() - 3600;
     $month_date_time_start = time() - 2592000;
     $sql = "SELECT * FROM invoice WHERE time_sell > :requestedDate AND (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold') AND name_product != 'سرویس تست' AND id_user = :id_user AND bottype = '$ApiToken'";
@@ -416,8 +410,6 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
     $textkam = "❌ کاربر عزیز مبلغ $lowbalanceuser تومان از  موجودی کیف پول تان کسر گردید.";
     sendmessage($user['Processing_value'], $textkam, null, 'HTML');
     step('home', $from_id);
-    $statistics = select("user", "*", "bottype", $ApiToken, "count");
-    $Balance_user_afters = number_format(select("user", "*", "id", $user['Processing_value'], "select")['Balance']);
 } elseif ($text == "📊 آمار ربات") {
     $statistics = select("user", "*", "bottype", $ApiToken, "count");
     $stmt2 = $pdo->prepare("SELECT COUNT( DISTINCT id_user) as count FROM `invoice` WHERE name_product = 'سرویس تست' AND  bottype = :mp1");
