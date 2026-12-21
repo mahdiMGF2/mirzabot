@@ -1059,6 +1059,8 @@ $panelOptionRows = [
 $panelOptionRows['mikrotik'] = $panelOptionRows['ibsng'];
 $panelOptionRows['nexora'] = $panelOptionRows['rebecca'];
 $panelOptionRows['wg_mate'] = $panelOptionRows['rebecca'];
+// Zagros runs the Marzban "current" API, so it exposes the same feature set.
+$panelOptionRows['zagros'] = $panelOptionRows['marzban'];
 $panelOptions = [];
 foreach ($panelOptionRows as $panelType => $panelRows) {
     $panelKeyboardRows = [[['text' => $textbotlang['keyboard']['panelFeatureStatus']]]];
@@ -1159,7 +1161,8 @@ $keyboardtypepanel = json_encode([
             ['text' => "Nexora", 'callback_data' => 'typepanel#nexora']
         ],
         [
-            ['text' => "WG-Mate", 'callback_data' => 'typepanel#wg_mate']
+            ['text' => "WG-Mate", 'callback_data' => 'typepanel#wg_mate'],
+            ['text' => $textbotlang['keyboard']['zagros'], 'callback_data' => 'typepanel#zagros']
         ],
         [
             ['text' => $textbotlang['Admin']['backAdminBtn'], 'callback_data' => 'admin']

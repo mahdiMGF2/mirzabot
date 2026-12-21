@@ -380,7 +380,7 @@ if ($datain == "paygwback") {
 } elseif ($text == $textbotlang['Admin']['btnKeyboard']['addPanel'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['managepanel']['Inbound']['getPanelType'], $keyboardtypepanel, 'HTML');
 } elseif (preg_match('/^typepanel#(.+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
-    if (!in_array($dataget[1], ["marzban", "marzneshin", "pasarguard", "mirza_agent", "x-ui_single", "Manualsale", "hiddify", "WGDashboard", "ibsng", "mikrotik", "rebecca", "nexora", "wg_mate"], true)) {
+    if (!in_array($dataget[1], ["marzban", "marzneshin", "pasarguard", "mirza_agent", "x-ui_single", "Manualsale", "hiddify", "WGDashboard", "ibsng", "mikrotik", "rebecca", "nexora", "wg_mate", "zagros"], true)) {
         return;
     }
     deletemessage($from_id, $message_id);
@@ -1238,7 +1238,7 @@ elseif ($datain == "systemsms") {
     savedata("save", "price_product", $text);
     $userdata = json_decode($user['Processing_value'], true);
     $panel = select("marzban_panel", "*", "name_panel", $userdata['Location'], "select");
-    if ($panel['type'] == "marzban" || $panel['type'] == "marzneshin") {
+    if ($panel['type'] == "marzban" || $panel['type'] == "marzneshin" || $panel['type'] == "zagros") {
         sendmessage($from_id, $textbotlang['Admin']['Product']['getTimeReset'], $keyboardtimereset, 'HTML');
         step('getnote', $from_id);
         return;
@@ -2120,10 +2120,14 @@ elseif ($datain == "systemsms") {
     step('GetLocationEdit', $from_id);
 } elseif ($user['step'] == "GetLocationEdit") {
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $text, "select");
-    if ($marzban_list_get['type'] == "marzban") {
-        $Check_token = token_panel($marzban_list_get['code_panel'], false);
+    if (in_array($marzban_list_get['type'], ["marzban", "zagros"], true)) {
+        if ($marzban_list_get['type'] == "zagros") {
+            $Check_token = zagros_token_panel($marzban_list_get['code_panel'], false);
+        } else {
+            $Check_token = token_panel($marzban_list_get['code_panel'], false);
+        }
         if (isset($Check_token['access_token'])) {
-            $System_Stats = Get_System_Stats($text);
+            $System_Stats = $marzban_list_get['type'] == "zagros" ? zagros_get_system($text) : Get_System_Stats($text);
             if ($marzban_list_get['version_panel'] == "1") {
                 $active_users = $System_Stats['active_users']
                     ?? $System_Stats['users_active']
@@ -2153,8 +2157,10 @@ elseif ($datain == "systemsms") {
             $text_marzban = sprintf($textbotlang['Admin']['stats']['panelMarzban'], $total_user, $active_users, $System_Stats['version'], $mem_total, $mem_used, $bandwidth, $ListSell, $ListSellSUM, $marzban_list_get['agent']);
             if ($marzban_list_get['version_panel'] == "1") {
                 $text_marzban = str_replace($textbotlang['keyboard']['marzban'], $textbotlang['keyboard']['passargadPanel'], $text_marzban);
+            } elseif ($marzban_list_get['type'] == "zagros") {
+                $text_marzban = str_replace($textbotlang['keyboard']['marzban'], $textbotlang['keyboard']['zagros'], $text_marzban);
             }
-            sendmessage($from_id, $text_marzban, $panelOptions['marzban'], 'HTML');
+            sendmessage($from_id, $text_marzban, $panelOptions[$marzban_list_get['type']] ?? $panelOptions['marzban'], 'HTML');
         } elseif (isset($Check_token['detail']) && $Check_token['detail'] == "Incorrect username or password") {
             $text_marzban = $textbotlang['Admin']['managepanel']['invalidCredentials'];
             sendmessage($from_id, $text_marzban, $panelOptions['marzban'], 'HTML');
@@ -4277,7 +4283,8 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         sendmessage($from_id, $textbotlang['Admin']['managepanel']['Inbound']['invalidProtocol'], null, 'HTML');
         return;
     }
-    $getinbounds = getinbounds($user['Processing_value'])[$text];
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    $getinbounds = (($panelrow['type'] ?? '') == "zagros" ? zagros_get_inbounds($user['Processing_value']) : getinbounds($user['Processing_value']))[$text];
     $list_marzban_panel_inbounds = [
         'keyboard' => [],
         'resize_keyboard' => true,
@@ -4485,7 +4492,8 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         sendmessage($from_id, $textbotlang['Admin']['mainAdminOnly'], null, 'HTML');
         return;
     }
-    $nodes = Get_Nodes($user['Processing_value']);
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    $nodes = ($panelrow['type'] ?? '') == "zagros" ? zagros_get_nodes($user['Processing_value']) : Get_Nodes($user['Processing_value']);
     if (!empty($nodes['error'])) {
         sendmessage($from_id, panelErrorText($nodes['error']), null, 'HTML');
         return;
@@ -4521,7 +4529,8 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
 } elseif (preg_match('/^node_(.*)/', $datain, $dataget)) {
     $nodeid = $dataget[1];
     update("user", "Processing_value_one", $nodeid, "id", $from_id);
-    $node = Get_Node($user['Processing_value'], $nodeid);
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    $node = ($panelrow['type'] ?? '') == "zagros" ? zagros_get_node($user['Processing_value'], $nodeid) : Get_Node($user['Processing_value'], $nodeid);
     if (!empty($node['error'])) {
         sendmessage($from_id, panelErrorText($node['error']), null, 'HTML');
         return;
@@ -4534,7 +4543,7 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     if (isset($node['uplink'])) {
         $nodeusage = ['uplink' => $node['lifetime_uplink'] ?? $node['uplink'], 'downlink' => $node['lifetime_downlink'] ?? $node['downlink']];
     } else {
-        $nodeusage = Get_usage_Nodes($user['Processing_value']);
+        $nodeusage = ($panelrow['type'] ?? '') == "zagros" ? zagros_get_nodes_usage($user['Processing_value']) : Get_usage_Nodes($user['Processing_value']);
         if (!empty($nodeusage['error'])) {
             sendmessage($from_id, panelErrorText($nodeusage['error']), null, 'HTML');
             return;
@@ -4591,7 +4600,12 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $config = array(
         'usage_coefficient' => (float) $text
     );
-    Modifyuser_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    if (($panelrow['type'] ?? '') == "zagros") {
+        zagros_modify_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    } else {
+        Modifyuser_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    }
     $backinfoss = json_encode([
         'inline_keyboard' => [
             [
@@ -4616,7 +4630,12 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $config = array(
         'name' => $text
     );
-    Modifyuser_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    if (($panelrow['type'] ?? '') == "zagros") {
+        zagros_modify_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    } else {
+        Modifyuser_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    }
     $backinfoss = json_encode([
         'inline_keyboard' => [
             [
@@ -4641,7 +4660,12 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $config = array(
         'address' => $text
     );
-    Modifyuser_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    if (($panelrow['type'] ?? '') == "zagros") {
+        zagros_modify_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    } else {
+        Modifyuser_node($user['Processing_value'], $user['Processing_value_one'], $config);
+    }
     $backinfoss = json_encode([
         'inline_keyboard' => [
             [
@@ -4652,7 +4676,12 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['node']['ipSaved'], $backinfoss, 'HTML');
     step('home', $from_id);
 } elseif ($datain == "reconnectnode") {
-    reconnect_node($user['Processing_value'], $user['Processing_value_one']);
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    if (($panelrow['type'] ?? '') == "zagros") {
+        zagros_reconnect_node($user['Processing_value'], $user['Processing_value_one']);
+    } else {
+        reconnect_node($user['Processing_value'], $user['Processing_value_one']);
+    }
     $backinfoss = json_encode([
         'inline_keyboard' => [
             [
@@ -4663,7 +4692,12 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $textnode = $textbotlang['Admin']['node']['reconnected'];
     Editmessagetext($from_id, $message_id, $textnode, $backinfoss);
 } elseif ($datain == "removenode") {
-    removenode($user['Processing_value'], $user['Processing_value_one']);
+    $panelrow = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    if (($panelrow['type'] ?? '') == "zagros") {
+        zagros_remove_node($user['Processing_value'], $user['Processing_value_one']);
+    } else {
+        removenode($user['Processing_value'], $user['Processing_value_one']);
+    }
     $backinfoss = json_encode([
         'inline_keyboard' => [
             [
@@ -5411,8 +5445,8 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     if ($text == $textbotlang['keyboard']['setProtocolInbound']) {
         $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
         $panelConnected = true;
-        if ($panel['type'] == "marzban") {
-            $panelConnected = isset(token_panel($panel['code_panel'], false)['access_token']);
+        if (in_array($panel['type'], ["marzban", "zagros"], true)) {
+            $panelConnected = isset(($panel['type'] == "zagros" ? zagros_token_panel($panel['code_panel'], false) : token_panel($panel['code_panel'], false))['access_token']);
         } elseif ($panel['type'] == "x-ui_single") {
             $connectionCheck = status_server_xui($panel);
             $panelConnected = empty($connectionCheck['error']) && ($connectionCheck['status'] ?? 0) == 200 && !empty(json_decode($connectionCheck['body'] ?? '', true)['success']);
@@ -5434,9 +5468,9 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     step("setinboundandprotocol", $from_id);
 } elseif ($user['step'] == "setinboundandprotocol") {
     $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
-    if ($panel['type'] == "marzban") {
+    if (in_array($panel['type'], ["marzban", "zagros"], true)) {
         if ($panel['version_panel'] == "1") {
-            $DataUserOut = getuser($text, $user['Processing_value']);
+            $DataUserOut = $panel['type'] == "zagros" ? zagros_get_user($text, $user['Processing_value']) : getuser($text, $user['Processing_value']);
             if (!empty($DataUserOut['error'])) {
                 sendmessage($from_id, panelErrorText($DataUserOut['error']), null, 'HTML');
                 return;
@@ -5452,7 +5486,7 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
             }
             update("marzban_panel", "inbounds", json_encode($DataUserOut['group_ids']), "name_panel", $user['Processing_value']);
         } else {
-            $DataUserOut = getuser($text, $user['Processing_value']);
+            $DataUserOut = $panel['type'] == "zagros" ? zagros_get_user($text, $user['Processing_value']) : getuser($text, $user['Processing_value']);
             if (!empty($DataUserOut['error'])) {
                 sendmessage($from_id, panelErrorText($DataUserOut['error']), null, 'HTML');
                 return;
@@ -5803,8 +5837,8 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
 } elseif ($user['step'] == "getdatainboundproduct") {
     $marzban_list_get = select("marzban_panel", "*", "code_panel", $user['Processing_value_one']);
     $datainbound = "";
-    if ($marzban_list_get['type'] == "marzban") {
-        $DataUserOut = getuser($text, $marzban_list_get['name_panel']);
+    if (in_array($marzban_list_get['type'], ["marzban", "zagros"], true)) {
+        $DataUserOut = $marzban_list_get['type'] == "zagros" ? zagros_get_user($text, $marzban_list_get['name_panel']) : getuser($text, $marzban_list_get['name_panel']);
         if (!empty($DataUserOut['error'])) {
             sendmessage($from_id, panelErrorText($DataUserOut['error']), null, 'HTML');
             return;
@@ -6479,7 +6513,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['sendSubLink'], 'callback_data' => "none"],
         ];
     }
-    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate"])) {
+    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate", "zagros"])) {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $statusconnecton, 'callback_data' => "editpanel-connecton-{$panel['conecton']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['firstConnection'], 'callback_data' => "none"],
@@ -6499,7 +6533,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['exclusiveSubLink'], 'callback_data' => "none"],
         ];
     }
-    if ($panel['type'] == "marzban" && $panel['version_panel'] != "1") {
+    if (in_array($panel['type'], ["marzban", "zagros"], true) && $panel['version_panel'] != "1") {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $inbocunddisable, 'callback_data' => "editpanel-inbocunddisable-{$panel['inboundstatus']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['inactiveAccount'], 'callback_data' => "none"],
@@ -6717,7 +6751,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['sendSubLink'], 'callback_data' => "none"],
         ];
     }
-    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate"])) {
+    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate", "zagros"])) {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $statusconnecton, 'callback_data' => "editpanel-connecton-{$panel['conecton']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['firstConnection'], 'callback_data' => "none"],
@@ -6737,7 +6771,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['exclusiveSubLink'], 'callback_data' => "none"],
         ];
     }
-    if ($panel['type'] == "marzban" && $panel['version_panel'] != "1") {
+    if (in_array($panel['type'], ["marzban", "zagros"], true) && $panel['version_panel'] != "1") {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $inbocunddisable, 'callback_data' => "editpanel-inbocunddisable-{$panel['inboundstatus']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['inactiveAccount'], 'callback_data' => "none"],

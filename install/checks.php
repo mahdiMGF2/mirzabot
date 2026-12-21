@@ -488,6 +488,7 @@ function mirza_install_required_files(): array
         'payment/index.php' => 'ورودی درگاه پرداخت',
         'panels/bootstrap.php' => 'بارگذار پنل‌ها',
         'panels/Api/Marzban.php' => 'پنل مرزبان',
+        'panels/Api/Zagros.php' => 'پنل زاگرس',
         'panels/Api/marzneshin.php' => 'پنل مرزنشین',
         'panels/Api/hiddify.php' => 'پنل هیدیفای',
         'panels/Api/x-ui_single.php' => 'پنل X-UI',

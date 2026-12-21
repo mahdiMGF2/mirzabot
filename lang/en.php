@@ -4192,6 +4192,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'wheelOfLuck' => '🎲 Wheel of fortune',
                 'yes' => 'Yes',
                 'yesterday' => '☀️ Yesterday',
+                'zagros' => 'Zagros',
                 'zarinPalGateway' => 'ZarinPal',
                 'varizaGateway' => 'Variza',
                 'zarinPalMerchant' => 'ZarinPal merchant',
