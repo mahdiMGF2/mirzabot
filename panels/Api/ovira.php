@@ -173,19 +173,22 @@ function ovira_template($location, $name_product)
     $panel = select("marzban_panel", "*", "name_panel", $location, "select");
     foreach (array($product['inbounds'] ?? null, $panel['proxies'] ?? null) as $raw) {
         $template = json_decode((string) $raw, true);
-        if (is_array($template) && (!empty($template['groups']) || !empty($template['instances']))) {
+        if (is_array($template) && is_array($template['groups'] ?? null) && is_array($template['instances'] ?? null)) {
             return array(
-                'groups' => array_map('intval', $template['groups'] ?? []),
-                'instances' => array_map('intval', $template['instances'] ?? []),
+                'groups' => array_map('intval', $template['groups']),
+                'instances' => array_map('intval', $template['instances']),
             );
         }
     }
-    return array('groups' => [], 'instances' => []);
+    return null;
 }
 function adduser_ovira($location, $data_limit, $username_ac, $timestamp, $name_product, $note = '', $limitip = 0)
 {
     $panel = select("marzban_panel", "*", "name_panel", $location, "select");
     $template = ovira_template($location, $name_product);
+    if ($template === null) {
+        return panelProtocolsMissingError($panel['name_panel']);
+    }
     $data = array(
         'name' => $username_ac,
         'note' => mb_strcut((string) $note, 0, 500, 'UTF-8'),
