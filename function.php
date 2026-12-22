@@ -850,7 +850,8 @@ function statsOverallText()
         'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
         'Currency Rial 3' => $textbotlang['textbot']['iranPay1'],
         'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
-        'Star Telegram' => $textbotlang['textbot']['starTelegram']
+        'Star Telegram' => $textbotlang['textbot']['starTelegram'],
+        'AbanGateway' => $textbotlang['textbot']['iranPay4'],
     ];
     foreach ($pdo->query("SELECT SUM(price) AS sumpay, Payment_Method, COUNT(price) AS countpay FROM payment_report WHERE payment_Status = 'paid' AND Payment_Method NOT IN ('add balance by admin','low balance by admin') GROUP BY Payment_Method") as $payment) {
         $status_var = $paymentLabels[$payment['Payment_Method']] ?? $payment['Payment_Method'];
