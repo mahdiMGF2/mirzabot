@@ -1008,6 +1008,175 @@ function createPayiranpay4($price, $order_id, $user_id)
     return json_decode($response, true) ?: ['success' => false, 'message' => 'iranpay4: bad response'];
 }
 
+/*
+ * Residesh (رسیدش) — card to card, confirmed automatically. The money goes to the
+ * shop's own card; Residesh never holds it.
+ *
+ * Settings (scope pay): apiresidesh, endpointresidesh, statusresidesh,
+ * minbalanceresidesh, maxbalanceresidesh, dailylimitresidesh, chashbackresidesh, helpresidesh.
+ * An order is confirmed by asking Residesh for it (residesh_settle) — from the signed
+ * notice in payment/residesh_webhook.php, or from the cronbot/residesh.php poll when no
+ * notice arrives. Either path ends in the same check, so a forged notice cannot pay anything.
+ */
+function residesh_endpoint(): ?string
+{
+    $endpoint = rtrim(trim((string) getPaySettingValue('endpointresidesh', '')), '/');
+    if ($endpoint === '' || $endpoint === '0') {
+        return null;
+    }
+    $parts = parse_url($endpoint);
+    if (!is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') === '') {
+        return null;
+    }
+    return $endpoint;
+}
+
+function residesh_api_key(): ?string
+{
+    $key = trim((string) getPaySettingValue('apiresidesh', ''));
+    return ($key === '' || $key === '0') ? null : $key;
+}
+
+function residesh_ready(): bool
+{
+    return getPaySettingValue('statusresidesh', 'offresidesh') == 'onresidesh'
+        && residesh_api_key() !== null && residesh_endpoint() !== null;
+}
+
+function residesh_request(string $method, string $path, ?array $body = null): array
+{
+    $key = residesh_api_key();
+    $endpoint = residesh_endpoint();
+    if ($key === null || $endpoint === null) {
+        return ['ok' => false, 'http' => 0, 'data' => null, 'error' => 'residesh: key or address is unset'];
+    }
+    $curl = curl_init();
+    $options = [
+        CURLOPT_URL => $endpoint . $path,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'Authorization: Bearer ' . $key,
+        ],
+    ];
+    if ($body !== null) {
+        $options[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE);
+    }
+    curl_setopt_array($curl, $options);
+    $raw = curl_exec($curl);
+    $http = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    curl_close($curl);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    return [
+        'ok' => $http >= 200 && $http < 300 && is_array($data),
+        'http' => $http,
+        'data' => is_array($data) ? $data : null,
+        'error' => is_string($raw) ? mb_substr($raw, 0, 300) : 'residesh: unreachable',
+    ];
+}
+
+/** Ask Residesh for a new order. $price is in Toman; $order_id goes back as `ref`. */
+function residesh_create($price, $order_id): array
+{
+    return residesh_request('POST', '/api/v1/orders', ['amount_toman' => intval($price), 'ref' => (string) $order_id]);
+}
+
+/** The payment message: the card and the exact amount, each with a copy button. */
+function residesh_card_invoice(array $order, string $order_id): ?array
+{
+    global $textbotlang;
+    $number = preg_replace('/\D/', '', (string) ($order['card_number'] ?? ''));
+    $toman = intval($order['pay_toman'] ?? 0);
+    $rial = intval($order['pay_rial'] ?? 0);
+    if ($number === '' || $toman < 1 || $rial < 1) {
+        return null;
+    }
+    $holder = htmlspecialchars(trim((string) ($order['card_holder'] ?? '')), ENT_QUOTES, 'UTF-8');
+    $bank = trim((string) ($order['bank'] ?? ''));
+    if ($bank !== '') {
+        $holder .= ' (' . htmlspecialchars($bank, ENT_QUOTES, 'UTF-8') . ')';
+    }
+    $minutes = max(1, intval(ceil((intval($order['expires_at'] ?? 0) - time()) / 60)));
+    return [
+        'text' => sprintf($textbotlang['users']['Balance']['resideshCardInvoice'], $order_id, $number, $holder, number_format($toman), $rial, $toman, $minutes),
+        'keyboard' => json_encode([
+            'inline_keyboard' => [
+                [['text' => $textbotlang['keyboard']['copyCardNumber'], 'copy_text' => ['text' => $number]]],
+                [
+                    ['text' => $textbotlang['keyboard']['abangatewayCopyRial'], 'copy_text' => ['text' => (string) $rial]],
+                    ['text' => $textbotlang['keyboard']['abangatewayCopyToman'], 'copy_text' => ['text' => (string) $toman]],
+                ],
+            ],
+        ]),
+    ];
+}
+
+/**
+ * Check one Residesh payment with Residesh itself and, if it is paid, deliver it.
+ * Returns 'paid', 'already', 'pending', 'closed' (expired/cancelled) or 'error'.
+ * Safe to call any number of times and from both paths at once: claimPaymentPaid()
+ * lets exactly one of them deliver.
+ */
+function residesh_settle(array $payment): string
+{
+    global $textbotlang, $pdo;
+    if ($payment['payment_Status'] === 'paid') {
+        return 'already';
+    }
+    $residesh_id = intval($payment['dec_not_confirmed'] ?? 0);
+    if ($residesh_id < 1) {
+        return 'error';
+    }
+    $answer = residesh_request('GET', '/api/v1/orders/' . $residesh_id);
+    if (!$answer['ok']) {
+        return 'error';
+    }
+    $order = $answer['data'];
+    $status = (string) ($order['status'] ?? '');
+    if ($status === 'expired' || $status === 'cancelled') {
+        return 'closed';
+    }
+    $price = intval($payment['price']);
+    $matches = $status === 'paid'
+        && (string) ($order['ref'] ?? '') === (string) $payment['id_order']
+        && intval($order['amount_toman'] ?? 0) >= $price;
+    if (!$matches) {
+        return 'pending';
+    }
+    if (!claimPaymentPaid($payment['id_order'])) {
+        return 'already';
+    }
+    try {
+        DirectPayment($payment['id_order'], __DIR__ . '/images.jpg');
+    } catch (Throwable $e) {
+        error_log("residesh: DirectPayment failed for {$payment['id_order']}: " . $e->getMessage());
+        return 'error';
+    }
+
+    $buyer = select("user", "*", "id", $payment['id_user'], "select");
+    $cashback = intval(getPaySettingValue('chashbackresidesh', '0'));
+    if ($cashback > 0 && $buyer) {
+        $reward = intval($price * $cashback / 100);
+        if ($reward > 0) {
+            addBalance($payment['id_user'], $reward);
+            sendmessage($buyer['id'], sprintf($textbotlang['paymentGateway']['giftReport'], number_format($reward)), null, 'HTML');
+        }
+    }
+    $setting = config_all('setting');
+    if ($buyer && strlen((string) ($setting['Channel_Report'] ?? '')) > 0) {
+        telegram('sendmessage', [
+            'chat_id' => $setting['Channel_Report'],
+            'message_thread_id' => config_get('topic', "paymentreport"),
+            'text' => sprintf($textbotlang['paymentGateway']['reportResidesh'], $buyer['username'], $buyer['id'], number_format($price), $residesh_id),
+            'parse_mode' => 'HTML',
+        ]);
+    }
+    return 'paid';
+}
+
 function cubepay($order_id, $price, $customer_user_id)
 {
     global $domainhosts;

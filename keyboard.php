@@ -314,6 +314,12 @@ if (
         ['text' => $textbotlang['textbot']['iranPay4'], 'callback_data' => "iranpay4"]
     ];
 }
+// Same rule as above: switched on, and the key and the address are both set.
+if (function_exists('residesh_ready') && residesh_ready()) {
+    $step_payment['inline_keyboard'][] = [
+        ['text' => $textbotlang['textbot']['residesh'], 'callback_data' => "residesh"]
+    ];
+}
 if ($arzireyali3 == "oniranpay3" && $paymentexits >= 2) {
     $step_payment['inline_keyboard'][] = [
         ['text' => $textbotlang['textbot']['iranPay1'], 'callback_data' => "iranpay3"]
@@ -1239,6 +1245,17 @@ $abangatewaykeyboard = json_encode([
         [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
     ]
 ]);
+$resideshkeyboard = json_encode([
+    'inline_keyboard' => [
+        [['text' => $textbotlang['keyboard']['apiResidesh'], 'callback_data' => "paygwopt-apiResidesh"], ['text' => $textbotlang['keyboard']['endpointResidesh'], 'callback_data' => "paygwopt-endpointResidesh"]],
+        [['text' => $textbotlang['keyboard']['webhookResidesh'], 'callback_data' => "paygwopt-webhookResidesh"]],
+        [['text' => $textbotlang['keyboard']['minAmountResidesh'], 'callback_data' => "paygwopt-minAmountResidesh"], ['text' => $textbotlang['keyboard']['maxAmountResidesh'], 'callback_data' => "paygwopt-maxAmountResidesh"]],
+        [['text' => $textbotlang['keyboard']['dailyLimitResidesh'], 'callback_data' => "paygwopt-dailyLimitResidesh"]],
+        [['text' => $textbotlang['keyboard']['cashbackResidesh'], 'callback_data' => "paygwopt-cashbackResidesh"]],
+        [['text' => $textbotlang['keyboard']['setEducationResidesh'], 'callback_data' => "paygwopt-setEducationResidesh"]],
+        [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
+    ]
+]);
 $supportcenter = json_encode([
     'keyboard' => [
         [['text' => $textbotlang['keyboard']['setSupportId']]],
@@ -1507,6 +1524,7 @@ $paymentGateways = [
     'iranpay1' => ['label' => $textbotlang['keyboard']['iranPay1Label'], 'setting' => 'statusSwapWallet', 'on' => 'onSwapinoBot', 'off' => 'offSwapinoBot', 'keyboard' => $Swapinokey],
     'iranpay2' => ['label' => $textbotlang['keyboard']['iranPay2Label'], 'setting' => 'statustarnado', 'on' => 'onternado', 'off' => 'offternado', 'keyboard' => $trnado],
     'iranpay4' => ['label' => $textbotlang['keyboard']['iranPay4Label'], 'setting' => 'statusiranpay4', 'on' => 'oniranpay4', 'off' => 'offiranpay4', 'keyboard' => $abangatewaykeyboard],
+    'residesh' => ['label' => $textbotlang['keyboard']['resideshLabel'], 'setting' => 'statusresidesh', 'on' => 'onresidesh', 'off' => 'offresidesh', 'keyboard' => $resideshkeyboard],
     'iranpay3' => ['label' => $textbotlang['keyboard']['iranPay3Label'], 'setting' => 'statusiranpay3', 'on' => 'oniranpay3', 'off' => 'offiranpay3', 'keyboard' => $iranpaykeyboard],
     'aqayepardakht' => ['label' => $textbotlang['keyboard']['aqayePardakhtGateway'], 'setting' => 'statusaqayepardakht', 'on' => 'onaqayepardakht', 'off' => 'offaqayepardakht', 'keyboard' => $aqayepardakht],
     'zarinpal' => ['label' => $textbotlang['keyboard']['zarinPalGateway'], 'setting' => 'zarinpalstatus', 'on' => 'onzarinpal', 'off' => 'offzarinpal', 'keyboard' => $keyboardzarinpal],

@@ -64,6 +64,7 @@ $backmenu_register(["marchent_floypay"], $Swapinokey);
 $backmenu_register(["apiiranpay"], $iranpaykeyboard);
 $backmenu_register(["apiiranpay4", "endpointiranpay4", "getdailyiranpay4"], $abangatewaykeyboard);
 $backmenu_register(["variza_api_token", "variza_webhook_secret"], $keyboardvariza);
+$backmenu_register(["apiresidesh", "endpointresidesh", "getdailyresidesh"], $resideshkeyboard);
 $backmenu_register([
     "addchannelid", "limit_usertest_allusers", "getimagebackgroundqr", "getpricereqagent",
     "getcronvolumere", "on_hold_day", "getdaycron", "getvolumewarn", "getdaywarn", "getlowbalancealert", "getsessiontimeout"
@@ -80,6 +81,7 @@ foreach ([
     'IranPay2' => ['iranpay2', 'chashbackiranpay2', 'helpiranpay2', $trnado],
     'IranPay3' => ['iranpay', 'chashbackiranpay3', 'helpiranpay3', $iranpaykeyboard],
     'IranPay4' => ['iranpay4', 'chashbackiranpay4', 'helpiranpay4', $abangatewaykeyboard],
+    'Residesh' => ['residesh', 'chashbackresidesh', 'helpresidesh', $resideshkeyboard],
     'CryptoOffline' => ['digitaltron', null, 'helpofflinearze', $tronnowpayments],
     'Star' => ['star', 'chashbackstar', 'helpstar', $Startelegram],
 ] as $gatewayName => [$balanceKey, $cashbackKey, $tutorialKey, $gatewayMenu]) {
@@ -4258,6 +4260,50 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     }
     config_set('pay', "dailylimitiranpay4", intval($text));
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $abangatewaykeyboard, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['apiResidesh'] && $adminrulecheck['rule'] == "administrator") {
+    $current = residesh_api_key() === null ? '-' : '••••' . substr((string) residesh_api_key(), -4);
+    sendmessage($from_id, sprintf($textbotlang['keyboard']['askApiResidesh'], $current), $backadmin, 'HTML');
+    step('apiresidesh', $from_id);
+} elseif ($user['step'] == "apiresidesh") {
+    $candidate = trim((string) $text);
+    if ($candidate === '' || preg_match('/\s/', $candidate)) {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    config_set('pay', "apiresidesh", $candidate);
+    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $resideshkeyboard, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['endpointResidesh'] && $adminrulecheck['rule'] == "administrator") {
+    $current = residesh_endpoint() ?? '-';
+    sendmessage($from_id, sprintf($textbotlang['keyboard']['askEndpointResidesh'], $current), $backadmin, 'HTML');
+    step('endpointresidesh', $from_id);
+} elseif ($user['step'] == "endpointresidesh") {
+    // The key goes to this address as a bearer token: https and a real host only.
+    $candidate = rtrim(trim((string) $text), '/');
+    $parts = parse_url($candidate);
+    $host = $parts['host'] ?? '';
+    $validHost = $host !== '' && filter_var('https://' . $host, FILTER_VALIDATE_URL) !== false && str_contains($host, '.');
+    if (($parts['scheme'] ?? '') !== 'https' || !$validHost) {
+        sendmessage($from_id, $textbotlang['keyboard']['endpointResideshInvalid'], $resideshkeyboard, 'HTML');
+        step('home', $from_id);
+    } else {
+        config_set('pay', "endpointresidesh", $candidate);
+        sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $resideshkeyboard, 'HTML');
+        step('home', $from_id);
+    }
+} elseif ($text == $textbotlang['keyboard']['webhookResidesh'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, sprintf($textbotlang['keyboard']['webhookResideshInfo'], "https://$domainhosts/payment/residesh_webhook.php"), $resideshkeyboard, 'HTML');
+} elseif ($text == $textbotlang['keyboard']['dailyLimitResidesh'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, $textbotlang['Admin']['gateway']['askDailyLimit'] ?? $textbotlang['users']['selectoption'], $backadmin, 'HTML');
+    step("getdailyresidesh", $from_id);
+} elseif ($user['step'] == "getdailyresidesh") {
+    if (!ctype_digit((string) $text)) {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    config_set('pay', "dailylimitresidesh", intval($text));
+    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $resideshkeyboard, 'HTML');
     step('home', $from_id);
 }elseif ($text == "API T" && $adminrulecheck['rule'] == "administrator") {
     $texttronseller = sprintf($textbotlang['Admin']['gateway']['askMerchant'], config_get('pay', "apiternado"));

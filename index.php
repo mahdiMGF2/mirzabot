@@ -4872,7 +4872,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     update("user", "Processing_value", $balancelast, "id", $from_id);
     sendmessage($from_id, $textbotlang['users']['Balance']['selectPayment'], $step_payment, 'HTML');
     step('get_step_payment', $from_id);
-} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "iranpay3", "digitaltron", "startelegrams"])) {
+} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "residesh", "iranpay3", "digitaltron", "startelegrams"])) {
     if ($user['step'] == "get_step_payment_buy") {
         $pending_order = select("invoice", "*", "id_invoice", $user['Processing_value_one'], "select");
         if ($pending_order == false || $pending_order['Status'] != "unpaid") {
@@ -5346,6 +5346,63 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         if (empty($message_id['ok'])) {
             $message_id = sendmessage($from_id, $textiranpay4, $paymentkeyboard, 'HTML');
         }
+        updatePaymentMessageId($message_id, $randomString);
+        step('home', $from_id);
+    } elseif ($datain == "residesh") {
+        if (!residesh_ready()) {
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            step('home', $from_id);
+            return;
+        }
+        $mainbalance = intval(getPaySettingValue('minbalanceresidesh', '0'));
+        $maxbalance = intval(getPaySettingValue('maxbalanceresidesh', '0'));
+        if ($user['Processing_value'] < $mainbalance || ($maxbalance > 0 && $user['Processing_value'] > $maxbalance)) {
+            sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => number_format($mainbalance), '{maxbalance}' => number_format($maxbalance)]), null, 'HTML');
+            return;
+        }
+        $dailylimit = intval(getPaySettingValue('dailylimitresidesh', '0'));
+        if ($dailylimit > 0) {
+            $stmt = $pdo->prepare("SELECT SUM(price) as price FROM payment_report WHERE Payment_Method = 'Residesh' AND payment_Status = 'paid' AND time LIKE :today");
+            $stmt->execute([':today' => date('Y/m/d') . '%']);
+            $sumpayment = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (intval($sumpayment['price']) >= $dailylimit) {
+                sendmessage($from_id, $textbotlang['users']['Balance']['queueBusy'], null, 'HTML');
+                return;
+            }
+        }
+
+        deletemessage($from_id, $message_id);
+        $dateacc = date('Y/m/d H:i:s');
+        $randomString = bin2hex(random_bytes(5));
+        $Payment_Method = "Residesh";
+        // Written before Residesh is asked, so a payment notice that arrives very fast
+        // still finds its row.
+        $stmt = $pdo->prepare("INSERT INTO payment_report (id_user,id_order,time,price,payment_Status,Payment_Method) VALUES (?,?,?,?,?,?)");
+        $stmt->execute([$from_id, $randomString, $dateacc, $user['Processing_value'], "Unpaid", $Payment_Method]);
+
+        $created = residesh_create($user['Processing_value'], $randomString);
+        $order = $created['data'] ?? null;
+        $cardInvoice = ($created['ok'] && !empty($order['order_id'])) ? residesh_card_invoice($order, $randomString) : null;
+        if ($cardInvoice === null) {
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            step('home', $from_id);
+            $text_error = 'HTTP ' . intval($created['http'] ?? 0) . ' ' . ($created['error'] ?? '');
+            $ErrorsLinkPayment = sprintf($textbotlang['Admin']['reportgroup']['errorPaymentLink3'], htmlspecialchars($text_error, ENT_QUOTES, 'UTF-8'), $from_id, $Payment_Method, $username);
+            if (strlen($setting['Channel_Report']) > 0) {
+                telegram('sendmessage', [
+                    'chat_id' => $setting['Channel_Report'],
+                    'message_thread_id' => $errorreport,
+                    'text' => $ErrorsLinkPayment,
+                    'parse_mode' => "HTML"
+                ]);
+            }
+            return;
+        }
+        update("payment_report", "dec_not_confirmed", (string) intval($order['order_id']), "id_order", $randomString);
+        linkPaymentToOrder($randomString, $user);
+
+        sendGatewayTutorial($from_id, "helpresidesh");
+        $message_id = sendmessage($from_id, $cardInvoice['text'], $cardInvoice['keyboard'], 'HTML');
         updatePaymentMessageId($message_id, $randomString);
         step('home', $from_id);
     } elseif ($datain == "iranpay3") {

@@ -380,6 +380,21 @@ return [
 ❌ 此交易有效期为一天；之后无法对此交易进行付款。        
 
 ✅ 如有问题，您可以联系客服',
+                        'resideshCardInvoice' => '✅ 您的交易已创建
+
+🛒 跟踪码：<code>%s</code>
+
+💳 卡号：
+<code>%s</code>
+👤 持卡人：%s
+
+💰 准确金额：<b>%s 托曼</b>
+里亚尔：<code>%s</code>
+托曼：<code>%s</code>
+
+⏳ 付款期限：%s 分钟
+
+⚠️ 请转账准确的金额，不多也不少。付款后将自动确认，无需发送收据。',
                         'abangatewayCardInvoice' => '✅ 您的交易已创建
 
 🛒 跟踪码：<code>%s</code>
@@ -3683,6 +3698,7 @@ f,n.n2',
                 'iranPay1' => '💸 里亚尔支付网关',
                 'iranPay2' => '💸 第二里亚尔支付网关',
                 'iranPay3' => '💸 CubePay',
+                'residesh' => '💳 Residesh（卡对卡，自动确认）',
                 'iranPay4' => '💳 AbanGateway（卡对卡）',
                 'manual' => '✅ 服务创建成功
 
@@ -3976,6 +3992,31 @@ f,n.n2',
                 'maxAmountIranPay4' => '⬆️ AbanGateway 最高金额',
                 'dailyLimitIranPay4' => '⏳ AbanGateway 每日上限',
                 'cashbackIranPay4' => '🎁 AbanGateway 返现',
+                'resideshLabel' => 'Residesh',
+                'apiResidesh' => '🔑 Residesh API 密钥',
+                'endpointResidesh' => '🔗 Residesh 店铺地址',
+                'webhookResidesh' => '📬 付款通知地址',
+                'minAmountResidesh' => '⬇️ Residesh 最低金额',
+                'maxAmountResidesh' => '⬆️ Residesh 最高金额',
+                'dailyLimitResidesh' => '⏳ Residesh 每日限额',
+                'cashbackResidesh' => '🎁 Residesh 返现',
+                'setEducationResidesh' => '📚 Residesh 教程',
+                'askApiResidesh' => '🔑 请发送 API 密钥。
+
+在您店铺的 Residesh 机器人中：⚙️ 设置 → 🔌 连接到我自己的机器人 (API)。
+
+当前密钥：%s',
+                'askEndpointResidesh' => '🔗 请发送您的 Residesh 店铺地址。
+
+即 API 密钥旁边显示的地址，例如 https://shop.residesh.ir
+
+当前值：%s',
+                'endpointResideshInvalid' => '❌ 地址未被接受。地址必须以 <code>https://</code> 开头，并且是有效域名。',
+                'webhookResideshInfo' => '📬 请将此地址填入您店铺的 Residesh 机器人，「🔌 连接到我自己的机器人 (API) → 付款通知地址」：
+
+<code>%s</code>
+
+填写后，付款在几秒内确认。不填写网关也能工作，只是确认最多需要一分钟。',
                 'setEducationIranPay4' => '📚 AbanGateway 教程',
                 'lastHourStats' => '⏱️ 过去一小时',
                 'lastMonth' => '⛅️ 上月',
@@ -4850,6 +4891,11 @@ f,n.n2',
 用户用户名：%s
 交易金额 %s
 支付方式：第一里亚尔货币',
+                'reportResidesh' => '💵 新付款
+- 👤 用户名 : @%s
+- 🆔 用户 ID : %s
+- 💸 金额 %s
+- 💳 方式 : Residesh（订单 #%s）',
                 'reportAbanGateway' => '💵 新付款
 - 👤 用户名 : @%s
 - 🆔 用户 ID : %s

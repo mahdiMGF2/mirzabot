@@ -58,6 +58,7 @@ $methodMap = [
   'aqayepardakht' => $textbotlang['panel']['paymentMethodAqayePardakht'],
   'zarinpal' => $textbotlang['panel']['paymentMethodZarinpal'],
   'variza' => $textbotlang['panel']['paymentMethodVariza'],
+  'Residesh' => $textbotlang['keyboard']['resideshLabel'] ?? 'Residesh',
   'arze digital offline' => $textbotlang['panel']['paymentMethodCryptoOffline'],
   'Star Telegram' => $textbotlang['panel']['paymentMethodTelegramStar'],
   'AbanGateway' => $textbotlang['keyboard']['iranPay4Label'],
