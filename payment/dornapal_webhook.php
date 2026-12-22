@@ -44,13 +44,7 @@ require_once __DIR__ . '/../keyboard.php';
 require_once __DIR__ . '/../panels.php';
 
 try {
-    $result = dornapalSettle($event['payment']['authority'], strtolower($event['eventId']));
-    if (in_array($result, ['done', 'processing', 'review'], true)) {
-        $fingerprint = dornapalWebhookFingerprint();
-        if ($fingerprint !== null && $fingerprint !== config_get('pay', 'dornapal_verified_webhook')) {
-            config_set('pay', 'dornapal_verified_webhook', $fingerprint);
-        }
-    }
+    $result = dornapalSettle($event['payment']['authority'], true);
 } catch (Throwable $error) {
     error_log('Dornapal webhook failed: ' . $error->getMessage());
     dornapalWebhookRespond(503, 'retry');

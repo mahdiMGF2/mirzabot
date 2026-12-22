@@ -2117,11 +2117,7 @@ elseif ($datain == "systemsms") {
         sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
         return;
     }
-    if ($value !== config_get('pay', $user['step'])) {
-        config_set('pay', 'dornapal_registered_webhook', '0');
-        config_set('pay', 'dornapal_verified_webhook', '0');
-        config_set('pay', $user['step'], $value);
-    }
+    config_set('pay', $user['step'], $value);
     step('home', $from_id);
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboarddornapal, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['varizaApiToken'] && $adminrulecheck['rule'] == "administrator") {
@@ -4743,18 +4739,13 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     step('home', $from_id);
 } elseif ($datain == "paygwlist" && $adminrulecheck['rule'] == "administrator") {
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['gateway']['intro'], paymentGatewaysKeyboard());
-} elseif (preg_match('/^paygw(toggle|confirm|display)?-(\w+)$/', $datain, $gatewayMatch) && isset($paymentGateways[$gatewayMatch[2]]) && $adminrulecheck['rule'] == "administrator") {
+} elseif (preg_match('/^paygw(toggle|display)?-(\w+)$/', $datain, $gatewayMatch) && isset($paymentGateways[$gatewayMatch[2]]) && $adminrulecheck['rule'] == "administrator") {
     [, $gatewayAction, $gatewayKey] = $gatewayMatch;
     $gateway = $paymentGateways[$gatewayKey];
     $gatewayIsOn = getPaySettingValue($gateway['setting'], $gateway['off']) == $gateway['on'];
     if ($gatewayAction === 'toggle') {
         $gatewayIsOn = !$gatewayIsOn;
         config_set('pay', $gateway['setting'], $gatewayIsOn ? $gateway['on'] : $gateway['off']);
-    } elseif ($gatewayAction === 'confirm' && $gatewayKey === 'dornapal') {
-        $fingerprint = dornapalWebhookFingerprint();
-        if ($fingerprint !== null) {
-            config_set('pay', 'dornapal_registered_webhook', $fingerprint);
-        }
     } elseif ($gatewayAction === 'display' && $gatewayKey === 'dornapal') {
         config_set('pay', 'dornapal_display_mode', config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'page' : 'chat');
     }
@@ -4762,17 +4753,11 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $gatewayInstructions = '';
     if ($gatewayKey === 'dornapal') {
         $gatewayTexts = $textbotlang['Admin']['gateway'];
-        if (dornapalWebhookMatches('dornapal_registered_webhook')) {
-            $gatewayInstructions = "\n\n" . $gatewayTexts[dornapalWebhookMatches('dornapal_verified_webhook')
-                ? 'dornapalWebhookVerified' : 'dornapalWebhookAwaitingDelivery'];
-        } else {
-            if ($gatewayIsOn) {
-                $gatewayStatusText = $gatewayTexts['dornapalWebhookPending'];
-            }
-            $gatewayInstructions = "\n\n" . $gatewayTexts['dornapalWebhookSetupInstructions'];
+        if ($gatewayIsOn && !dornapalEnabled()) {
+            $gatewayStatusText = $gatewayTexts['dornapalMissingKeys'];
         }
         $displayMode = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'dornapalDisplayChat' : 'dornapalDisplayPage';
-        $gatewayInstructions .= "\n\n" . sprintf($gatewayTexts['dornapalDisplayCurrent'], $gatewayTexts[$displayMode]);
+        $gatewayInstructions = "\n\n" . sprintf($gatewayTexts['dornapalDisplayCurrent'], $gatewayTexts[$displayMode]);
     }
     $gatewayRows = json_decode($gateway['keyboard'], true)['inline_keyboard'];
     array_unshift($gatewayRows, [['text' => $gatewayStatusText, 'callback_data' => "paygwtoggle-$gatewayKey"]]);

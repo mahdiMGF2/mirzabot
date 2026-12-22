@@ -312,7 +312,7 @@ if (preg_match('/\A\/start dp_([a-f0-9]{20})\z/', $text, $dornapalReturn)) {
     $gatewayTexts = $textbotlang['paymentGateway'];
     $message = match ($result) {
         'done' => $gatewayTexts['statusSuccess'],
-        'pending', 'processing', 'unavailable' => $gatewayTexts['dornapalPending'],
+        'pending', 'unavailable' => $gatewayTexts['dornapalPending'],
         'review' => $gatewayTexts['dornapalReview'],
         default => $gatewayTexts['statusFailed'],
     };
@@ -5158,7 +5158,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         }
         deletemessage($from_id, $message_id);
         sendmessage($from_id, $textbotlang['users']['Balance']['linkpayments'], $keyboard, 'HTML');
-        // Linked invoice and service payment IDs are limited to 20 characters.
         $randomString = bin2hex(random_bytes(10));
         $idempotencyKey = 'dornapal-' . $randomString;
         try {
@@ -5169,10 +5168,9 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
 
             $pdo->beginTransaction();
             $stmt = $pdo->prepare("INSERT INTO payment_report
-                (id_user, id_order, time, price, payment_Status, Payment_Method, dec_not_confirmed,
-                    dornapal_tracking_code, dornapal_delivery_status)
-                VALUES (?, ?, ?, ?, 'Unpaid', 'dornapal', ?, ?, 'pending')");
-            $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), (int) $amount, $pay['authority'], $pay['trackingCode']]);
+                (id_user, id_order, time, price, payment_Status, Payment_Method, dec_not_confirmed)
+                VALUES (?, ?, ?, ?, 'Unpaid', 'dornapal', ?)");
+            $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), (int) $amount, $pay['authority']]);
             linkPaymentToOrder($randomString, $user);
             $pdo->commit();
         } catch (Throwable $error) {
@@ -5182,6 +5180,10 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             error_log("Dornapal creation failed for order {$randomString}: " . $error->getMessage());
             sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
             step('home', $from_id);
+            $reason = $error instanceof PDOException ? 'Database error' : $error->getMessage();
+            $report = sprintf($textbotlang['Admin']['reportgroup']['errorPaymentLink3'],
+                htmlspecialchars("$reason / $randomString", ENT_QUOTES, 'UTF-8'), $from_id, 'Dornapal', htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8'));
+            dornapalReportError($report);
             return;
         }
         $paymentkeyboard = json_encode([

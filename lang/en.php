@@ -1872,10 +1872,7 @@ Your current merchant code: %s',
                         'askZarinpalMerchant' => '💳 Obtain your merchant code from ZarinPal and enter it in this section
          
 Your current merchant code: %s',
-                        'dornapalWebhookPending' => 'Awaiting webhook registration',
-                        'dornapalWebhookSetupInstructions' => 'Register the webhook URL in Dornapal and save both keys in the bot. Then tap “I registered the webhook URL” and turn on the gateway.',
-                        'dornapalWebhookAwaitingDelivery' => 'The administrator confirmed registration. Awaiting the first valid webhook.',
-                        'dornapalWebhookVerified' => 'Dornapal webhook delivery confirmed.',
+                        'dornapalMissingKeys' => 'Enter the gateway key and webhook secret',
                         'dornapalDisplayCurrent' => 'Payment display: %s',
                         'dornapalDisplayPage' => 'Payment page',
                         'dornapalDisplayChat' => 'In the bot',
@@ -4219,7 +4216,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'yesterday' => '☀️ Yesterday',
                 'zarinPalGateway' => 'ZarinPal',
                 'dornapalGateway' => 'Dornapal',
-                'dornapalConfirmWebhook' => 'I registered the webhook URL',
                 'dornapalDisplayMode' => 'Change payment display',
                 'dornapalCopyRial' => 'Copy amount in rials',
                 'dornapalMerchantKey' => 'Dornapal merchant key',
@@ -4901,6 +4897,7 @@ Payment method : First Rial currency',
 - 💳 Payment method :  nowpayment',
                 'dornapalPending' => 'Awaiting payment confirmation',
                 'dornapalReview' => 'Payment confirmed. Contact support to check fulfillment.',
+                'dornapalDeliveryError' => '⚠️ Dornapal payment confirmed. Check order fulfillment and cashback.',
                 'reportDornapal' => '💵 Dornapal payment
 User <code>%s</code>
 Amount (toman) %s

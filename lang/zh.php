@@ -1869,10 +1869,7 @@ nowpayments.io
                         'askAqayePardakhtMerchant' => '💳 从 Aghaye Pardakht 获取您的商户代码并在此部分输入
         
 您当前的商户代码：%s',
-'dornapalWebhookPending' => '等待登记 Webhook 地址',
-'dornapalWebhookSetupInstructions' => '在 Dornapal 登记 Webhook 地址，并在机器人中保存两个密钥。然后点击「我已登记 Webhook 地址」并开启网关。',
-'dornapalWebhookAwaitingDelivery' => '管理员已确认登记，正在等待首次收到有效 Webhook。',
-'dornapalWebhookVerified' => '已确认收到 Dornapal Webhook。',
+'dornapalMissingKeys' => '请输入支付网关密钥和 Webhook 密钥',
 'dornapalDisplayCurrent' => '付款显示方式：%s',
 'dornapalDisplayPage' => '付款页面',
 'dornapalDisplayChat' => '在机器人内',
@@ -4219,7 +4216,6 @@ f,n.n2',
                 'yesterday' => '☀️ 昨天',
                 'zarinPalGateway' => 'ZarinPal',
                 'dornapalGateway' => 'Dornapal',
-                'dornapalConfirmWebhook' => '我已登记 Webhook 地址',
                 'dornapalDisplayMode' => '更改付款显示方式',
                 'dornapalCopyRial' => '复制里亚尔金额',
                 'dornapalMerchantKey' => 'Dornapal 商户密钥',
@@ -4901,6 +4897,7 @@ f,n.n2',
 - 💳 支付方式：nowpayment',
                 'dornapalPending' => '等待付款确认',
                 'dornapalReview' => '付款已确认，请联系支持人员核查订单。',
+                'dornapalDeliveryError' => '⚠️ Dornapal 付款已确认。请检查订单交付和返现情况。',
                 'reportDornapal' => '💵 Dornapal 付款
 用户 <code>%s</code>
 金额（土曼） %s

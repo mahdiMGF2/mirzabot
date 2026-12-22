@@ -2855,29 +2855,11 @@ function createPayVariza($price, $order_id)
     }
     return $decoded;
 }
-function dornapalWebhookFingerprint(): ?string
-{
-    global $domainhosts;
-
-    $merchantKey = trim((string) config_get('pay', 'dornapal_merchant_key'));
-    $secret = trim((string) config_get('pay', 'dornapal_webhook_secret'));
-    if (in_array($merchantKey, ['', '0'], true) || in_array($secret, ['', '0'], true)) {
-        return null;
-    }
-
-    return hash_hmac('sha256', $domainhosts . '/payment/dornapal_webhook.php' . "\n" . $merchantKey, $secret);
-}
-
-function dornapalWebhookMatches(string $setting): bool
-{
-    $fingerprint = dornapalWebhookFingerprint();
-    return $fingerprint !== null && hash_equals($fingerprint, (string) config_get('pay', $setting));
-}
-
 function dornapalEnabled(): bool
 {
     return config_get('pay', 'dornapal_status') === 'ondornapal'
-        && dornapalWebhookMatches('dornapal_registered_webhook');
+        && !in_array(trim((string) config_get('pay', 'dornapal_merchant_key')), ['', '0'], true)
+        && !in_array(trim((string) config_get('pay', 'dornapal_webhook_secret')), ['', '0'], true);
 }
 
 function dornapalRequest(string $operation, array $data, ?string $idempotencyKey = null): array
@@ -2902,7 +2884,6 @@ function dornapalRequest(string $operation, array $data, ?string $idempotencyKey
         CURLOPT_TIMEOUT => 8,
     ]);
 
-    // A create retry must reuse both the original payload and its key.
     $response = curl_exec($curl);
     $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
     if ($idempotencyKey !== null && ($response === false || in_array($status, [429, 500, 503], true))) {
@@ -2912,6 +2893,9 @@ function dornapalRequest(string $operation, array $data, ?string $idempotencyKey
 
     if ($response === false || $status !== 200) {
         error_log("Dornapal {$operation} failed (HTTP {$status})");
+        if ($operation === 'request') {
+            throw new RuntimeException("Dornapal HTTP {$status}, cURL " . curl_errno($curl));
+        }
         return [];
     }
 
@@ -2939,7 +2923,6 @@ function createPayDornapal(int $amount, string $orderId, string $idempotencyKey)
     $url = $data['paymentUrl'] ?? null;
     if (($data['code'] ?? null) !== 100
         || !dornapalIdentifier($data['authority'] ?? null)
-        || !dornapalIdentifier($data['trackingCode'] ?? null)
         || !is_string($url)
         || !filter_var($url, FILTER_VALIDATE_URL)
         || parse_url($url, PHP_URL_SCHEME) !== 'https') {
@@ -3106,84 +3089,80 @@ function dornapalVerificationMatches(array $verification, array $payment): bool
         && ($requested['amount'] ?? null) === (string) ((int) $payment['price'] * 10);
 }
 
-function dornapalSettle(string $authority, ?string $eventId = null): string
+function dornapalReportError(string $message): void
 {
-    global $pdo;
+    $channel = config_get('setting', 'Channel_Report');
+    if (!empty($channel)) {
+        telegram('sendmessage', [
+            'chat_id' => $channel,
+            'message_thread_id' => config_get('topic', 'errorreport'),
+            'text' => $message,
+            'parse_mode' => 'HTML',
+        ]);
+    }
+}
+
+function dornapalSettle(string $authority, bool $fromWebhook = false): string
+{
+    global $pdo, $textbotlang;
 
     $payment = dornapalPayment($authority);
     if (!$payment) {
         return 'unknown';
     }
+    if ($payment['payment_Status'] === 'paid') {
+        return 'done';
+    }
 
+    if (!$fromWebhook) {
+        $attempt = $pdo->prepare("UPDATE payment_report
+            SET at_updated = DATE_FORMAT(UTC_TIMESTAMP(), '%Y/%m/%d %H:%i:%s')
+            WHERE id = ? AND payment_Status <> 'paid'
+              AND (at_updated IS NULL OR at_updated <= DATE_FORMAT(UTC_TIMESTAMP() - INTERVAL 30 SECOND, '%Y/%m/%d %H:%i:%s'))");
+        $attempt->execute([$payment['id']]);
+        if ($attempt->rowCount() === 0) {
+            $current = dornapalPayment($authority);
+            return ($current['payment_Status'] ?? null) === 'paid' ? 'done' : 'pending';
+        }
+    }
+
+    $verified = dornapalRequest('verify', ['authority' => $authority]);
+    if ($verified === []) {
+        return 'unavailable';
+    }
+    if (($verified['code'] ?? null) === 202) {
+        return 'pending';
+    }
     $orderId = $payment['id_order'];
-    if ($payment['payment_Status'] !== 'paid') {
-        if ($eventId === null) {
-            // Reserve the next interactive Verify atomically. Signed webhooks can still Verify immediately.
-            $attempt = $pdo->prepare("UPDATE payment_report
-                SET at_updated = DATE_FORMAT(UTC_TIMESTAMP(), '%Y/%m/%d %H:%i:%s')
-                WHERE id = ? AND payment_Status <> 'paid'
-                  AND (at_updated IS NULL OR at_updated <= DATE_FORMAT(UTC_TIMESTAMP() - INTERVAL 30 SECOND, '%Y/%m/%d %H:%i:%s'))");
-            $attempt->execute([$payment['id']]);
-            if ($attempt->rowCount() === 0) {
-                $current = dornapalPayment($authority);
-                if (!$current) {
-                    return 'unknown';
-                }
-                return $current['payment_Status'] === 'paid' ? $current['dornapal_delivery_status'] : 'pending';
-            }
-        }
-
-        $verified = dornapalRequest('verify', ['authority' => $authority]);
-        if ($verified === []) {
-            return 'unavailable';
-        }
-        if (($verified['code'] ?? null) === 202) {
-            return 'pending';
-        }
-        if (!dornapalVerificationMatches($verified, $payment)) {
-            error_log("Dornapal verification mismatch for order {$orderId}");
-            return 'mismatch';
-        }
+    if (!dornapalVerificationMatches($verified, $payment)) {
+        error_log("Dornapal verification mismatch for order {$orderId}");
+        return 'mismatch';
     }
-
-    $pdo->beginTransaction();
-    try {
-        $lock = $pdo->prepare('SELECT dornapal_delivery_status FROM payment_report WHERE id = ? FOR UPDATE');
-        $lock->execute([$payment['id']]);
-        $delivery = $lock->fetchColumn();
-        if ($eventId !== null) {
-            $event = $pdo->prepare('UPDATE payment_report SET dornapal_event_id = COALESCE(dornapal_event_id, ?) WHERE id = ?');
-            $event->execute([$eventId, $payment['id']]);
-        }
-
-        // Commit the claim before calling DirectPayment, which performs external side effects.
-        $claimed = $delivery === 'pending' && claimPaymentPaid($orderId);
-        if ($claimed) {
-            $pdo->prepare("UPDATE payment_report SET dornapal_delivery_status = 'processing' WHERE id = ?")
-                ->execute([$payment['id']]);
-        }
-        $pdo->commit();
-    } catch (Throwable $error) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        throw $error;
-    }
-
-    if (!$claimed) {
-        return $delivery === 'pending' ? 'review' : $delivery;
+    $trackingCode = $verified['payment']['trackingCode'] ?? null;
+    $report = sprintf($textbotlang['paymentGateway']['reportDornapal'], $payment['id_user'],
+        number_format((int) $payment['price']), $orderId,
+        dornapalIdentifier($trackingCode) ? htmlspecialchars($trackingCode, ENT_QUOTES, 'UTF-8') : '-');
+    if (!claimPaymentPaid($orderId)) {
+        return 'done';
     }
 
     try {
         dornapalDeliver($payment);
     } catch (Throwable $error) {
-        $pdo->prepare("UPDATE payment_report SET dornapal_delivery_status = 'review' WHERE id = ?")
-            ->execute([$payment['id']]);
-        error_log("Dornapal delivery needs review for order {$orderId} ({$payment['dornapal_tracking_code']}): " . $error->getMessage());
+        error_log("Dornapal delivery needs review for order {$orderId}: " . $error->getMessage());
+        dornapalReportError($textbotlang['paymentGateway']['dornapalDeliveryError'] . "\n" . $report);
         return 'review';
     }
 
-    $pdo->prepare("UPDATE payment_report SET dornapal_delivery_status = 'done' WHERE id = ?")->execute([$payment['id']]);
+    $channel = config_get('setting', 'Channel_Report');
+    if (!empty($channel)) {
+        telegram('sendmessage', [
+            'chat_id' => $channel,
+            'message_thread_id' => config_get('topic', 'paymentreport'),
+            'text' => $report,
+            'parse_mode' => 'HTML',
+        ]);
+    }
     return 'done';
 }
 
@@ -3204,19 +3183,6 @@ function dornapalDeliver(array $payment): void
         if ($reward > 0) {
             addBalance($from_id, $reward);
             sendmessage($from_id, sprintf($textbotlang['paymentGateway']['giftReport'], $reward), null, 'HTML');
-        }
-
-        $channel = config_get('setting', 'Channel_Report');
-        if (!empty($channel)) {
-            $report = sprintf($textbotlang['paymentGateway']['reportDornapal'], $from_id,
-                number_format((int) $payment['price']), $payment['id_order'],
-                htmlspecialchars($payment['dornapal_tracking_code'], ENT_QUOTES, 'UTF-8'));
-            telegram('sendmessage', [
-                'chat_id' => $channel,
-                'message_thread_id' => config_get('topic', 'paymentreport'),
-                'text' => $report,
-                'parse_mode' => 'HTML',
-            ]);
         }
     } finally {
         $from_id = $oldFromId;

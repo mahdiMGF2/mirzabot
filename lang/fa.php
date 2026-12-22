@@ -1863,10 +1863,7 @@ nowpayments.io
                         'askZarinpalMerchant' => '💳 مرچنت کد خود را از زرین پال دریافت و در این قسمت وارد کنید
         
 مرچنت کد فعلی شما : %s',
-                        'dornapalWebhookPending' => 'در انتظار ثبت آدرس وب‌هوک',
-                        'dornapalWebhookSetupInstructions' => 'آدرس وب‌هوک را در پنل درناپال ثبت کنید و هر دو کلید را در بات ذخیره کنید. سپس دکمهٔ «آدرس وب‌هوک را ثبت کردم» را بزنید و درگاه را روشن کنید.',
-                        'dornapalWebhookAwaitingDelivery' => 'آدرس وب‌هوک با تأیید مدیر ثبت شده و در انتظار اولین وب‌هوک معتبر است.',
-                        'dornapalWebhookVerified' => 'دریافت وب‌هوک درناپال تأیید شد.',
+                        'dornapalMissingKeys' => 'کلید درگاه و کلید وب‌هوک را وارد کنید',
                         'dornapalDisplayCurrent' => 'نحوه نمایش پرداخت: %s',
                         'dornapalDisplayPage' => 'صفحهٔ پرداخت',
                         'dornapalDisplayChat' => 'داخل بات',
@@ -4197,7 +4194,6 @@ f,n.n2',
                 'yesterday' => '☀️ دیروز',
                 'zarinPalGateway' => 'زرین پال',
                 'dornapalGateway' => 'درناپال',
-                'dornapalConfirmWebhook' => 'آدرس وب‌هوک را ثبت کردم',
                 'dornapalDisplayMode' => 'تغییر نحوه نمایش پرداخت',
                 'dornapalCopyRial' => 'کپی مبلغ ریالی',
                 'dornapalMerchantKey' => 'کلید درگاه درناپال',
@@ -4879,6 +4875,7 @@ f,n.n2',
 - 💳 روش پرداخت :  nowpayment',
                 'dornapalPending' => 'در انتظار تأیید پرداخت',
                 'dornapalReview' => 'پرداخت تأیید شد و اعمال نتیجه نیاز به بررسی پشتیبانی دارد.',
+                'dornapalDeliveryError' => '⚠️ پرداخت درناپال تأیید شد. تحویل سفارش و کش‌بک را بررسی کنید.',
                 'reportDornapal' => '💵 پرداخت درناپال
 کاربر <code>%s</code>
 مبلغ (تومان) %s

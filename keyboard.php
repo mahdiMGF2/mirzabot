@@ -230,7 +230,6 @@ $keyboardvariza = json_encode([
 $keyboarddornapal = json_encode([
     'inline_keyboard' => [
         [['text' => $textbotlang['keyboard']['dornapalMerchantKey'], 'callback_data' => "paygwopt-dornapalMerchantKey"], ['text' => $textbotlang['keyboard']['dornapalWebhookSecret'], 'callback_data' => "paygwopt-dornapalWebhookSecret"]],
-        [['text' => $textbotlang['keyboard']['dornapalConfirmWebhook'], 'callback_data' => "paygwconfirm-dornapal"]],
         [['text' => $textbotlang['keyboard']['dornapalDisplayMode'], 'callback_data' => 'paygwdisplay-dornapal']],
         [['text' => $textbotlang['keyboard']['cashbackDornapal'], 'callback_data' => "paygwopt-cashbackDornapal"]],
         [['text' => $textbotlang['keyboard']['minAmountDornapal'], 'callback_data' => "paygwopt-minAmountDornapal"], ['text' => $textbotlang['keyboard']['maxAmountDornapal'], 'callback_data' => "paygwopt-maxAmountDornapal"]],

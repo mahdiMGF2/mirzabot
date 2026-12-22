@@ -1869,10 +1869,7 @@ nowpayments.io
                         'askAqayePardakhtMerchant' => '💳 Получите ваш код продавца от Aghaye Pardakht и введите его в этом разделе
         
 Ваш текущий код продавца: %s',
-                        'dornapalWebhookPending' => 'Ожидание регистрации вебхука',
-                        'dornapalWebhookSetupInstructions' => 'Зарегистрируйте адрес вебхука в Dornapal и сохраните оба ключа в боте. Затем нажмите «Я зарегистрировал адрес вебхука» и включите шлюз.',
-                        'dornapalWebhookAwaitingDelivery' => 'Администратор подтвердил регистрацию. Ожидается первый действительный вебхук.',
-                        'dornapalWebhookVerified' => 'Получение вебхука Dornapal подтверждено.',
+                        'dornapalMissingKeys' => 'Укажите ключ шлюза и секрет вебхука',
                         'dornapalDisplayCurrent' => 'Способ показа оплаты: %s',
                         'dornapalDisplayPage' => 'Страница оплаты',
                         'dornapalDisplayChat' => 'В боте',
@@ -4219,7 +4216,6 @@ ID пользователя : %s
                 'yesterday' => '☀️ Вчера',
                 'zarinPalGateway' => 'ZarinPal',
                 'dornapalGateway' => 'Dornapal',
-                'dornapalConfirmWebhook' => 'Я зарегистрировал адрес вебхука',
                 'dornapalDisplayMode' => 'Изменить способ показа оплаты',
                 'dornapalCopyRial' => 'Скопировать сумму в риалах',
                 'dornapalMerchantKey' => 'Ключ продавца Dornapal',
@@ -4901,6 +4897,7 @@ ID пользователя : %s
 - 💳 Способ оплаты :  nowpayment',
                 'dornapalPending' => 'Ожидается подтверждение платежа',
                 'dornapalReview' => 'Платёж подтверждён. Обратитесь в поддержку для проверки заказа.',
+                'dornapalDeliveryError' => '⚠️ Оплата Dornapal подтверждена. Проверьте выполнение заказа и кешбэк.',
                 'reportDornapal' => '💵 Платёж Dornapal
 Пользователь <code>%s</code>
 Сумма (туман) %s
