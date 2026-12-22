@@ -1252,12 +1252,11 @@ elseif ($datain == "systemsms") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
 } elseif ($user['step'] == "getlimitipovira") {
-    $limitIp = productDeviceLimitInput($text);
-    if ($limitIp === null) {
+    if (!ctype_digit($text) || (int) $text > 1000) {
         sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
         return;
     }
-    savedata("save", "limit_ip", $limitIp);
+    savedata("save", "limit_ip", (int) $text);
     savedata("save", "data_limit_reset", "no_reset");
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
@@ -1566,14 +1565,13 @@ elseif ($datain == "systemsms") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
     step('change_limit_ip', $from_id);
 } elseif ($user['step'] == "change_limit_ip") {
-    $limitIp = productDeviceLimitInput($text);
-    if ($limitIp === null) {
+    if (!ctype_digit($text) || (int) $text > 1000) {
         sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
         return;
     }
     $panel = select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
     $stmt = $pdo->prepare("UPDATE product SET limit_ip = :limit_ip WHERE id = :name_product AND (Location = :Location OR Location = '/all') AND agent = :agent");
-    $stmt->bindValue(':limit_ip', $limitIp, PDO::PARAM_INT);
+    $stmt->bindValue(':limit_ip', (int) $text, PDO::PARAM_INT);
     $stmt->bindValue(':name_product', $user['Processing_value']);
     $stmt->bindValue(':Location', $panel['name_panel'] ?? '');
     $stmt->bindValue(':agent', $user['Processing_value_tow']);
