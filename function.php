@@ -2896,6 +2896,11 @@ function dornapalRequest(string $operation, array $data, ?string $idempotencyKey
         if ($operation === 'request') {
             throw new RuntimeException("Dornapal HTTP {$status}, cURL " . curl_errno($curl));
         }
+        if ($response !== false && in_array($status, [400, 404, 422], true)) {
+            return ['httpStatus' => $status];
+        }
+        $retryAfter = (int) curl_getinfo($curl, CURLINFO_RETRY_AFTER);
+        config_set('pay', 'dornapal_retry_after', time() + max(300, $retryAfter) + random_int(0, 60));
         return [];
     }
 
@@ -3115,18 +3120,30 @@ function dornapalSettle(string $authority, bool $fromWebhook = false): string
     }
 
     if (!$fromWebhook) {
+        if (time() < (int) config_get('pay', 'dornapal_retry_after', 0)) {
+            return 'unavailable';
+        }
+        $attemptTime = gmdate('Y/m/d H:i:s');
         $attempt = $pdo->prepare("UPDATE payment_report
-            SET at_updated = DATE_FORMAT(UTC_TIMESTAMP(), '%Y/%m/%d %H:%i:%s')
+            SET at_updated = ?
             WHERE id = ? AND payment_Status <> 'paid'
               AND (at_updated IS NULL OR at_updated <= DATE_FORMAT(UTC_TIMESTAMP() - INTERVAL 30 SECOND, '%Y/%m/%d %H:%i:%s'))");
-        $attempt->execute([$payment['id']]);
+        $attempt->execute([$attemptTime, $payment['id']]);
         if ($attempt->rowCount() === 0) {
             $current = dornapalPayment($authority);
             return ($current['payment_Status'] ?? null) === 'paid' ? 'done' : 'pending';
         }
     }
 
-    $verified = dornapalRequest('verify', ['authority' => $authority]);
+    $verified = [];
+    try {
+        $verified = dornapalRequest('verify', ['authority' => $authority]);
+    } finally {
+        if (!$fromWebhook && $verified === []) {
+            $pdo->prepare("UPDATE payment_report SET at_updated = ? WHERE id = ? AND at_updated = ? AND payment_Status = 'Unpaid'")
+                ->execute([$payment['at_updated'], $payment['id'], $attemptTime]);
+        }
+    }
     if ($verified === []) {
         return 'unavailable';
     }
