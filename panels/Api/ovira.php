@@ -17,19 +17,14 @@ function ovira_version_error($url_panel)
     if (array_key_exists($base, $checked)) {
         return $checked[$base];
     }
-    $ch = curl_init($base . '/meta');
-    curl_setopt_array($ch, array(
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT_MS => ($GLOBALS['request_exec_timeout'] ?? null) ?: 10000,
-        CURLOPT_SSL_VERIFYPEER => false,
-        CURLOPT_SSL_VERIFYHOST => false,
-        CURLOPT_HTTPHEADER => array('Accept: application/json'),
-    ));
-    $body = curl_exec($ch);
-    if ($body === false) {
-        return curl_error($ch);
+    $req = new CurlRequest($base . '/meta');
+    $req->setHeaders(array('Accept: application/json'));
+    $response = $req->get();
+    if (!empty($response['error'])) {
+        return $response['error'];
     }
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $status = (int) $response['status'];
+    $body = $response['body'];
     if ($status < 200 || $status >= 300) {
         return "Ovira panel returned HTTP {$status} for /api/meta";
     }
