@@ -311,7 +311,6 @@ return [
 
 ⚠️  最低金额为 <b>%s</b>，最高为 <b>%s</b> 托曼',
                         'giftDeposit' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
-                        'giftDepositIranpay' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
                         'invoiceCreated' => '✅ 已创建付款发票。
 
 🔢 发票编号：%s
@@ -380,6 +379,16 @@ return [
 ❌ 此交易有效期为一天；之后无法对此交易进行付款。        
 
 ✅ 如有问题，您可以联系客服',
+                        'dornapalCardInvoice' => '💰 准确转账金额：<b>%s 里亚尔</b>
+⏳ 有效期至德黑兰时间 <b>%s</b>
+
+%s
+
+⚠️ 请向上述任意一张银行卡转账准确金额，不要四舍五入。银行确认后，付款会自动入账。
+请勿在此时间之后转账。逾期转账可能无法确认。如已过期，请重新发起付款。',
+                        'dornapalCardDetails' => '💳 卡号：<code>%s</code>',
+                        'dornapalCardHolder' => '👤 持卡人：%s',
+                        'dornapalCardBank' => '🏦 银行：%s',
                         'abangatewayCardInvoice' => '✅ 您的交易已创建
 
 🛒 跟踪码：<code>%s</code>
@@ -1864,6 +1873,17 @@ nowpayments.io
                         'askAqayePardakhtMerchant' => '💳 从 Aghaye Pardakht 获取您的商户代码并在此部分输入
         
 您当前的商户代码：%s',
+'dornapalMissingKeys' => '请输入支付网关密钥和 Webhook 密钥',
+'dornapalDisplayCurrent' => '付款显示方式：%s',
+'dornapalDisplayPage' => '付款页面',
+'dornapalDisplayChat' => '在机器人内',
+'askDornapalMerchantKey' => '请输入 Dornapal 支付设置中的商户密钥。',
+'askDornapalWebhookSecret' => '复制以下地址，在 Dornapal 控制面板打开「支付网关设置 → Webhook」，将地址粘贴到 Webhook URL 字段并保存。
+
+<code>%s</code>
+
+然后从同一页面复制 Webhook 密钥，并发送到此聊天。',
+'dornapalWebhookSecretExpected' => '请在 Dornapal 控制面板保存地址，并在此聊天中发送 Webhook 密钥。',
 'askVarizaApiToken' => '💳 请从 Variza 控制面板（个人资料 → API 密钥）输入您的 Variza API 令牌
 
 当前密钥：<code>%s</code>',
@@ -1882,9 +1902,6 @@ nowpayments.io
                         'askTronWallet' => '💳 请发送您的 Tron trc20 钱包地址
         
         您当前的钱包：%s',
-                        'askApiCode' => '📌 请发送您的 API 代码。
-        
-        您当前的商户：%s',
                         'askApiCode2' => '请在此部分发送收到的 api
         
 您当前的商户代码：%s',
@@ -2898,11 +2915,6 @@ f,n.n2',
 购买前用户余额：%s
 
 ',
-                        'newPaymentIranpay' => '💵 新付款
-- 👤 用户用户名：@%s
-- 🆔用户数字 ID：%s
-- 💸 交易金额 %s
-- 💳 支付方式：第三里亚尔货币',
                         'membershipGiftPaid' => '🎁 会员礼品支付
  -数字 ID：%s
  - 用户名：@%s
@@ -3742,6 +3754,7 @@ f,n.n2',
 🧑‍🦯 您可以通过按下方按钮并选择您的操作系统来获取连接方法',
                 'wheelLuck' => '🎲 幸运转盘',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza（自动点对点转账',
         ],
         'keyboard' => [
@@ -3797,7 +3810,6 @@ f,n.n2',
                 'allUserList' => '所有用户列表',
                 'allUsers' => '所有用户',
                 'alreadyReviewed' => '此请求已由另一位管理员审核',
-                'apiIranPay' => '里亚尔货币网关 api',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 应用下载链接',
                 'appDownloadLinkAlt' => '🔗应用下载链接',
@@ -3841,7 +3853,6 @@ f,n.n2',
                 'cashbackIranPay2' => '💰 CubePay 返现',
                 'feeStatusIranPay2' => '🧾 CubePay 手续费（开/关）',
                 'feeAmountIranPay2' => '💵 CubePay 手续费数值',
-                'cashbackIranPay3' => '💰 第三里亚尔货币返现',
                 'cashbackNowPayment' => '💰 nowpayment 返现',
                 'cashbackStar' => '💰 Star 返现',
                 'cashbackZarinPal' => '💰 ZarinPal 返现',
@@ -3916,7 +3927,6 @@ f,n.n2',
                 'deleteService' => '❌ 删除服务',
                 'deleteServiceFull' => '🗑 彻底删除服务',
                 'deleteUserAffiliates' => '🔄 删除用户的下线',
-                'diamondPayment' => '💎 付款',
                 'disableShowCard' => '💰  停用卡号显示',
                 'discountPercent' => '🎁 折扣百分比',
                 'discountPercentDesc' => '📌 请发送如果用户已进行任何购买时您希望用户获得的折扣百分比。',
@@ -3971,7 +3981,6 @@ f,n.n2',
                 'infoUpdated' => '信息已更新',
                 'iranPay1Label' => '第一里亚尔货币',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => '第三里亚尔货币',
                 'iranPay4Label' => 'AbanGateway',
                 'apiIranPay4' => '🔑 AbanGateway 密钥',
                 'endpointIranPay4' => '🔗 AbanGateway 网关地址',
@@ -4001,7 +4010,6 @@ f,n.n2',
                 'maxAmountCryptoOffline' => '⬆️ 离线加密货币最高金额',
                 'maxAmountIranPay1' => '⬆️ 里亚尔货币最高金额',
                 'maxAmountIranPay2' => '⬆️ CubePay 最高金额',
-                'maxAmountIranPay3' => '⬆️ 第三里亚尔货币最高金额',
                 'maxAmountNowPayment' => '⬆️ nowpayment 最高金额',
                 'maxAmountStar' => '⬆️ Star 最高金额',
                 'maxAmountZarinPal' => '⬆️ ZarinPal 最高金额',
@@ -4015,7 +4023,6 @@ f,n.n2',
                 'minAmountCryptoOffline' => '⬇️ 离线加密货币最低金额',
                 'minAmountIranPay1' => '⬇️ 里亚尔货币最低金额',
                 'minAmountIranPay2' => '⬇️ CubePay 最低金额',
-                'minAmountIranPay3' => '⬇️ 第三里亚尔货币最低金额',
                 'minAmountNowPayment' => '⬇️ nowpayment 最低金额',
                 'minAmountStar' => '⬇️ Star 最低金额',
                 'minAmountZarinPal' => '⬇️ ZarinPal 最低金额',
@@ -4109,7 +4116,6 @@ f,n.n2',
                 'setEducationCryptoOffline' => '📚 设置离线货币教程 ',
                 'setEducationIranPay1' => '📚 设置第一里亚尔货币教程',
                 'setEducationIranPay2' => '📚 设置 CubePay 教程',
-                'setEducationIranPay3' => '📚 设置第三里亚尔货币教程',
                 'setEducationNowPayment' => '📚 设置 nowpayment 教程',
                 'setEducationStar' => '📚 设置 Star 教程',
                 'setEducationZarinPal' => '📚 设置 ZarinPal 教程',
@@ -4199,6 +4205,15 @@ f,n.n2',
                 'yes' => '是',
                 'yesterday' => '☀️ 昨天',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalDisplayMode' => '更改付款显示方式',
+                'dornapalCopyRial' => '复制里亚尔金额',
+                'dornapalMerchantKey' => 'Dornapal 商户密钥',
+                'dornapalWebhookSecret' => 'Dornapal Webhook 密钥',
+                'cashbackDornapal' => 'Dornapal 返现',
+                'minAmountDornapal' => 'Dornapal 最低付款金额',
+                'maxAmountDornapal' => 'Dornapal 最高付款金额',
+                'setEducationDornapal' => 'Dornapal 使用说明',
                 'varizaGateway' => 'Variza',
 'varizaApiToken' => 'Variza API 令牌',
 'varizaWebhookSecret' => 'Variza Webhook 密钥',
@@ -4442,6 +4457,7 @@ f,n.n2',
                 'paymentMethodRialGateway2' => '里亚尔网关 2',
                 'paymentMethodRialGateway3' => '里亚尔网关 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => '总数',
@@ -4872,6 +4888,15 @@ f,n.n2',
 - 💸 交易金额 %s
 - 📥 已存入的 Tron 金额：%s
 - 💳 支付方式：nowpayment',
+                'dornapalPending' => '等待付款确认',
+                'dornapalReview' => '付款已确认，请联系支持人员核查订单。',
+                'dornapalMismatch' => '⚠️ Dornapal 已确认付款，但付款信息与以下订单不符。请核对金额和订单编号。',
+                'dornapalDeliveryError' => '⚠️ Dornapal 付款已确认。请检查订单交付和返现情况。',
+                'reportDornapal' => '💵 Dornapal 付款
+用户 <code>%s</code>
+金额（土曼） %s
+订单 <code>%s</code>
+跟踪码 <code>%s</code>',
                 'reportVariza' => '💵 新付款
 - 👤 用户用户名：@%s
 - 🆔 用户数字 ID：%s

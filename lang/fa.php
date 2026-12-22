@@ -315,7 +315,6 @@ return [
 
 ⚠️  حداقل مبلغ <b>%s</b> حداکثر مبلغ <b>%s</b> تومان می باشد',
                         'giftDeposit' => '🎁 کاربر عزیز مبلغ %s تومان به عنوان هدیه واریز به حساب شما واریز گردید.',
-                        'giftDepositIranpay' => '🎁 کاربر عزیز مبلغ %s تومان به عنوان هدیه واریز به حساب شما واریز گردید.',
                         'invoiceCreated' => '✅ فاکتور پرداخت ایجاد شد.
 
 🔢 شماره فاکتور : %s
@@ -384,6 +383,16 @@ return [
 ❌ این تراکنش به مدت یک روز اعتبار دارد پس از آن امکان پرداخت این تراکنش امکان ندارد.        
 
 ✅ در صورت مشکل میتوانید با پشتیبانی در ارتباط باشید',
+                        'dornapalCardInvoice' => '💰 مبلغ دقیق واریز: <b>%s ریال</b>
+⏳ معتبر تا ساعت <b>%s</b> به وقت تهران
+
+%s
+
+⚠️ دقیقاً همین مبلغ را به یکی از کارت‌های بالا واریز کنید. مبلغ را گرد نکنید. پرداخت پس از تأیید بانکی به‌صورت خودکار ثبت می‌شود.
+بعد از این ساعت واریز نکنید. تأیید واریز بعد از مهلت تضمین نمی‌شود. اگر مهلت گذشته، دوباره برای پرداخت اقدام کنید.',
+                        'dornapalCardDetails' => '💳 شماره کارت: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 نام صاحب کارت: %s',
+                        'dornapalCardBank' => '🏦 بانک: %s',
                         'abangatewayCardInvoice' => '✅ تراکنش شما ایجاد شد
 
 🛒 کد پیگیری: <code>%s</code>
@@ -1858,6 +1867,17 @@ nowpayments.io
                         'askZarinpalMerchant' => '💳 مرچنت کد خود را از زرین پال دریافت و در این قسمت وارد کنید
         
 مرچنت کد فعلی شما : %s',
+                        'dornapalMissingKeys' => 'کلید درگاه و کلید وب‌هوک را وارد کنید',
+                        'dornapalDisplayCurrent' => 'نحوه نمایش پرداخت: %s',
+                        'dornapalDisplayPage' => 'صفحهٔ پرداخت',
+                        'dornapalDisplayChat' => 'داخل بات',
+                        'askDornapalMerchantKey' => 'کلید درگاه درناپال را از تنظیمات درگاه بردارید و در همین چت بفرستید.',
+                        'askDornapalWebhookSecret' => 'این آدرس را کپی کنید و در پنل درناپال، از مسیر «تنظیمات درگاه ← وب‌هوک»، در فیلد آدرس وب‌هوک وارد و ذخیره کنید.
+
+<code>%s</code>
+
+سپس کلید وب‌هوک (Secret) را از همان صفحه کپی کنید و در همین چت بفرستید.',
+                        'dornapalWebhookSecretExpected' => 'آدرس را در پنل درناپال ذخیره کنید. اینجا کلید وب‌هوک (Secret) را بفرستید.',
                         'askVarizaApiToken' => '💳 کلید API واریزا را از پنل واریزا (پروفایل ← کلید API) دریافت و وارد کنید
 
 کلید فعلی شما: <code>%s</code>',
@@ -1873,9 +1893,6 @@ nowpayments.io
                         'askTronWallet' => '💳 آدرس ولت ترون trc20 خود را ارسال کنید
         
         ولت فعلی شما : %s',
-                        'askApiCode' => '📌 کد api خود را ارسال نمایید.
-        
-        مرچنت فعلی شما : %s',
                         'askApiCode2' => 'api دریافت شده را در این بخش ارسال کنید
         
 مرچنت کد فعلی شما : %s',
@@ -2881,11 +2898,6 @@ f,n.n2',
 👤 نام کاربری کانفیگ %s
 موجودی کاربر قبل خرید : %s
 ',
-                        'newPaymentIranpay' => '💵 پرداخت جدید
-- 👤 نام کاربری کاربر : @%s
-- ‏🆔آیدی عددی کاربر : %s
-- 💸 مبلغ تراکنش %s
-- 💳 روش پرداخت :  ارزی ریالی سوم',
                         'membershipGiftPaid' => '🎁 پرداخت هدیه عضویت
  -آیدی عددی : %s
  - نام کاربری : @%s
@@ -3720,6 +3732,7 @@ f,n.n2',
 🧑‍🦯 شما میتوانید شیوه اتصال را  با فشردن دکمه زیر و انتخاب سیستم عامل خود را دریافت کنید',
                 'wheelLuck' => '🎲 گردونه شانس',
                 'zarinPal' => '🟡 زرین پال',
+                'dornapal' => '💳 درناپال (آنی)',
                 'variza' => '💳 واریزا (کارت‌به‌کارت خودکار)',
         ],
         'keyboard' => [
@@ -3775,7 +3788,6 @@ f,n.n2',
                 'allUserList' => 'لیست کل کاربران',
                 'allUsers' => 'همه کاربران',
                 'alreadyReviewed' => 'این درخواست توسط ادمین دیگری بررسی شده است',
-                'apiIranPay' => 'api  درگاه ارزی ریالی',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 لینک دانلود برنامه',
                 'appDownloadLinkAlt' => '🔗لینک دانلود برنامه',
@@ -3819,7 +3831,6 @@ f,n.n2',
                 'cashbackIranPay2' => '💰 کش بک CubePay',
                 'feeStatusIranPay2' => '🧾 کارمزد CubePay (روشن/خاموش)',
                 'feeAmountIranPay2' => '💵 مقدار کارمزد CubePay',
-                'cashbackIranPay3' => '💰 کش بک ارزی ریالی سوم',
                 'cashbackNowPayment' => '💰 کش بک nowpayment',
                 'cashbackStar' => '💰 کش بک استار',
                 'cashbackZarinPal' => '💰 کش بک زرین پال',
@@ -3894,7 +3905,6 @@ f,n.n2',
                 'deleteService' => '❌ حذف سرویس',
                 'deleteServiceFull' => '🗑 حذف کامل سرویس',
                 'deleteUserAffiliates' => '🔄 حذف زیرمجموعه های کاربر',
-                'diamondPayment' => '💎 پرداخت',
                 'disableShowCard' => '💰  غیرفعالسازی  نمایش شماره کارت',
                 'discountPercent' => '🎁 درصد تخفیف',
                 'discountPercentDesc' => '📌 تعداد درصدی که میخواهید در صورتی که کاربر هرگونه خریدی انجام داده است تخفیفی دریافت کند را ارسال نمایید.',
@@ -3949,7 +3959,6 @@ f,n.n2',
                 'infoUpdated' => 'اطلاعات بروزرسانی گردید',
                 'iranPay1Label' => 'ارزی ریالی اول',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => 'ارزی ریالی سوم',
                 'iranPay4Label' => 'آبان گیت وی',
                 'apiIranPay4' => '🔑 کلید اتصال آبان گیت وی',
                 'endpointIranPay4' => '🔗 آدرس درگاه آبان گیت وی',
@@ -3979,7 +3988,6 @@ f,n.n2',
                 'maxAmountCryptoOffline' => '⬆️ حداکثر مبلغ رمزارز آفلاین',
                 'maxAmountIranPay1' => '⬆️ حداکثر مبلغ ارزی ریالی',
                 'maxAmountIranPay2' => '⬆️ حداکثر مبلغ CubePay',
-                'maxAmountIranPay3' => '⬆️ حداکثر مبلغ ارزی ریالی سوم',
                 'maxAmountNowPayment' => '⬆️ حداکثر مبلغ nowpayment',
                 'maxAmountStar' => '⬆️ حداکثر مبلغ استار',
                 'maxAmountZarinPal' => '⬆️ حداکثر مبلغ زرین پال',
@@ -3993,7 +4001,6 @@ f,n.n2',
                 'minAmountCryptoOffline' => '⬇️ حداقل مبلغ رمزارز آفلاین',
                 'minAmountIranPay1' => '⬇️ حداقل مبلغ ارزی ریالی',
                 'minAmountIranPay2' => '⬇️ حداقل مبلغ CubePay',
-                'minAmountIranPay3' => '⬇️ حداقل مبلغ ارزی ریالی سوم',
                 'minAmountNowPayment' => '⬇️ حداقل مبلغ nowpayment',
                 'minAmountStar' => '⬇️ حداقل مبلغ استار',
                 'minAmountZarinPal' => '⬇️ حداقل مبلغ زرین پال',
@@ -4087,7 +4094,6 @@ f,n.n2',
                 'setEducationCryptoOffline' => '📚 تنظیم آموزش  ارزی افلاین',
                 'setEducationIranPay1' => '📚 تنظیم آموزش ارزی ریالی اول',
                 'setEducationIranPay2' => '📚 تنظیم آموزش CubePay',
-                'setEducationIranPay3' => '📚 تنظیم آموزش ارزی ریالی سوم',
                 'setEducationNowPayment' => '📚 تنظیم آموزش nowpayment',
                 'setEducationStar' => '📚 تنظیم آموزش استار',
                 'setEducationZarinPal' => '📚 تنظیم آموزش زرین پال',
@@ -4177,6 +4183,15 @@ f,n.n2',
                 'yes' => 'بله',
                 'yesterday' => '☀️ دیروز',
                 'zarinPalGateway' => 'زرین پال',
+                'dornapalGateway' => 'درناپال',
+                'dornapalDisplayMode' => 'تغییر نحوه نمایش پرداخت',
+                'dornapalCopyRial' => 'کپی مبلغ ریالی',
+                'dornapalMerchantKey' => 'کلید درگاه درناپال',
+                'dornapalWebhookSecret' => 'کلید وب‌هوک درناپال',
+                'cashbackDornapal' => 'کش‌بک درناپال',
+                'minAmountDornapal' => 'حداقل مبلغ درناپال',
+                'maxAmountDornapal' => 'حداکثر مبلغ درناپال',
+                'setEducationDornapal' => 'آموزش درناپال',
                 'varizaGateway' => 'واریزا',
                 'zarinPalMerchant' => 'مرچنت زرین پال',
                 'varizaApiToken' => 'کلید API واریزا',
@@ -4420,6 +4435,7 @@ f,n.n2',
                 'paymentMethodRialGateway2' => 'درگاه ریالی ۲',
                 'paymentMethodRialGateway3' => 'درگاه ریالی ۳',
                 'paymentMethodTelegramStar' => 'استار تلگرام',
+                'paymentMethodDornapal' => 'درناپال',
                 'paymentMethodVariza' => 'واریزا',
                 'paymentMethodZarinpal' => 'زرین‌پال',
                 'paymentSearchBtn' => 'تعداد کل',
@@ -4850,6 +4866,15 @@ f,n.n2',
 - 💸 مبلغ تراکنش %s
 - 📥 مبلغ واریز شده ترون. : %s
 - 💳 روش پرداخت :  nowpayment',
+                'dornapalPending' => 'در انتظار تأیید پرداخت',
+                'dornapalReview' => 'پرداخت تأیید شد و اعمال نتیجه نیاز به بررسی پشتیبانی دارد.',
+                'dornapalMismatch' => '⚠️ درناپال پرداخت را تأیید کرد، اما اطلاعات دریافتی با سفارش زیر مطابقت ندارد. مبلغ و شناسه سفارش را بررسی کنید.',
+                'dornapalDeliveryError' => '⚠️ پرداخت درناپال تأیید شد. تحویل سفارش و کش‌بک را بررسی کنید.',
+                'reportDornapal' => '💵 پرداخت درناپال
+کاربر <code>%s</code>
+مبلغ (تومان) %s
+سفارش <code>%s</code>
+کد پیگیری <code>%s</code>',
                 'reportVariza' => '💵 پرداخت جدید
 - 👤 نام کاربری کاربر : @%s
 - 🆔 آیدی عددی کاربر : %s

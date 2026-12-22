@@ -61,9 +61,9 @@ $backmenu_register(["merchant_zarinpal"], $keyboardzarinpal);
 $backmenu_register(["merchant_id_aqayepardakht"], $aqayepardakht);
 $backmenu_register(["marchent_tronseller"], $nowpayment_setting_keyboard);
 $backmenu_register(["marchent_floypay"], $Swapinokey);
-$backmenu_register(["apiiranpay"], $iranpaykeyboard);
 $backmenu_register(["apiiranpay4", "endpointiranpay4", "getdailyiranpay4"], $abangatewaykeyboard);
 $backmenu_register(["variza_api_token", "variza_webhook_secret"], $keyboardvariza);
+$backmenu_register(["dornapal_merchant_key", "dornapal_webhook_secret"], $keyboarddornapal);
 $backmenu_register([
     "addchannelid", "limit_usertest_allusers", "getimagebackgroundqr", "getpricereqagent",
     "getcronvolumere", "on_hold_day", "getdaycron", "getvolumewarn", "getdaywarn", "getlowbalancealert", "getsessiontimeout"
@@ -75,10 +75,10 @@ foreach ([
     'AqayePardakht' => ['aqayepardakht', 'chashbackaqaypardokht', 'helpaqayepardakht', $aqayepardakht],
     'ZarinPal' => ['zarinpal', 'chashbackzarinpal', 'helpzarinpal', $keyboardzarinpal],
     'Variza' => ['variza', 'chashbackvariza', 'helpvariza', $keyboardvariza],
+    'Dornapal' => ['dornapal', 'chashbackdornapal', 'helpdornapal', $keyboarddornapal],
     'NowPayment' => ['nowpayment', 'cashbacknowpayment', 'helpnowpayment', $nowpayment_setting_keyboard],
     'IranPay1' => ['iranpay1', 'chashbackiranpay1', 'helpiranpay1', $Swapinokey],
     'IranPay2' => ['iranpay2', 'chashbackiranpay2', 'helpiranpay2', $trnado],
-    'IranPay3' => ['iranpay', 'chashbackiranpay3', 'helpiranpay3', $iranpaykeyboard],
     'IranPay4' => ['iranpay4', 'chashbackiranpay4', 'helpiranpay4', $abangatewaykeyboard],
     'CryptoOffline' => ['digitaltron', null, 'helpofflinearze', $tronnowpayments],
     'Star' => ['star', 'chashbackstar', 'helpstar', $Startelegram],
@@ -2136,6 +2136,27 @@ elseif ($datain == "systemsms") {
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboardzarinpal, 'HTML');
     config_set('pay', "merchant_zarinpal", $text);
     step('home', $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['dornapalMerchantKey']) {
+    sendmessage($from_id, $textbotlang['Admin']['gateway']['askDornapalMerchantKey'], $backadmin, 'HTML');
+    step('dornapal_merchant_key', $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && $text == $textbotlang['keyboard']['dornapalWebhookSecret']) {
+    $webhookUrl = 'https://' . $domainhosts . '/payment/dornapal_webhook.php';
+    $msg = sprintf($textbotlang['Admin']['gateway']['askDornapalWebhookSecret'], htmlspecialchars($webhookUrl, ENT_QUOTES, 'UTF-8'));
+    sendmessage($from_id, $msg, $backadmin, 'HTML');
+    step('dornapal_webhook_secret', $from_id);
+} elseif ($adminrulecheck['rule'] === 'administrator' && in_array($user['step'], ['dornapal_merchant_key', 'dornapal_webhook_secret'], true)) {
+    $value = trim((string) $text);
+    if ($user['step'] === 'dornapal_webhook_secret' && preg_match('~^https?://~i', $value)) {
+        sendmessage($from_id, $textbotlang['Admin']['gateway']['dornapalWebhookSecretExpected'], $backadmin, 'HTML');
+        return;
+    }
+    if ($isGatewayOptionClick || !dornapalIdentifier($value) || $value === '0') {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    config_set('pay', $user['step'], $value);
+    step('home', $from_id);
+    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboarddornapal, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['varizaApiToken'] && $adminrulecheck['rule'] == "administrator") {
     $PaySetting = config_get('pay', "variza_api_token");
     $msg = sprintf($textbotlang['Admin']['gateway']['askVarizaApiToken'], $PaySetting);
@@ -4759,18 +4780,30 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     step('home', $from_id);
 } elseif ($datain == "paygwlist" && $adminrulecheck['rule'] == "administrator") {
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['gateway']['intro'], paymentGatewaysKeyboard());
-} elseif (preg_match('/^paygw(toggle)?-(\w+)$/', $datain, $gatewayMatch) && isset($paymentGateways[$gatewayMatch[2]]) && $adminrulecheck['rule'] == "administrator") {
-    [, $isToggle, $gatewayKey] = $gatewayMatch;
+} elseif (preg_match('/^paygw(toggle|display)?-(\w+)$/', $datain, $gatewayMatch) && isset($paymentGateways[$gatewayMatch[2]]) && $adminrulecheck['rule'] == "administrator") {
+    [, $gatewayAction, $gatewayKey] = $gatewayMatch;
     $gateway = $paymentGateways[$gatewayKey];
     $gatewayIsOn = getPaySettingValue($gateway['setting'], $gateway['off']) == $gateway['on'];
-    if ($isToggle) {
+    if ($gatewayAction === 'toggle') {
         $gatewayIsOn = !$gatewayIsOn;
         config_set('pay', $gateway['setting'], $gatewayIsOn ? $gateway['on'] : $gateway['off']);
+    } elseif ($gatewayAction === 'display' && $gatewayKey === 'dornapal') {
+        config_set('pay', 'dornapal_display_mode', config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'page' : 'chat');
     }
     $gatewayStatusText = $textbotlang['Admin']['Status'][$gatewayIsOn ? 'statuson' : 'statusoff'];
+    $gatewayInstructions = '';
+    if ($gatewayKey === 'dornapal') {
+        $gatewayTexts = $textbotlang['Admin']['gateway'];
+        if ($gatewayIsOn && !dornapalEnabled()) {
+            $gatewayStatusText = $gatewayTexts['dornapalMissingKeys'];
+        }
+        $displayMode = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'dornapalDisplayChat' : 'dornapalDisplayPage';
+        $gatewayInstructions = "\n\n" . sprintf($gatewayTexts['dornapalDisplayCurrent'], $gatewayTexts[$displayMode]);
+    }
     $gatewayRows = json_decode($gateway['keyboard'], true)['inline_keyboard'];
     array_unshift($gatewayRows, [['text' => $gatewayStatusText, 'callback_data' => "paygwtoggle-$gatewayKey"]]);
-    Editmessagetext($from_id, $message_id, sprintf($textbotlang['Admin']['gateway']['detail'], $gateway['label'], $gatewayStatusText), json_encode(['inline_keyboard' => $gatewayRows]));
+    $gatewayDetail = sprintf($textbotlang['Admin']['gateway']['detail'], $gateway['label'], $gatewayStatusText);
+    Editmessagetext($from_id, $message_id, $gatewayDetail . $gatewayInstructions, json_encode(['inline_keyboard' => $gatewayRows]));
 } elseif ($text == $textbotlang['keyboard']['feeStatusIranPay2'] && $adminrulecheck['rule'] == "administrator") {
     $feeStatusNow = config_get('pay', "feestatusternado") ?? 'offfeeternado';
     $feeStatusNew = ($feeStatusNow === 'onfeeternado') ? 'offfeeternado' : 'onfeeternado';
@@ -5190,15 +5223,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
 } elseif ($user['step'] == "walletaddresssiranpay") {
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboardadmin, 'HTML');
     config_set('pay', "walletaddress", $text);
-    step('home', $from_id);
-} elseif ($text == $textbotlang['keyboard']['apiIranPay'] && $adminrulecheck['rule'] == "administrator") {
-    $PaySetting = config_get('pay', "apiiranpay");
-    $texttronseller = sprintf($textbotlang['Admin']['gateway']['askApiCode'], $PaySetting);
-    sendmessage($from_id, $texttronseller, $backadmin, 'HTML');
-    step('apiiranpay', $from_id);
-} elseif ($user['step'] == "apiiranpay") {
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $iranpaykeyboard, 'HTML');
-    config_set('pay', "apiiranpay", $text);
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['minCustomVolume'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['price']['askMinVolume'], $backadmin, 'HTML');
@@ -6845,7 +6869,13 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     step($gatewayOption[1], $from_id);
 } elseif (isset($gatewayNumberSettings[$user['step']])) {
     [$settingName, , $savedText] = $gatewayNumberSettings[$user['step']];
-    if (!ctype_digit($text)) {
+    $validNumber = ctype_digit($text) && match ($settingName) {
+        'minbalancedornapal' => (int) $text >= 1000 && (int) $text <= (int) config_get('pay', 'maxbalancedornapal', 29000000),
+        'maxbalancedornapal' => (int) $text <= 29000000 && (int) $text >= (int) config_get('pay', 'minbalancedornapal', 1000),
+        'chashbackdornapal' => (int) $text <= 100,
+        default => true,
+    };
+    if (!$validNumber) {
         sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
         return;
     }
