@@ -5,9 +5,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../function.php';
 
 $dornapalKey = trim((string) config_get('pay', 'dornapal_merchant_key'));
-$dornapalMinute = intdiv(time(), 60);
 if (in_array($dornapalKey, ['', '0'], true)
-    || $dornapalMinute % 5 !== abs(crc32($dornapalKey . __DIR__)) % 5
     || time() < (int) config_get('pay', 'dornapal_retry_after', 0)) {
     return;
 }
@@ -33,13 +31,6 @@ ORDER BY COALESCE(at_updated, DATE_FORMAT(created_utc, '%Y/%m/%d %H:%i:%s')), id
 $dornapalPending->execute([-$tehranOffset]);
 $dornapalBatch = $dornapalPending->fetchAll(PDO::FETCH_ASSOC);
 if (!$dornapalBatch) {
-    return;
-}
-
-$dornapalSlot = $pdo->prepare("INSERT INTO config (scope, name, value) VALUES ('pay', 'dornapal_cron_minute', ?)
-    ON DUPLICATE KEY UPDATE value = GREATEST(CAST(value AS UNSIGNED), ?)");
-$dornapalSlot->execute([$dornapalMinute, $dornapalMinute]);
-if (!$dornapalSlot->rowCount()) {
     return;
 }
 

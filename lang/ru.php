@@ -311,7 +311,6 @@ return [
 
 ⚠️  Минимальная сумма <b>%s</b>, максимальная <b>%s</b> туманов',
                         'giftDeposit' => '🎁 Уважаемый пользователь, сумма %s туман зачислена на ваш счёт в качестве подарка.',
-                        'giftDepositIranpay' => '🎁 Уважаемый пользователь, сумма %s туман зачислена на ваш счёт в качестве подарка.',
                         'invoiceCreated' => '✅ Счёт на оплату создан.
 
 🔢 Номер счёта : %s
@@ -1898,9 +1897,6 @@ nowpayments.io
                         'askTronWallet' => '💳 Отправьте адрес вашего кошелька Tron trc20
         
         Ваш текущий кошелёк: %s',
-                        'askApiCode' => '📌 Отправьте ваш код API.
-        
-        Ваш текущий продавец: %s',
                         'askApiCode2' => 'Отправьте полученный api в этом разделе
         
 Ваш текущий код продавца: %s',
@@ -2914,11 +2910,6 @@ ID пользователя : %s
 Баланс пользователя до покупки : %s
 
 ',
-                        'newPaymentIranpay' => '💵 Новый платёж
-- 👤 Имя пользователя : @%s
-- 🆔Числовой ID пользователя : %s
-- 💸 Сумма транзакции %s
-- 💳 Способ оплаты :  Третья риаловая валюта',
                         'membershipGiftPaid' => '🎁 Выплата подарка за членство
  -Числовой ID : %s
  - Имя пользователя : @%s
@@ -3814,7 +3805,6 @@ ID пользователя : %s
                 'allUserList' => 'Список всех пользователей',
                 'allUsers' => 'Все пользователи',
                 'alreadyReviewed' => 'Этот запрос уже рассмотрен другим администратором',
-                'apiIranPay' => 'api риалового валютного шлюза',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 Ссылка для скачивания приложения',
                 'appDownloadLinkAlt' => '🔗Ссылка для скачивания приложения',
@@ -3858,7 +3848,6 @@ ID пользователя : %s
                 'cashbackIranPay2' => '💰 Кэшбэк CubePay',
                 'feeStatusIranPay2' => '🧾 Комиссия CubePay (вкл/выкл)',
                 'feeAmountIranPay2' => '💵 Значение комиссии CubePay',
-                'cashbackIranPay3' => '💰 Кэшбэк третьей риаловой валюты',
                 'cashbackNowPayment' => '💰 Кэшбэк nowpayment',
                 'cashbackStar' => '💰 Кэшбэк Star',
                 'cashbackZarinPal' => '💰 Кэшбэк ZarinPal',
@@ -3933,7 +3922,6 @@ ID пользователя : %s
                 'deleteService' => '❌ Удалить сервис',
                 'deleteServiceFull' => '🗑 Полностью удалить сервис',
                 'deleteUserAffiliates' => '🔄 Удалить рефералов пользователя',
-                'diamondPayment' => '💎 Платёж',
                 'disableShowCard' => '💰  Деактивировать отображение номера карты',
                 'discountPercent' => '🎁 Процент скидки',
                 'discountPercentDesc' => '📌 Отправьте процент, который вы хотите, чтобы пользователь получил в качестве скидки, если он совершил какую-либо покупку.',
@@ -3988,7 +3976,6 @@ ID пользователя : %s
                 'infoUpdated' => 'Информация обновлена',
                 'iranPay1Label' => 'Первая риаловая валюта',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => 'Третья риаловая валюта',
                 'iranPay4Label' => 'AbanGateway',
                 'apiIranPay4' => '🔑 Ключ AbanGateway',
                 'endpointIranPay4' => '🔗 Адрес шлюза AbanGateway',
@@ -4018,7 +4005,6 @@ ID пользователя : %s
                 'maxAmountCryptoOffline' => '⬆️ Максимальная сумма офлайн-крипто',
                 'maxAmountIranPay1' => '⬆️ Максимальная сумма риаловой валюты',
                 'maxAmountIranPay2' => '⬆️ Максимальная сумма CubePay',
-                'maxAmountIranPay3' => '⬆️ Максимальная сумма третьей риаловой валюты',
                 'maxAmountNowPayment' => '⬆️ Максимальная сумма nowpayment',
                 'maxAmountStar' => '⬆️ Максимальная сумма Star',
                 'maxAmountZarinPal' => '⬆️ Максимальная сумма ZarinPal',
@@ -4032,7 +4018,6 @@ ID пользователя : %s
                 'minAmountCryptoOffline' => '⬇️ Минимальная сумма офлайн-крипто',
                 'minAmountIranPay1' => '⬇️ Минимальная сумма риаловой валюты',
                 'minAmountIranPay2' => '⬇️ Минимальная сумма CubePay',
-                'minAmountIranPay3' => '⬇️ Минимальная сумма третьей риаловой валюты',
                 'minAmountNowPayment' => '⬇️ Минимальная сумма nowpayment',
                 'minAmountStar' => '⬇️ Минимальная сумма Star',
                 'minAmountZarinPal' => '⬇️ Минимальная сумма ZarinPal',
@@ -4125,7 +4110,6 @@ ID пользователя : %s
                 'setEducationCryptoOffline' => '📚 Установить инструкцию офлайн-валюты ',
                 'setEducationIranPay1' => '📚 Установить инструкцию первой риаловой валюты',
                 'setEducationIranPay2' => '📚 Установить инструкцию CubePay',
-                'setEducationIranPay3' => '📚 Установить инструкцию третьей риаловой валюты',
                 'setEducationNowPayment' => '📚 Установить инструкцию nowpayment',
                 'setEducationStar' => '📚 Установить инструкцию Star',
                 'setEducationZarinPal' => '📚 Установить инструкцию ZarinPal',
@@ -4897,6 +4881,7 @@ ID пользователя : %s
 - 💳 Способ оплаты :  nowpayment',
                 'dornapalPending' => 'Ожидается подтверждение платежа',
                 'dornapalReview' => 'Платёж подтверждён. Обратитесь в поддержку для проверки заказа.',
+                'dornapalMismatch' => '⚠️ Dornapal подтвердил платёж, но данные не совпадают с заказом ниже. Проверьте сумму и номер заказа.',
                 'dornapalDeliveryError' => '⚠️ Оплата Dornapal подтверждена. Проверьте выполнение заказа и кешбэк.',
                 'reportDornapal' => '💵 Платёж Dornapal
 Пользователь <code>%s</code>

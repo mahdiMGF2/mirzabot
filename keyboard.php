@@ -271,7 +271,6 @@ $stmt->execute();
 $paymentexits = (int) $stmt->fetchColumn();
 $zarinpal = getPaySettingValue("zarinpalstatus");
 $affilnecurrency = getPaySettingValue("digistatus");
-$arzireyali3 = getPaySettingValue("statusiranpay3");
 $abangateway4 = getPaySettingValue("statusiranpay4", "offiranpay4");
 $paymentsstartelegram = getPaySettingValue("statusstar");
 $payment_status_nowpayment = getPaySettingValue("statusnowpayment");
@@ -324,9 +323,9 @@ if (
         ['text' => $textbotlang['textbot']['iranPay4'], 'callback_data' => "iranpay4"]
     ];
 }
-if ($arzireyali3 == "oniranpay3" && $paymentexits >= 2) {
+if (dornapalEnabled()) {
     $step_payment['inline_keyboard'][] = [
-        ['text' => $textbotlang['textbot']['iranPay1'], 'callback_data' => "iranpay3"]
+        ['text' => $textbotlang['textbot']['dornapal'], 'callback_data' => 'dornapal']
     ];
 }
 if ($PaySettingaqayepardakht == "onaqayepardakht") {
@@ -354,11 +353,6 @@ if (
 if (intval($paymentsstartelegram) == 1) {
     $step_payment['inline_keyboard'][] = [
         ['text' => $textbotlang['textbot']['starTelegram'], 'callback_data' => "startelegrams"]
-    ];
-}
-if (dornapalEnabled()) {
-    $step_payment['inline_keyboard'][] = [
-        ['text' => $textbotlang['textbot']['dornapal'], 'callback_data' => 'dornapal']
     ];
 }
 $step_payment['inline_keyboard'][] = [
@@ -1235,15 +1229,6 @@ $configedit = json_encode([
     ],
     'resize_keyboard' => true
 ]);
-$iranpaykeyboard = json_encode([
-    'inline_keyboard' => [
-        [['text' => $textbotlang['keyboard']['apiIranPay'], 'callback_data' => "paygwopt-apiIranPay"]],
-        [['text' => $textbotlang['keyboard']['minAmountIranPay3'], 'callback_data' => "paygwopt-minAmountIranPay3"], ['text' => $textbotlang['keyboard']['maxAmountIranPay3'], 'callback_data' => "paygwopt-maxAmountIranPay3"]],
-        [['text' => $textbotlang['keyboard']['cashbackIranPay3'], 'callback_data' => "paygwopt-cashbackIranPay3"]],
-        [['text' => $textbotlang['keyboard']['setEducationIranPay3'], 'callback_data' => "paygwopt-setEducationIranPay3"]],
-        [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
-    ]
-]);
 $abangatewaykeyboard = json_encode([
     'inline_keyboard' => [
         [['text' => $textbotlang['keyboard']['apiIranPay4'], 'callback_data' => "paygwopt-apiIranPay4"], ['text' => $textbotlang['keyboard']['endpointIranPay4'], 'callback_data' => "paygwopt-endpointIranPay4"]],
@@ -1522,13 +1507,12 @@ $paymentGateways = [
     'iranpay1' => ['label' => $textbotlang['keyboard']['iranPay1Label'], 'setting' => 'statusSwapWallet', 'on' => 'onSwapinoBot', 'off' => 'offSwapinoBot', 'keyboard' => $Swapinokey],
     'iranpay2' => ['label' => $textbotlang['keyboard']['iranPay2Label'], 'setting' => 'statustarnado', 'on' => 'onternado', 'off' => 'offternado', 'keyboard' => $trnado],
     'iranpay4' => ['label' => $textbotlang['keyboard']['iranPay4Label'], 'setting' => 'statusiranpay4', 'on' => 'oniranpay4', 'off' => 'offiranpay4', 'keyboard' => $abangatewaykeyboard],
-    'iranpay3' => ['label' => $textbotlang['keyboard']['iranPay3Label'], 'setting' => 'statusiranpay3', 'on' => 'oniranpay3', 'off' => 'offiranpay3', 'keyboard' => $iranpaykeyboard],
+    'dornapal' => ['label' => $textbotlang['keyboard']['dornapalGateway'], 'setting' => 'dornapal_status', 'on' => 'ondornapal', 'off' => 'offdornapal', 'keyboard' => $keyboarddornapal],
     'aqayepardakht' => ['label' => $textbotlang['keyboard']['aqayePardakhtGateway'], 'setting' => 'statusaqayepardakht', 'on' => 'onaqayepardakht', 'off' => 'offaqayepardakht', 'keyboard' => $aqayepardakht],
     'zarinpal' => ['label' => $textbotlang['keyboard']['zarinPalGateway'], 'setting' => 'zarinpalstatus', 'on' => 'onzarinpal', 'off' => 'offzarinpal', 'keyboard' => $keyboardzarinpal],
     'variza' => ['label' => $textbotlang['keyboard']['varizaGateway'], 'setting' => 'variza_status', 'on' => 'onvariza', 'off' => 'offvariza', 'keyboard' => $keyboardvariza],
     'digi' => ['label' => $textbotlang['keyboard']['cryptoOfflinePayment'], 'setting' => 'digistatus', 'on' => 'ondigi', 'off' => 'offdigi', 'keyboard' => $tronnowpayments],
     'star' => ['label' => 'Star Telegram', 'setting' => 'statusstar', 'on' => '1', 'off' => '0', 'keyboard' => $Startelegram],
-    'dornapal' => ['label' => $textbotlang['keyboard']['dornapalGateway'], 'setting' => 'dornapal_status', 'on' => 'ondornapal', 'off' => 'offdornapal', 'keyboard' => $keyboarddornapal],
 ];
 function paymentGatewaysKeyboard()
 {

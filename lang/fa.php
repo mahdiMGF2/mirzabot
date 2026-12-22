@@ -315,7 +315,6 @@ return [
 
 ⚠️  حداقل مبلغ <b>%s</b> حداکثر مبلغ <b>%s</b> تومان می باشد',
                         'giftDeposit' => '🎁 کاربر عزیز مبلغ %s تومان به عنوان هدیه واریز به حساب شما واریز گردید.',
-                        'giftDepositIranpay' => '🎁 کاربر عزیز مبلغ %s تومان به عنوان هدیه واریز به حساب شما واریز گردید.',
                         'invoiceCreated' => '✅ فاکتور پرداخت ایجاد شد.
 
 🔢 شماره فاکتور : %s
@@ -1889,9 +1888,6 @@ nowpayments.io
                         'askTronWallet' => '💳 آدرس ولت ترون trc20 خود را ارسال کنید
         
         ولت فعلی شما : %s',
-                        'askApiCode' => '📌 کد api خود را ارسال نمایید.
-        
-        مرچنت فعلی شما : %s',
                         'askApiCode2' => 'api دریافت شده را در این بخش ارسال کنید
         
 مرچنت کد فعلی شما : %s',
@@ -2897,11 +2893,6 @@ f,n.n2',
 👤 نام کاربری کانفیگ %s
 موجودی کاربر قبل خرید : %s
 ',
-                        'newPaymentIranpay' => '💵 پرداخت جدید
-- 👤 نام کاربری کاربر : @%s
-- ‏🆔آیدی عددی کاربر : %s
-- 💸 مبلغ تراکنش %s
-- 💳 روش پرداخت :  ارزی ریالی سوم',
                         'membershipGiftPaid' => '🎁 پرداخت هدیه عضویت
  -آیدی عددی : %s
  - نام کاربری : @%s
@@ -3792,7 +3783,6 @@ f,n.n2',
                 'allUserList' => 'لیست کل کاربران',
                 'allUsers' => 'همه کاربران',
                 'alreadyReviewed' => 'این درخواست توسط ادمین دیگری بررسی شده است',
-                'apiIranPay' => 'api  درگاه ارزی ریالی',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 لینک دانلود برنامه',
                 'appDownloadLinkAlt' => '🔗لینک دانلود برنامه',
@@ -3836,7 +3826,6 @@ f,n.n2',
                 'cashbackIranPay2' => '💰 کش بک CubePay',
                 'feeStatusIranPay2' => '🧾 کارمزد CubePay (روشن/خاموش)',
                 'feeAmountIranPay2' => '💵 مقدار کارمزد CubePay',
-                'cashbackIranPay3' => '💰 کش بک ارزی ریالی سوم',
                 'cashbackNowPayment' => '💰 کش بک nowpayment',
                 'cashbackStar' => '💰 کش بک استار',
                 'cashbackZarinPal' => '💰 کش بک زرین پال',
@@ -3911,7 +3900,6 @@ f,n.n2',
                 'deleteService' => '❌ حذف سرویس',
                 'deleteServiceFull' => '🗑 حذف کامل سرویس',
                 'deleteUserAffiliates' => '🔄 حذف زیرمجموعه های کاربر',
-                'diamondPayment' => '💎 پرداخت',
                 'disableShowCard' => '💰  غیرفعالسازی  نمایش شماره کارت',
                 'discountPercent' => '🎁 درصد تخفیف',
                 'discountPercentDesc' => '📌 تعداد درصدی که میخواهید در صورتی که کاربر هرگونه خریدی انجام داده است تخفیفی دریافت کند را ارسال نمایید.',
@@ -3966,7 +3954,6 @@ f,n.n2',
                 'infoUpdated' => 'اطلاعات بروزرسانی گردید',
                 'iranPay1Label' => 'ارزی ریالی اول',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => 'ارزی ریالی سوم',
                 'iranPay4Label' => 'آبان گیت وی',
                 'apiIranPay4' => '🔑 کلید اتصال آبان گیت وی',
                 'endpointIranPay4' => '🔗 آدرس درگاه آبان گیت وی',
@@ -3996,7 +3983,6 @@ f,n.n2',
                 'maxAmountCryptoOffline' => '⬆️ حداکثر مبلغ رمزارز آفلاین',
                 'maxAmountIranPay1' => '⬆️ حداکثر مبلغ ارزی ریالی',
                 'maxAmountIranPay2' => '⬆️ حداکثر مبلغ CubePay',
-                'maxAmountIranPay3' => '⬆️ حداکثر مبلغ ارزی ریالی سوم',
                 'maxAmountNowPayment' => '⬆️ حداکثر مبلغ nowpayment',
                 'maxAmountStar' => '⬆️ حداکثر مبلغ استار',
                 'maxAmountZarinPal' => '⬆️ حداکثر مبلغ زرین پال',
@@ -4010,7 +3996,6 @@ f,n.n2',
                 'minAmountCryptoOffline' => '⬇️ حداقل مبلغ رمزارز آفلاین',
                 'minAmountIranPay1' => '⬇️ حداقل مبلغ ارزی ریالی',
                 'minAmountIranPay2' => '⬇️ حداقل مبلغ CubePay',
-                'minAmountIranPay3' => '⬇️ حداقل مبلغ ارزی ریالی سوم',
                 'minAmountNowPayment' => '⬇️ حداقل مبلغ nowpayment',
                 'minAmountStar' => '⬇️ حداقل مبلغ استار',
                 'minAmountZarinPal' => '⬇️ حداقل مبلغ زرین پال',
@@ -4103,7 +4088,6 @@ f,n.n2',
                 'setEducationCryptoOffline' => '📚 تنظیم آموزش  ارزی افلاین',
                 'setEducationIranPay1' => '📚 تنظیم آموزش ارزی ریالی اول',
                 'setEducationIranPay2' => '📚 تنظیم آموزش CubePay',
-                'setEducationIranPay3' => '📚 تنظیم آموزش ارزی ریالی سوم',
                 'setEducationNowPayment' => '📚 تنظیم آموزش nowpayment',
                 'setEducationStar' => '📚 تنظیم آموزش استار',
                 'setEducationZarinPal' => '📚 تنظیم آموزش زرین پال',
@@ -4875,6 +4859,7 @@ f,n.n2',
 - 💳 روش پرداخت :  nowpayment',
                 'dornapalPending' => 'در انتظار تأیید پرداخت',
                 'dornapalReview' => 'پرداخت تأیید شد و اعمال نتیجه نیاز به بررسی پشتیبانی دارد.',
+                'dornapalMismatch' => '⚠️ درناپال پرداخت را تأیید کرد، اما اطلاعات دریافتی با سفارش زیر مطابقت ندارد. مبلغ و شناسه سفارش را بررسی کنید.',
                 'dornapalDeliveryError' => '⚠️ پرداخت درناپال تأیید شد. تحویل سفارش و کش‌بک را بررسی کنید.',
                 'reportDornapal' => '💵 پرداخت درناپال
 کاربر <code>%s</code>

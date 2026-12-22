@@ -2132,55 +2132,6 @@ function activecron()
 
     addCronIfNotExists(mirza_cron_dispatcher_command($domainhosts));
 }
-function createInvoice($amount)
-{
-    $PaySetting = config_get('pay', "apiiranpay");
-    $walletaddress = config_get('pay', "walletaddress");
-
-    $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://pay.melorinabeauty.com/api/factor/create',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => array('amount' => $amount, 'address' => $walletaddress, 'base' => 'trx'),
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: Token ' . $PaySetting
-        ),
-    ));
-
-    $response = curl_exec($curl);
-    return json_decode($response, true);
-}
-function verifpay($id)
-{
-    $PaySetting = config_get('pay', "apiiranpay");
-    $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://pay.melorinabeauty.com/api/factor/status?id=' . $id,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'GET',
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: Token ' . $PaySetting
-        ),
-    ));
-
-    $response = curl_exec($curl);
-
-
-    return $response;
-}
 function createInvoiceiranpay1($amount, $id_invoice)
 {
     global $domainhosts;
@@ -3151,14 +3102,17 @@ function dornapalSettle(string $authority, bool $fromWebhook = false): string
         return 'pending';
     }
     $orderId = $payment['id_order'];
-    if (!dornapalVerificationMatches($verified, $payment)) {
-        error_log("Dornapal verification mismatch for order {$orderId}");
-        return 'mismatch';
-    }
     $trackingCode = $verified['payment']['trackingCode'] ?? null;
     $report = sprintf($textbotlang['paymentGateway']['reportDornapal'], $payment['id_user'],
         number_format((int) $payment['price']), $orderId,
         dornapalIdentifier($trackingCode) ? htmlspecialchars($trackingCode, ENT_QUOTES, 'UTF-8') : '-');
+    if (!dornapalVerificationMatches($verified, $payment)) {
+        error_log("Dornapal verification mismatch for order {$orderId}");
+        if (($verified['payment']['status'] ?? null) === 'CONFIRMED') {
+            dornapalReportError($textbotlang['paymentGateway']['dornapalMismatch'] . "\n" . $report);
+        }
+        return 'mismatch';
+    }
     if (!claimPaymentPaid($orderId)) {
         return 'done';
     }

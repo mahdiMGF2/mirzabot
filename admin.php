@@ -61,7 +61,6 @@ $backmenu_register(["merchant_zarinpal"], $keyboardzarinpal);
 $backmenu_register(["merchant_id_aqayepardakht"], $aqayepardakht);
 $backmenu_register(["marchent_tronseller"], $nowpayment_setting_keyboard);
 $backmenu_register(["marchent_floypay"], $Swapinokey);
-$backmenu_register(["apiiranpay"], $iranpaykeyboard);
 $backmenu_register(["apiiranpay4", "endpointiranpay4", "getdailyiranpay4"], $abangatewaykeyboard);
 $backmenu_register(["variza_api_token", "variza_webhook_secret"], $keyboardvariza);
 $backmenu_register(["dornapal_merchant_key", "dornapal_webhook_secret"], $keyboarddornapal);
@@ -80,7 +79,6 @@ foreach ([
     'NowPayment' => ['nowpayment', 'cashbacknowpayment', 'helpnowpayment', $nowpayment_setting_keyboard],
     'IranPay1' => ['iranpay1', 'chashbackiranpay1', 'helpiranpay1', $Swapinokey],
     'IranPay2' => ['iranpay2', 'chashbackiranpay2', 'helpiranpay2', $trnado],
-    'IranPay3' => ['iranpay', 'chashbackiranpay3', 'helpiranpay3', $iranpaykeyboard],
     'IranPay4' => ['iranpay4', 'chashbackiranpay4', 'helpiranpay4', $abangatewaykeyboard],
     'CryptoOffline' => ['digitaltron', null, 'helpofflinearze', $tronnowpayments],
     'Star' => ['star', 'chashbackstar', 'helpstar', $Startelegram],
@@ -5182,15 +5180,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
 } elseif ($user['step'] == "walletaddresssiranpay") {
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboardadmin, 'HTML');
     config_set('pay', "walletaddress", $text);
-    step('home', $from_id);
-} elseif ($text == $textbotlang['keyboard']['apiIranPay'] && $adminrulecheck['rule'] == "administrator") {
-    $PaySetting = config_get('pay', "apiiranpay");
-    $texttronseller = sprintf($textbotlang['Admin']['gateway']['askApiCode'], $PaySetting);
-    sendmessage($from_id, $texttronseller, $backadmin, 'HTML');
-    step('apiiranpay', $from_id);
-} elseif ($user['step'] == "apiiranpay") {
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $iranpaykeyboard, 'HTML');
-    config_set('pay', "apiiranpay", $text);
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['minCustomVolume'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['price']['askMinVolume'], $backadmin, 'HTML');

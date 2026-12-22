@@ -311,7 +311,6 @@ return [
 
 ⚠️  最低金额为 <b>%s</b>，最高为 <b>%s</b> 托曼',
                         'giftDeposit' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
-                        'giftDepositIranpay' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
                         'invoiceCreated' => '✅ 已创建付款发票。
 
 🔢 发票编号：%s
@@ -1898,9 +1897,6 @@ nowpayments.io
                         'askTronWallet' => '💳 请发送您的 Tron trc20 钱包地址
         
         您当前的钱包：%s',
-                        'askApiCode' => '📌 请发送您的 API 代码。
-        
-        您当前的商户：%s',
                         'askApiCode2' => '请在此部分发送收到的 api
         
 您当前的商户代码：%s',
@@ -2914,11 +2910,6 @@ f,n.n2',
 购买前用户余额：%s
 
 ',
-                        'newPaymentIranpay' => '💵 新付款
-- 👤 用户用户名：@%s
-- 🆔用户数字 ID：%s
-- 💸 交易金额 %s
-- 💳 支付方式：第三里亚尔货币',
                         'membershipGiftPaid' => '🎁 会员礼品支付
  -数字 ID：%s
  - 用户名：@%s
@@ -3814,7 +3805,6 @@ f,n.n2',
                 'allUserList' => '所有用户列表',
                 'allUsers' => '所有用户',
                 'alreadyReviewed' => '此请求已由另一位管理员审核',
-                'apiIranPay' => '里亚尔货币网关 api',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 应用下载链接',
                 'appDownloadLinkAlt' => '🔗应用下载链接',
@@ -3858,7 +3848,6 @@ f,n.n2',
                 'cashbackIranPay2' => '💰 CubePay 返现',
                 'feeStatusIranPay2' => '🧾 CubePay 手续费（开/关）',
                 'feeAmountIranPay2' => '💵 CubePay 手续费数值',
-                'cashbackIranPay3' => '💰 第三里亚尔货币返现',
                 'cashbackNowPayment' => '💰 nowpayment 返现',
                 'cashbackStar' => '💰 Star 返现',
                 'cashbackZarinPal' => '💰 ZarinPal 返现',
@@ -3933,7 +3922,6 @@ f,n.n2',
                 'deleteService' => '❌ 删除服务',
                 'deleteServiceFull' => '🗑 彻底删除服务',
                 'deleteUserAffiliates' => '🔄 删除用户的下线',
-                'diamondPayment' => '💎 付款',
                 'disableShowCard' => '💰  停用卡号显示',
                 'discountPercent' => '🎁 折扣百分比',
                 'discountPercentDesc' => '📌 请发送如果用户已进行任何购买时您希望用户获得的折扣百分比。',
@@ -3988,7 +3976,6 @@ f,n.n2',
                 'infoUpdated' => '信息已更新',
                 'iranPay1Label' => '第一里亚尔货币',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => '第三里亚尔货币',
                 'iranPay4Label' => 'AbanGateway',
                 'apiIranPay4' => '🔑 AbanGateway 密钥',
                 'endpointIranPay4' => '🔗 AbanGateway 网关地址',
@@ -4018,7 +4005,6 @@ f,n.n2',
                 'maxAmountCryptoOffline' => '⬆️ 离线加密货币最高金额',
                 'maxAmountIranPay1' => '⬆️ 里亚尔货币最高金额',
                 'maxAmountIranPay2' => '⬆️ CubePay 最高金额',
-                'maxAmountIranPay3' => '⬆️ 第三里亚尔货币最高金额',
                 'maxAmountNowPayment' => '⬆️ nowpayment 最高金额',
                 'maxAmountStar' => '⬆️ Star 最高金额',
                 'maxAmountZarinPal' => '⬆️ ZarinPal 最高金额',
@@ -4032,7 +4018,6 @@ f,n.n2',
                 'minAmountCryptoOffline' => '⬇️ 离线加密货币最低金额',
                 'minAmountIranPay1' => '⬇️ 里亚尔货币最低金额',
                 'minAmountIranPay2' => '⬇️ CubePay 最低金额',
-                'minAmountIranPay3' => '⬇️ 第三里亚尔货币最低金额',
                 'minAmountNowPayment' => '⬇️ nowpayment 最低金额',
                 'minAmountStar' => '⬇️ Star 最低金额',
                 'minAmountZarinPal' => '⬇️ ZarinPal 最低金额',
@@ -4125,7 +4110,6 @@ f,n.n2',
                 'setEducationCryptoOffline' => '📚 设置离线货币教程 ',
                 'setEducationIranPay1' => '📚 设置第一里亚尔货币教程',
                 'setEducationIranPay2' => '📚 设置 CubePay 教程',
-                'setEducationIranPay3' => '📚 设置第三里亚尔货币教程',
                 'setEducationNowPayment' => '📚 设置 nowpayment 教程',
                 'setEducationStar' => '📚 设置 Star 教程',
                 'setEducationZarinPal' => '📚 设置 ZarinPal 教程',
@@ -4897,6 +4881,7 @@ f,n.n2',
 - 💳 支付方式：nowpayment',
                 'dornapalPending' => '等待付款确认',
                 'dornapalReview' => '付款已确认，请联系支持人员核查订单。',
+                'dornapalMismatch' => '⚠️ Dornapal 已确认付款，但付款信息与以下订单不符。请核对金额和订单编号。',
                 'dornapalDeliveryError' => '⚠️ Dornapal 付款已确认。请检查订单交付和返现情况。',
                 'reportDornapal' => '💵 Dornapal 付款
 用户 <code>%s</code>
