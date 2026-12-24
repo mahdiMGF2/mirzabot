@@ -16,6 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add')
     header('Location: product.php');
     exit;
   }
+  $limitIp = (string) ($_POST['limit_ip'] ?? '0');
+  if (!ctype_digit($limitIp) || (int) $limitIp > 1000) {
+    flash('error', $textbotlang['Admin']['Product']['invalidDeviceLimit']);
+    header('Location: product.php');
+    exit;
+  }
   $code = bin2hex(random_bytes(2));
   try {
     db_query(
@@ -23,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add')
       "INSERT INTO product (name_product,code_product,price_product,Volume_constraint,Service_time,Location,agent,data_limit_reset,note,category,hide_panel,one_buy_status) VALUES (?,?,?,?,?,?,?,'no_reset',?,?,'{}','0')",
       [$name, $code, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '']
     );
-    db_query($pdo, "UPDATE product SET display_order = id, limit_ip = ? WHERE id = ?", [max(0, (int) ($_POST['limit_ip'] ?? 0)), $pdo->lastInsertId()]);
+    db_query($pdo, "UPDATE product SET display_order = id, limit_ip = ? WHERE id = ?", [(int) $limitIp, $pdo->lastInsertId()]);
     flash('success', $textbotlang['panel']['productAddedPrefix'] . $name . $textbotlang['panel']['productAddedSuffix']);
   } catch (Exception $e) {
     flash('error', $textbotlang['panel']['productDbError'] . $e->getMessage());
@@ -86,11 +92,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit'
   $name = trim($_POST['name_product'] ?? '');
   if ($pid && $name !== '') {
     try {
+      $limitIp = null;
+      $locationStmt = $pdo->prepare("SELECT Location FROM product WHERE id = ?");
+      $locationStmt->execute([$pid]);
+      // Device limits are product-level settings and also apply to /all products.
+      if (isset($_POST['limit_ip'])) {
+        $limitIp = (string) $_POST['limit_ip'];
+        if (!ctype_digit($limitIp) || (int) $limitIp > 1000) {
+          throw new InvalidArgumentException($textbotlang['Admin']['Product']['invalidDeviceLimit']);
+        }
+        $limitIp = (int) $limitIp;
+      }
       $pdo->beginTransaction();
       db_query(
         $pdo,
-        "UPDATE product SET name_product=?,price_product=?,Volume_constraint=?,Service_time=?,Location=?,agent=?,note=?,category=?,limit_ip=? WHERE id=?",
-        [$name, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', max(0, (int) ($_POST['limit_ip'] ?? 0)), $pid]
+        "UPDATE product SET name_product=?,price_product=?,Volume_constraint=?,Service_time=?,Location=?,agent=?,note=?,category=?,limit_ip=COALESCE(?,limit_ip) WHERE id=?",
+        [$name, (int) ($_POST['price_product'] ?? 0), (int) ($_POST['volume_product'] ?? 0), (int) ($_POST['time_product'] ?? 0), $_POST['namepanel'] ?? '', $_POST['agent_product'] ?? '', $_POST['note_product'] ?? '', $_POST['category_product'] ?? '', $limitIp, $pid]
       );
       if (isset($_POST['position'])) {
         move_display_order($pdo, 'product', $pid, (int) $_POST['position']);
@@ -375,7 +392,7 @@ include __DIR__ . '/inc/layout_head.php';
           </div>
           <div class="field">
             <label><?= $textbotlang['panel']['productLimitIp'] ?></label>
-            <input type="number" min="0" name="limit_ip" class="input" value="0">
+            <input type="number" min="0" max="1000" name="limit_ip" class="input" value="0">
           </div>
           <div class="field full">
             <label><?= $textbotlang['panel']['productColDescription'] ?></label>
@@ -454,7 +471,7 @@ include __DIR__ . '/inc/layout_head.php';
           </div>
           <div class="field">
             <label><?= $textbotlang['panel']['productLimitIp'] ?></label>
-            <input type="number" min="0" name="limit_ip" id="edit_limit_ip" class="input" value="0">
+            <input type="number" min="0" max="1000" name="limit_ip" id="edit_limit_ip" class="input" value="0">
           </div>
           <div class="field full">
             <label><?= $textbotlang['panel']['productUnlimitedLabel'] ?></label>
