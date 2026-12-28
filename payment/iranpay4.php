@@ -12,16 +12,19 @@ require __DIR__ . '/../vendor/autoload.php';
 
 $ManagePanel = new ManagePanel();
 $textbotlang = languagechange();
+$page_lang = 'fa';
+$page_texts = $textbotlang;
 
 $order_id = trim((string) ($_GET['order_id'] ?? $_POST['order_id'] ?? ''));
 $authority = trim((string) ($_GET['authority'] ?? $_POST['authority'] ?? ''));
 
-function iranpay4_finish(bool $ok, string $title, string $detail): never
+function iranpay4_finish(bool $ok, string $title, string $detail, string $lang = 'fa'): never
 {
+    $dir = in_array($lang, ['fa', 'ar'], true) ? 'rtl' : 'ltr';
     if (!headers_sent()) {
         header('Content-Type: text/html; charset=utf-8');
     }
-    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
+    echo '<!doctype html><html lang="' . htmlspecialchars($lang, ENT_QUOTES, 'UTF-8') . '" dir="' . $dir . '"><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<body style="font-family:Tahoma,sans-serif;text-align:center;padding:48px 20px">'
         . '<div style="font-size:44px">' . ($ok ? '&#10003;' : '&#10005;') . '</div>'
@@ -32,26 +35,46 @@ function iranpay4_finish(bool $ok, string $title, string $detail): never
     exit;
 }
 
-$failedTitle = $textbotlang['paymentGateway']['statusFailed'] ?? 'پرداخت ناموفق';
-$successTitle = $textbotlang['paymentGateway']['statusSuccess'] ?? 'پرداخت موفق';
-
 if ($order_id === '') {
-    iranpay4_finish(false, $failedTitle, 'شناسه سفارش ارسال نشد.');
+    iranpay4_finish(
+        false,
+        $page_texts['paymentGateway']['resultNotFoundTitle'],
+        $page_texts['paymentGateway']['resultNotFoundText'],
+        $page_lang
+    );
 }
 
 $payment = select("payment_report", "*", "id_order", $order_id, "select");
 if (!$payment) {
-    iranpay4_finish(false, $failedTitle, 'این سفارش پیدا نشد.');
+    iranpay4_finish(
+        false,
+        $page_texts['paymentGateway']['resultNotFoundTitle'],
+        $page_texts['paymentGateway']['resultNotFoundText'],
+        $page_lang
+    );
 }
 
+$buyer = select("user", "*", "id", $payment['id_user'], "select");
+if (
+    is_array($buyer)
+    && !empty($buyer['lang'])
+    && in_array($buyer['lang'], ['fa', 'en', 'ru', 'zh'], true)
+    && is_file(dirname(__DIR__) . '/lang/' . $buyer['lang'] . '.php')
+) {
+    $page_lang = $buyer['lang'];
+    $page_texts = languagechange(dirname(__DIR__), $page_lang);
+}
+
+$gatewayTexts = $page_texts['paymentGateway'];
+
 if ($payment['payment_Status'] === 'paid') {
-    iranpay4_finish(true, $successTitle, 'این پرداخت قبلاً تایید شده است.');
+    iranpay4_finish(true, $gatewayTexts['resultAlreadyTitle'], $gatewayTexts['resultAlreadyText'], $page_lang);
 }
 
 $api_key = trim((string) getPaySettingValue('apiiranpay4', ''));
 $endpoint = abangatewayEndpoint();
 if ($api_key === '' || $api_key === '0' || $endpoint === null) {
-    iranpay4_finish(false, $failedTitle, 'درگاه پیکربندی نشده است.');
+    iranpay4_finish(false, $gatewayTexts['resultFailedTitle'], $gatewayTexts['resultNotConfiguredText'], $page_lang);
 }
 
 $price = intval($payment['price']);
@@ -88,18 +111,18 @@ $accepted = $httpCode === 200
     && $answeredForThisOrder;
 
 if (!$accepted) {
-    iranpay4_finish(false, $failedTitle, 'پرداخت تایید نشد.');
+    iranpay4_finish(false, $gatewayTexts['resultFailedTitle'], $gatewayTexts['resultFailedText'], $page_lang);
 }
 
 if (!claimPaymentPaid($order_id)) {
-    iranpay4_finish(true, $successTitle, 'این پرداخت قبلاً تایید شده است.');
+    iranpay4_finish(true, $gatewayTexts['resultAlreadyTitle'], $gatewayTexts['resultAlreadyText'], $page_lang);
 }
 
 try {
     DirectPayment($order_id, "../images.jpg");
 } catch (Throwable $error) {
     error_log("iranpay4: DirectPayment failed for {$order_id}: " . $error->getMessage());
-    iranpay4_finish(false, $failedTitle, 'پرداخت تایید شد ولی تحویل سرویس خطا داد. با پشتیبانی تماس بگیرید.');
+    iranpay4_finish(false, $gatewayTexts['resultDeliveryErrorTitle'], $gatewayTexts['resultDeliveryErrorText'], $page_lang);
 }
 
 $statement = $pdo->prepare(
@@ -108,8 +131,6 @@ $statement = $pdo->prepare(
 $statement->bindValue(':answer', json_encode($response, JSON_UNESCAPED_UNICODE));
 $statement->bindValue(':id_order', $order_id);
 $statement->execute();
-
-$buyer = select("user", "*", "id", $payment['id_user'], "select");
 
 $cashback = intval(getPaySettingValue('chashbackiranpay4', '0'));
 if ($cashback > 0 && $buyer) {
@@ -140,4 +161,4 @@ if ($buyer && strlen((string) ($setting['Channel_Report'] ?? '')) > 0) {
     ]);
 }
 
-iranpay4_finish(true, $successTitle, 'پرداخت شما با موفقیت انجام شد.');
+iranpay4_finish(true, $gatewayTexts['resultSuccessTitle'], $gatewayTexts['resultSuccessText'], $page_lang);

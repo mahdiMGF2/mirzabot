@@ -120,17 +120,7 @@ include __DIR__ . '/inc/layout_head.php';
     </table>
   </div>
 
-  <div class="tbl-foot">
-    <span><?= number_format($total) ?> <?= $textbotlang['panel']['invoiceColService'] ?> <?= $page ?> <?= $textbotlang['panel']['invoiceColPanel'] ?> <?= $totalPages ?></span>
-    <div class="pager">
-      <?php $qs = fn($p) => '?q=' . urlencode($search) . '&status=' . urlencode($status) . '&page=' . $p; ?>
-      <a class="<?= $page <= 1 ? 'dis' : '' ?>" href="<?= $qs(max(1, $page - 1)) ?>">‹</a>
-      <?php for ($p = max(1, $page - 2); $p <= min($totalPages, $page + 2); $p++): ?>
-        <a class="<?= $p === $page ? 'cur' : '' ?>" href="<?= $qs($p) ?>"><?= $p ?></a>
-      <?php endfor; ?>
-      <a class="<?= $page >= $totalPages ? 'dis' : '' ?>" href="<?= $qs(min($totalPages, $page + 1)) ?>">›</a>
-    </div>
-  </div>
+  <?php $pagerQuery = ['q' => $search, 'status' => $status]; $pagerLabel = $textbotlang['panel']['pagerRecords']; include __DIR__ . '/inc/pager.php'; ?>
 </div>
 
 <?php include __DIR__ . '/inc/layout_foot.php'; ?>
