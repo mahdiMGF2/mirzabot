@@ -1158,7 +1158,7 @@ function payment_fix_context($order_id)
     }
     if ($ctx['type'] !== 'topup') {
         $ctx['service_live'] = $ctx['invoice'] && !in_array($ctx['invoice']['Status'], $deadStates, true);
-        $ctx['wallet_cancel'] = $ctx['service_live'] ? $ctx['order_price'] - $paid : 0;
+        $ctx['wallet_cancel'] = $ctx['service_live'] ? $ctx['order_price'] - $paid : ($ctx['type'] === 'buy' && ($ctx['invoice']['Status'] ?? '') === 'Unsuccessful' ? -$paid : 0);
     }
     return $ctx;
 }

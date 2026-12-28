@@ -3810,8 +3810,8 @@ elseif ($datain == "systemsms") {
         $panelOk = $gone;
         if (!$gone && ($DataUserOut['status'] ?? '') != "Unsuccessful") {
             if ($ctx['type'] === 'buy') {
-                $ManagePanel->RemoveUser($inv['Service_location'], $inv['username']);
-                $panelOk = true;
+                $removed = $ManagePanel->RemoveUser($inv['Service_location'], $inv['username']);
+                $panelOk = ($removed['status'] ?? '') != "Unsuccessful";
             } else {
                 if (($DataUserOut['status'] ?? '') == "active") {
                     $changed = $ManagePanel->Change_status($inv['username'], $inv['Service_location']);
@@ -3880,7 +3880,6 @@ elseif ($datain == "systemsms") {
     $oldAmount = intval($ctx['payment']['price']);
     $newAmount = intval($text);
     $delta = $newAmount - $oldAmount;
-    update("user", "Processing_value_tow", $newAmount, "id", $from_id);
     step('home', $from_id);
     if ($delta === 0) {
         sendmessage($from_id, $textbotlang['Admin']['Payment']['fixSameAmount'], $keyboardadmin, 'HTML');
@@ -3889,25 +3888,36 @@ elseif ($datain == "systemsms") {
     $walletLine = $delta > 0
         ? sprintf($textbotlang['Admin']['Payment']['fixPlanWalletAdd'], number_format($delta))
         : sprintf($textbotlang['Admin']['Payment']['fixPlanWalletDeduct'], number_format(-$delta));
+    $callbackSuffix = '_' . $ctx['payment']['id_order'] . '_' . $oldAmount . '_' . $newAmount;
+    if (strlen("payfixamtgo_11" . $callbackSuffix) > 64) {
+        $callbackSuffix = "_" . $ctx["payment"]["id"] . "_" . $oldAmount . "_" . $newAmount;
+        $callbackPrefix = "payfixamtdb_";
+    } else {
+        $callbackPrefix = "payfixamtgo_";
+    }
     $rows = [
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletNotify'], 'callback_data' => "payfixamtgo_11_" . $oldAmount]],
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletSilent'], 'callback_data' => "payfixamtgo_10_" . $oldAmount]],
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordNotify'], 'callback_data' => "payfixamtgo_01_" . $oldAmount]],
-        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordSilent'], 'callback_data' => "payfixamtgo_00_" . $oldAmount]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletNotify'], 'callback_data' => $callbackPrefix . "11" . $callbackSuffix]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnWalletSilent'], 'callback_data' => $callbackPrefix . "10" . $callbackSuffix]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordNotify'], 'callback_data' => $callbackPrefix . "01" . $callbackSuffix]],
+        [['text' => $textbotlang['Admin']['Payment']['fixBtnRecordSilent'], 'callback_data' => $callbackPrefix . "00" . $callbackSuffix]],
     ];
     sendmessage($from_id, sprintf($textbotlang['Admin']['Payment']['fixConfirmAmount'], $ctx['payment']['id_order'], number_format($oldAmount), number_format($newAmount), $walletLine . "\n" . $textbotlang['Admin']['Payment']['fixNoteCashback']), json_encode(['inline_keyboard' => $rows]), 'HTML');
-} elseif (preg_match('/^payfixamtgo_([01])([01])_(\d+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
+} elseif (preg_match('/^payfixamt(?:go|db)_([01])([01])_(.+)_(\d+)_(\d{1,11})$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
     $applyWallet = $dataget[1] === '1';
     $notifyUser = $dataget[2] === '1';
-    $id = $user['Processing_value'];
-    $newAmount = intval($user['Processing_value_tow']);
-    $ctx = payment_fix_context($id);
+    $id = $dataget[3];
+    if (str_starts_with($datain, "payfixamtdb_")) {
+        $payment = select("payment_report", "*", "id", $id, "select");
+        $id = $payment["id_order"] ?? null;
+    }
+    $newAmount = intval($dataget[5]);
+    $ctx = $id !== null ? payment_fix_context($id) : null;
     if (!$ctx || $newAmount <= 0) {
         telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => $textbotlang['Admin']['Payment']['fixNotPaid'], 'show_alert' => true, 'cache_time' => 5]);
         return;
     }
     $pay = $ctx['payment'];
-    $oldAmount = intval($dataget[3]);
+    $oldAmount = intval($dataget[4]);
     if (intval($pay['price']) !== $oldAmount) {
         telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => $textbotlang['Admin']['Payment']['fixAmountChanged'], 'show_alert' => true, 'cache_time' => 5]);
         return;
