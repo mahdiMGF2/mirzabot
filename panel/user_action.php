@@ -36,7 +36,7 @@ switch ($action) {
         if ($user['User_Status'] === 'block') {
             flash('warning', $textbotlang['panel']['userActionUserAlreadyBlocked']);
         } else {
-            db_query($pdo, "UPDATE user SET User_Status = 'block' WHERE id = ?", [$id]);
+            update("user", "User_Status", "block", "id", $id);
             flash('success', sprintf($textbotlang['panel']['userActionUserBlockedSuccess'], $id));
             error_log("Admin {$_SESSION['admin_user']} blocked user $id");
         }
@@ -46,7 +46,7 @@ switch ($action) {
         if ($user['User_Status'] !== 'block') {
             flash('warning', $textbotlang['panel']['userActionUserIsActive']);
         } else {
-            db_query($pdo, "UPDATE user SET User_Status = 'active' WHERE id = ?", [$id]);
+            update("user", "User_Status", "active", "id", $id);
             flash('success', sprintf($textbotlang['panel']['userActionUserUnblockedSuccess'], $id));
             error_log("Admin {$_SESSION['admin_user']} unblocked user $id");
         }
