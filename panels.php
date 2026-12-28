@@ -222,7 +222,7 @@ class ManagePanel
             $alreadyExpired = intval($time_old_raw) > 0 && intval($time_old_raw) < time();
             $Method_extend = $alreadyExpired ? "resetVolumeTime" : "addTimeConvertVolume";
         }
-        if (renewal_type_changed(isset($data_user['data_limit']) ? $data_user['data_limit'] : null, $new_limit, isset($data_user['expire']) ? $time_old_raw : null, $time_day)) {
+        if (renewal_type_changed(isset($data_user['data_limit']) ? $data_user['data_limit'] : null, $new_limit, isset($data_user['expire']) ? $time_old_raw : null, $time_day, (!empty($data_user['on_hold']) || ($data_user['status'] ?? '') === 'on_hold'))) {
             $Method_extend = "resetVolumeTime";
         }
         if ($Method_extend == "resetVolumeTime") {
