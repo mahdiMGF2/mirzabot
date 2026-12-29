@@ -5431,14 +5431,14 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => $mainbalance, '{maxbalance}' => $maxbalance]), null, 'HTML');
             return;
         }
-        $nanoTag = nano_free_tag();
-        if ($nanoTag === null) {
+        // The exact amount identifies this invoice: Nano transfers carry no memo.
+        $nanoRaw = nano_free_amount($user['Processing_value'] / $tomanPerXno);
+        if ($nanoRaw === null) {
             sendmessage($from_id, $textbotlang['users']['Balance']['nanoUnavailable'], $keyboard, 'HTML');
             step('home', $from_id);
             return;
         }
-        // The exact amount identifies this invoice: Nano transfers carry no memo.
-        $nanoQuote = ['address' => $nanoAddress, 'raw' => nano_quote_raw($user['Processing_value'] / $tomanPerXno, $nanoTag), 'created' => time()];
+        $nanoQuote = ['address' => $nanoAddress, 'raw' => $nanoRaw, 'created' => time()];
         deletemessage($from_id, $message_id);
         $dateacc = date('Y/m/d H:i:s');
         $randomString = bin2hex(random_bytes(5));

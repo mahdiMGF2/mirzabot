@@ -725,15 +725,12 @@ function rate_arze()
 #-----------Nano (XNO) direct-wallet gateway------------#
 // Payments go straight to the admin's own Nano account; the bot only reads a Nano node and never holds a key.
 // Nano transfers carry no memo, so each invoice asks for its own exact amount: the price in XNO rounded up to
-// whole millionths, plus a tag of 1..999999 x 10^18 raw that no other open Nano invoice uses (1 XNO = 10^30 raw).
+// 0.001, plus a tag of 0.000001..0.000999 XNO so no other recent Nano invoice asks for the same amount. Six decimals
+// can be typed by hand and sent from an exchange, not only scanned (1 XNO = 10^30 raw).
 function nano_quote_raw($xno, $tag)
 {
-    $micro = max(1, (int) ceil(round($xno * 1000000, 6)));
-    return ($micro * 1000000 + (int) $tag) . str_repeat('0', 18);
-}
-function nano_tag_of($raw)
-{
-    return (int) substr(str_pad((string) $raw, 24, '0', STR_PAD_LEFT), -24, 6);
+    $milli = max(1, (int) ceil(round($xno * 1000, 6)));
+    return ($milli * 1000 + (int) $tag) . str_repeat('0', 24);
 }
 function nano_raw_to_xno($raw)
 {
@@ -792,8 +789,8 @@ function nano_rate_toman()
     }
     return null;
 }
-// A tag that no unpaid or recent Nano invoice uses.
-function nano_free_tag()
+// $xno as an amount that no unpaid or recent Nano invoice asks for, or null when every tag for it is taken.
+function nano_free_amount($xno)
 {
     global $pdo;
     $used = [];
@@ -802,18 +799,15 @@ function nano_free_tag()
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $quote = json_decode((string) $row['dec_not_confirmed'], true);
         if (isset($quote['raw'])) {
-            $used[nano_tag_of($quote['raw'])] = true;
+            $used[(string) $quote['raw']] = true;
         }
     }
-    for ($i = 0; $i < 20; $i++) {
-        $tag = random_int(1, 999999);
-        if (!isset($used[$tag])) {
-            return $tag;
-        }
-    }
-    for ($tag = 1; $tag <= 999999; $tag++) {
-        if (!isset($used[$tag])) {
-            return $tag;
+    $tags = range(1, 999);
+    shuffle($tags);
+    foreach ($tags as $tag) {
+        $raw = nano_quote_raw($xno, $tag);
+        if (!isset($used[$raw])) {
+            return $raw;
         }
     }
     return null;
