@@ -359,6 +359,7 @@ include __DIR__ . '/inc/layout_head.php';
                                     'Currency Rial 3' => $textbotlang['panel']['userMethodRial3'],
                                     'AbanGateway' => $textbotlang['keyboard']['iranPay4Label'],
                                     'arze digital offline' => $textbotlang['panel']['userMethodCrypto'],
+                                    'Nano' => 'Nano (XNO)',
                                 ];
                                 $payStatusMap = [
                                     'paid' => ['tag-ok', $textbotlang['panel']['userStatusSuccess']],

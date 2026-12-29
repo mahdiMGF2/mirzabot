@@ -265,6 +265,7 @@ $arzireyali3 = getPaySettingValue("statusiranpay3");
 $abangateway4 = getPaySettingValue("statusiranpay4", "offiranpay4");
 $paymentsstartelegram = getPaySettingValue("statusstar");
 $payment_status_nowpayment = getPaySettingValue("statusnowpayment");
+$payment_status_nano = getPaySettingValue("statusnano", "offnano");
 $step_payment = [
     'inline_keyboard' => []
 ];
@@ -284,6 +285,12 @@ if (($paymentexits == 0 && $paymentverify == "onpayverify"))
 if ($payment_status_nowpayment == "1") {
     $step_payment['inline_keyboard'][] = [
         ['text' => $textbotlang['textbot']['cryptoPayment'], 'callback_data' => "nowpayment"]
+    ];
+}
+// Shown only once an address is set: without one there is nowhere to pay.
+if ($payment_status_nano == "onnano" && nano_normalize_address(getPaySettingValue("nanoaddress", "")) !== null) {
+    $step_payment['inline_keyboard'][] = [
+        ['text' => $textbotlang['textbot']['nanoPayment'], 'callback_data' => "nano"]
     ];
 }
 if ($affilnecurrency == "ondigi") {
@@ -1503,9 +1510,18 @@ $nowpayment_setting_keyboard = json_encode([
         [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
     ]
 ]);
+$nano_setting_keyboard = json_encode([
+    'inline_keyboard' => [
+        [['text' => $textbotlang['keyboard']['nanoAddress'], 'callback_data' => "paygwopt-nanoAddress"], ['text' => $textbotlang['keyboard']['nanoRpc'], 'callback_data' => "paygwopt-nanoRpc"]],
+        [['text' => $textbotlang['keyboard']['cashbackNano'], 'callback_data' => "paygwopt-cashbackNano"], ['text' => $textbotlang['keyboard']['setEducationNano'], 'callback_data' => "paygwopt-setEducationNano"]],
+        [['text' => $textbotlang['keyboard']['minAmountNano'], 'callback_data' => "paygwopt-minAmountNano"], ['text' => $textbotlang['keyboard']['maxAmountNano'], 'callback_data' => "paygwopt-maxAmountNano"]],
+        [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
+    ]
+]);
 $paymentGateways = [
     'card' => ['label' => $textbotlang['keyboard']['cartToCartGateway'], 'setting' => 'Cartstatus', 'on' => 'oncard', 'off' => 'offcard', 'keyboard' => $CartManage],
     'nowpayment' => ['label' => 'NOWPayments', 'setting' => 'statusnowpayment', 'on' => '1', 'off' => '0', 'keyboard' => $nowpayment_setting_keyboard],
+    'nano' => ['label' => $textbotlang['keyboard']['nanoLabel'], 'setting' => 'statusnano', 'on' => 'onnano', 'off' => 'offnano', 'keyboard' => $nano_setting_keyboard],
     'iranpay1' => ['label' => $textbotlang['keyboard']['iranPay1Label'], 'setting' => 'statusSwapWallet', 'on' => 'onSwapinoBot', 'off' => 'offSwapinoBot', 'keyboard' => $Swapinokey],
     'iranpay2' => ['label' => $textbotlang['keyboard']['iranPay2Label'], 'setting' => 'statustarnado', 'on' => 'onternado', 'off' => 'offternado', 'keyboard' => $trnado],
     'iranpay4' => ['label' => $textbotlang['keyboard']['iranPay4Label'], 'setting' => 'statusiranpay4', 'on' => 'oniranpay4', 'off' => 'offiranpay4', 'keyboard' => $abangatewaykeyboard],

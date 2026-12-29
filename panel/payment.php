@@ -60,6 +60,7 @@ $methodMap = [
   'variza' => $textbotlang['panel']['paymentMethodVariza'],
   'arze digital offline' => $textbotlang['panel']['paymentMethodCryptoOffline'],
   'Star Telegram' => $textbotlang['panel']['paymentMethodTelegramStar'],
+  'Nano' => 'Nano (XNO)',
   'AbanGateway' => $textbotlang['keyboard']['iranPay4Label'],
   'nowpayment' => 'NowPayment',
 ];

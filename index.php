@@ -4872,7 +4872,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     update("user", "Processing_value", $balancelast, "id", $from_id);
     sendmessage($from_id, $textbotlang['users']['Balance']['selectPayment'], $step_payment, 'HTML');
     step('get_step_payment', $from_id);
-} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "iranpay3", "digitaltron", "startelegrams"])) {
+} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "iranpay3", "digitaltron", "startelegrams", "nano"])) {
     if ($user['step'] == "get_step_payment_buy") {
         $pending_order = select("invoice", "*", "id_invoice", $user['Processing_value_one'], "select");
         if ($pending_order == false || $pending_order['Status'] != "unpaid") {
@@ -5415,6 +5415,41 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
         step("getvoocherx", $from_id);
         savedata("clear", "id_payment", $randomString);
+    } elseif ($datain == "nano") {
+        $nanoAddress = nano_normalize_address(config_get('pay', "nanoaddress"));
+        $tomanPerXno = $nanoAddress === null ? null : nano_rate_toman();
+        if ($tomanPerXno === null || $tomanPerXno <= 0) {
+            sendmessage($from_id, $textbotlang['users']['Balance']['nanoUnavailable'], $keyboard, 'HTML');
+            step('home', $from_id);
+            return;
+        }
+        $mainbalance = config_get('pay', "minbalancenano");
+        $maxbalance = config_get('pay', "maxbalancenano");
+        if ($user['Processing_value'] < $mainbalance || $user['Processing_value'] > $maxbalance) {
+            $mainbalance = number_format($mainbalance);
+            $maxbalance = number_format($maxbalance);
+            sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => $mainbalance, '{maxbalance}' => $maxbalance]), null, 'HTML');
+            return;
+        }
+        $nanoTag = nano_free_tag();
+        if ($nanoTag === null) {
+            sendmessage($from_id, $textbotlang['users']['Balance']['nanoUnavailable'], $keyboard, 'HTML');
+            step('home', $from_id);
+            return;
+        }
+        // The exact amount identifies this invoice: Nano transfers carry no memo.
+        $nanoQuote = ['address' => $nanoAddress, 'raw' => nano_quote_raw($user['Processing_value'] / $tomanPerXno, $nanoTag), 'created' => time()];
+        deletemessage($from_id, $message_id);
+        $dateacc = date('Y/m/d H:i:s');
+        $randomString = bin2hex(random_bytes(5));
+        $stmt = $pdo->prepare("INSERT INTO payment_report (id_user,id_order,time,price,payment_Status,Payment_Method,dec_not_confirmed) VALUES (?,?,?,?,?,?,?)");
+        $stmt->execute([$from_id, $randomString, $dateacc, $user['Processing_value'], "Unpaid", "Nano", json_encode($nanoQuote)]);
+        linkPaymentToOrder($randomString, $user);
+        $nanoXno = nano_raw_to_xno($nanoQuote['raw']);
+        $textnano = sprintf($textbotlang['users']['Balance']['transactionCreatedNano'], $randomString, number_format($user['Processing_value'], 0), $nanoXno, $nanoAddress);
+        sendGatewayTutorial($from_id, "helpnano");
+        $message_id = sendmessage($from_id, $textnano, $keyboard, 'HTML');
+        updatePaymentMessageId($message_id, $randomString);
     } elseif ($datain == "digitaltron") {
         $rates = rate_arze();
         if ($rates === null) {

@@ -338,6 +338,17 @@ Use the button below to pay👇🏻',
 ‼️Please use another payment method for now',
                         'refundCreateFailed' => '💎  Dear user, because the service was not created, an amount of %s Toman was added to your wallet.',
                         'refundRenewFailed' => '💎  Dear user, because the service was not renewed, an amount of %s Toman was added to your wallet.',
+                        'transactionCreatedNano' => '✅ Your Nano invoice was created
+
+🛒 Tracking code: <code>%s</code>
+💲 Amount in Toman: <code>%s</code>
+
+💎 Send exactly <code>%s</code> XNO
+📮 To: <code>%s</code>
+
+⚠️ Send the exact amount in one transfer: the amount identifies your invoice. The payment is confirmed automatically within a minute.
+❌ This invoice is valid for 24 hours.',
+                        'nanoUnavailable' => '❌ Nano payment is not available right now. Please try another payment method.',
                         'transactionCreated' => '✅ Your transaction was created
         
 🛒 Tracking code:  <code>%s</code> 
@@ -1854,6 +1865,14 @@ Current value: %s Toman',
                         'intro' => '📌 From the list below you can manage the gateways.
 
 ⚠️ The Mirza team gives no guarantee for the gateways, and all use and responsibility is on you',
+                        'askNanoAddress' => '📮 Send the Nano address (nano_...) that receives payments. Payments go straight to it; the bot never holds a key.
+
+📌 Current address: <code>%s</code>',
+                        'askNanoRpc' => '🌐 Send the URL of a Nano node RPC (your own node or a public one). It is only used to read payments.
+
+📌 Current URL: <code>%s</code>',
+                        'nanoAddressInvalid' => '❌ That is not a Nano address. It must start with nano_ and be 65 characters long.',
+                        'nanoSaved' => '✅ Saved.',
                         'askNowPaymentsApi' => '⚙️ Please send your NowPayments API Key.
 
 🔑 To get your API key, visit the following site:
@@ -2898,6 +2917,13 @@ User information :
 User balance before purchase : %s
 
 ',
+                        'newPaymentNano' => '💵 New payment
+- 👤 User username : @%s
+- 🆔User numeric ID : %s
+- 💸 Transaction amount %s
+- 💎 Paid: %s XNO
+- 🔗 Block: <code>%s</code>
+- 💳 Payment method :  Nano (XNO)',
                         'newPaymentIranpay' => '💵 New payment
 - 👤 User username : @%s
 - 🆔User numeric ID : %s
@@ -3722,6 +3748,7 @@ After joining, click the check membership button',
 ',
                 'selectLocation' => '📌 Select the service location.',
                 'sell' => '🔐 Buy subscription',
+                'nanoPayment' => '💎 Nano (XNO) payment',
                 'starTelegram' => '💫 Star Telegram',
                 'support' => '☎️ Support',
                 'tariffList' => '💵 Subscription rates',
@@ -4178,6 +4205,13 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'volume' => 'Volume',
                 'volume2' => '🔋 Volume',
                 'volumeResetType' => 'Volume reset type',
+                'nanoLabel' => 'Nano (XNO)',
+                'nanoAddress' => '📮 Nano receiving address',
+                'nanoRpc' => '🌐 Nano node RPC',
+                'minAmountNano' => '⬇️ Minimum Nano amount',
+                'maxAmountNano' => '⬆️ Maximum Nano amount',
+                'cashbackNano' => '💰 Nano cashback',
+                'setEducationNano' => '📚 Set Nano tutorial',
                 'apiNowPayment' => 'API NOWPAYMENT',
                 'walletAddress' => 'Wallet address',
                 'cronStatus' => '⏱ Cron status',
