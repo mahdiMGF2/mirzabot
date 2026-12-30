@@ -3942,20 +3942,30 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
             $panelProductKeyboard['keyboard'][] = [['text' => $panelProductRow['name_product']]];
         }
     }
+    if (empty($offeredProducts)) {
+        sendmessage($from_id, $textbotlang['Admin']['addorder']['noProductForPanel'], $json_list_marzban_panel, 'HTML');
+        return;
+    }
     sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], json_encode($panelProductKeyboard), 'HTML');
     step('stependforaddorder', $from_id);
 } elseif ($user['step'] == "stependforaddorder") {
-    $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') AND status_product != 'disable' LIMIT 1");
     $stmt->execute([':name_product' => $text, ':location' => $user['Processing_value_tow']]);
     $info_product = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($info_product != false && in_array($user['Processing_value_tow'], json_decode((string) $info_product['hide_panel'], true) ?: [])) {
+        $info_product = false;
+    }
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $user['Processing_value_tow'], "select");
     $owner = select("user", "*", "id", $user['Processing_value'], "select");
-    if ($info_product == false || $marzban_list_get == false || !is_array($owner)) {
+    if ($marzban_list_get == false || !is_array($owner)) {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], $keyboardadmin, 'HTML');
+        step("home", $from_id);
+        return;
+    }
+    if ($info_product == false) {
         $productElsewhere = $pdo->prepare("SELECT 1 FROM product WHERE name_product = ? LIMIT 1");
         $productElsewhere->execute([$text]);
-        $orderErrorKey = $marzban_list_get == false || !is_array($owner) ? null : ($productElsewhere->fetchColumn() !== false ? 'productNotForPanel' : 'productNotFound');
-        sendmessage($from_id, $orderErrorKey === null ? $textbotlang['users']['status']['error'] : $textbotlang['Admin']['addorder'][$orderErrorKey], $keyboardadmin, 'HTML');
-        step("home", $from_id);
+        sendmessage($from_id, $textbotlang['Admin']['addorder'][$productElsewhere->fetchColumn() !== false ? 'productNotForPanel' : 'productNotFound'], null, 'HTML');
         return;
     }
     update("user", "Processing_value_four", $info_product['name_product'], "id", $from_id);
