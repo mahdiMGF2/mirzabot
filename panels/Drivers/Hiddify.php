@@ -81,11 +81,11 @@ class HiddifyPanelDriver extends BasePanelDriver
             );
         } else {
             $startDate = $UsernameData['start_date'] ?? null;
-            if ($startDate === null) {
+            $package_days = isset($UsernameData['package_days']) ? intval($UsernameData['package_days']) : 0;
+            if ($startDate === null || $package_days == 111111) {
                 $date = 0;
             } else {
                 $start_date = strtotime($startDate);
-                $package_days = isset($UsernameData['package_days']) ? intval($UsernameData['package_days']) : 0;
                 $end_date = $start_date + ($package_days * 86400);
                 $date = strtotime(date("Y-m-d H:i:s", $end_date));
             }
