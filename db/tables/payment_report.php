@@ -23,5 +23,6 @@ return [
         ['bottype', null, 'VARCHAR(300)'],
         ['message_id', null, 'INT'],
         ['id_invoice', 'none', 'VARCHAR(400)'],
+        ['wallet_change', null, 'INT'],
     ],
 ];

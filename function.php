@@ -832,7 +832,7 @@ function statsOverallText()
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE name_product = ?");
     $stmt->execute([$testName]);
     $count_usertest = (int) $stmt->fetchColumn();
-    $extendsum = (float) $pdo->query("SELECT SUM(price) FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')")->fetchColumn();
+    $extendsum = (float) $pdo->query("SELECT SUM(price) FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed', 'reversed')")->fetchColumn();
     $invoicesum = (float) ($active['sum'] ?? 0);
     $invoicesumall = (float) ($sold['sum'] ?? 0);
     $statistics = (int) $users['total'];
@@ -870,7 +870,7 @@ function statsRangeText($textKey, $start_time, $end_time)
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE time_sell BETWEEN ? AND ? AND name_product = ?");
     $stmt->execute([...$range, $testName]);
     $count_test = (int) $stmt->fetchColumn();
-    $stmt = $pdo->prepare("SELECT type, COUNT(*) AS count, SUM(price) AS sum FROM service_other WHERE time BETWEEN ? AND ? AND type IN ('extend_user', 'extra_user', 'extra_time_user', 'change_location') AND (type = 'change_location' OR COALESCE(status, '') NOT IN ('unpaid', 'failed')) GROUP BY type");
+    $stmt = $pdo->prepare("SELECT type, COUNT(*) AS count, SUM(price) AS sum FROM service_other WHERE time BETWEEN ? AND ? AND type IN ('extend_user', 'extra_user', 'extra_time_user', 'change_location') AND (type = 'change_location' OR COALESCE(status, '') NOT IN ('unpaid', 'failed', 'reversed')) GROUP BY type");
     $stmt->execute([$start_time, $end_time]);
     $services = $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE register BETWEEN ? AND ? AND register != 'none'");
@@ -1286,11 +1286,96 @@ function paymentOrder($order_id): array
 function claimPaymentPaid($order_id)
 {
     global $pdo;
-    $stmt = $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = :id_order AND payment_Status <> 'paid'");
+    $stmt = $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = :id_order AND payment_Status NOT IN ('paid', 'reversed')");
     $stmt->bindValue(':id_order', $order_id);
     $stmt->execute();
     clearSelectCache('payment_report');
     return $stmt->rowCount() >= 1;
+}
+
+function payment_fix_context($order_id)
+{
+    global $pdo;
+    $pay = select("payment_report", "*", "id_order", $order_id, "select");
+    if (!$pay || $pay['payment_Status'] !== 'paid' || !empty($pay['bottype']) || ($pay['Payment_Method'] ?? null) === 'low balance by admin') {
+        return null;
+    }
+    $linked = paymentOrder($order_id);
+    $paid = intval($pay['price']);
+    $ctx = ['payment' => $pay, 'type' => 'topup', 'invoice' => null, 'service_row' => null, 'order_price' => 0, 'order_failed' => false, 'service_live' => false, 'wallet_change' => $paid, 'wallet_cancel' => 0];
+    $deadStates = ['removebyadmin', 'removeTime', 'removevolume', 'removebyuser', 'unpaid', 'Unpaid', 'Unsuccessful'];
+    if ($linked['invoice']) {
+        $ctx['type'] = 'buy';
+        $ctx['invoice'] = $linked['invoice'];
+        $ctx['order_price'] = intval($linked['invoice']['price_product']);
+        $ctx['order_failed'] = in_array($linked['invoice']['Status'], ['unpaid', 'Unpaid', 'Unsuccessful'], true);
+    } elseif ($linked['service'] && in_array($linked['service']['type'], ['extend_user', 'extra_user', 'extra_time_user'], true)) {
+        $ctx['type'] = $linked['service']['type'];
+        $ctx['service_row'] = $linked['service'];
+        $ctx['order_price'] = intval($linked['service']['price']);
+        $ctx['invoice'] = select("invoice", "*", "username", $linked['service']['username'], "select") ?: null;
+        $ctx['order_failed'] = in_array($linked['service']['status'], ['unpaid', 'failed'], true);
+    }
+    if ($ctx['type'] !== 'topup') {
+        $ctx['service_live'] = !$ctx['order_failed'] && $ctx['invoice'] && !in_array($ctx['invoice']['Status'], $deadStates, true);
+        if (!$ctx['order_failed']) {
+            $ctx['wallet_change'] = $paid - $ctx['order_price'];
+            if ($ctx['type'] === 'buy') {
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM service_other WHERE username = ? AND type = 'extend_user_by_admin'");
+                $stmt->execute([$ctx['invoice']['username']]);
+                if ($stmt->fetchColumn() > 0) {
+                    $ctx['wallet_change'] = null;
+                }
+            }
+        }
+    }
+    if (($pay['wallet_change'] ?? null) !== null) {
+        $ctx['wallet_change'] = intval($pay['wallet_change']);
+    }
+    if ($ctx['type'] === 'topup' || $ctx['order_failed'] || $ctx['service_live']) {
+        $ctx['wallet_cancel'] = -intval($ctx['wallet_change']);
+    }
+    return $ctx;
+}
+
+function payment_fix_plan_lines($ctx)
+{
+    global $textbotlang;
+    $t = $textbotlang['Admin']['Payment'];
+    $lines = [$t['fixPlanStatus']];
+    if ($ctx['type'] !== 'topup') {
+        if ($ctx['order_failed']) {
+            $lines[] = $t['fixPlanOrderFailed'];
+        } elseif ($ctx['service_live']) {
+            $lines[] = sprintf($ctx['type'] === 'buy' ? $t['fixPlanDelete'] : $t['fixPlanDisable'], $ctx['invoice']['username']);
+        } else {
+            $lines[] = $t['fixPlanNoService'];
+        }
+    }
+    if ($ctx['service_live'] && $ctx['wallet_change'] === null) {
+        $lines[] = $t['fixPlanWalletUnknown'];
+    }
+    if ($ctx['wallet_cancel'] > 0) {
+        $lines[] = sprintf($t['fixPlanWalletAdd'], number_format($ctx['wallet_cancel']));
+    } elseif ($ctx['wallet_cancel'] < 0) {
+        $lines[] = sprintf($t['fixPlanWalletDeduct'], number_format(-$ctx['wallet_cancel']));
+    }
+    $lines[] = $t['fixNoteCashback'];
+    return implode("\n", $lines);
+}
+
+function payment_wallet_move($userId, $delta)
+{
+    $delta = intval($delta);
+    if ($delta === 0) {
+        return 'none';
+    }
+    if ($delta > 0) {
+        addBalance($userId, $delta);
+        return 'ok';
+    }
+    $u = select("user", "*", "id", $userId, "select");
+    return $u && deductBalance($u, -$delta) ? 'ok' : 'low';
 }
 
 function DirectPayment($order_id, $image = 'images.jpg')

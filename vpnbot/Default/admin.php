@@ -92,7 +92,7 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
     }
     $format_price_cart = number_format($Payment_report['price']);
     $Balance_id = select("user", "*", "id", $Payment_report['id_user'], "select");
-    if ($Payment_report['payment_Status'] == "paid" || $Payment_report['payment_Status'] == "reject") {
+    if ($Payment_report['payment_Status'] == "paid" || $Payment_report['payment_Status'] == "reject" || $Payment_report['payment_Status'] == "reversed") {
         telegram('answerCallbackQuery', array(
             'callback_query_id' => $callback_query_id,
             'text' => $textbotlang['Admin']['Payment']['reviewedPayment'],
@@ -146,7 +146,7 @@ if ($text == "📞 تنظیم نام کاربری پشتیبانی") {
     }
     update("user", "Processing_value", $Payment_report['id_user'], "id", $from_id);
     update("user", "Processing_value_one", $id_order, "id", $from_id);
-    if ($Payment_report['payment_Status'] == "reject" || $Payment_report['payment_Status'] == "paid") {
+    if ($Payment_report['payment_Status'] == "reject" || $Payment_report['payment_Status'] == "paid" || $Payment_report['payment_Status'] == "reversed") {
         telegram('answerCallbackQuery', array(
             'callback_query_id' => $callback_query_id,
             'text' => $textbotlang['Admin']['Payment']['reviewedPayment'],
