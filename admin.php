@@ -1244,6 +1244,7 @@ elseif ($datain == "systemsms") {
         return;
     }
     if ($panel && $panel['type'] == "ovira") {
+        savedata("save", "data_limit_reset", "no_reset");
         sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
         step('getlimitipovira', $from_id);
         return;
@@ -1252,29 +1253,19 @@ elseif ($datain == "systemsms") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
 } elseif ($user['step'] == "getlimitipovira") {
-    $userdata = json_decode($user['Processing_value'], true);
-    $panel = select("marzban_panel", "type,version_panel", "name_panel", $userdata['Location'], "select");
-    $isPasarGuard = $panel && $panel['type'] == "marzban" && (string) ($panel['version_panel'] ?? '0') === "1";
     if (!ctype_digit($text) || (int) $text > 1000) {
-        $errorText = $isPasarGuard ? $textbotlang['Admin']['Product']['invalidDeviceLimitPasarGuard'] : $textbotlang['Admin']['Product']['invalidDeviceLimit'];
-        sendmessage($from_id, $errorText, $backadmin, 'HTML');
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
         return;
     }
     savedata("save", "limit_ip", (int) $text);
-    if (!$isPasarGuard) {
-        savedata("save", "data_limit_reset", "no_reset");
-        sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Product']['askNote2'], $backadmin, 'HTML');
-    }
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
 } elseif ($user['step'] == "getnote") {
     savedata("save", "data_limit_reset", $text);
     $userdata = json_decode($user['Processing_value'], true);
     $panel = select("marzban_panel", "type,version_panel", "name_panel", $userdata['Location'], "select");
-    $isPasarGuard = $panel && $panel['type'] == "marzban" && (string) ($panel['version_panel'] ?? '0') === "1";
-    if ($isPasarGuard) {
-        sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimitPasarGuard'], $backadmin, 'HTML');
+    if ($panel && $panel['type'] == "marzban" && $panel['version_panel'] == "1") {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
         step('getlimitipovira', $from_id);
         return;
     }
@@ -1551,11 +1542,9 @@ elseif ($datain == "systemsms") {
     $count_invoice = select("invoice", "*", "name_product", $info_product['name_product'], "count");
     $infoproduct = sprintf($textbotlang['Admin']['Product']['editSummary'], $info_product['name_product'], $info_product['price_product'], $info_product['Volume_constraint'], $info_product['Location'], $info_product['Service_time'], $info_product['agent'], $info_product['data_limit_reset'], $info_product['note'], $info_product['category'], $count_invoice);
     $productKeyboard = $change_product;
-    $isPasarGuard = $panel && $panel['type'] == "marzban" && (string) ($panel['version_panel'] ?? '0') === "1";
-    if ($info_product && $panel && ($panel['type'] == "ovira" || $isPasarGuard)) {
+    if ($info_product && $panel && ($panel['type'] == "ovira" || ($panel['type'] == "marzban" && $panel['version_panel'] == "1"))) {
         $limitIp = (int) ($info_product['limit_ip'] ?? 0);
-        $limitValue = $limitIp > 0 ? $limitIp : ($isPasarGuard ? $textbotlang['Admin']['Product']['deviceLimitDefault'] : $textbotlang['Admin']['Product']['deviceLimitUnlimited']);
-        $infoproduct = rtrim($infoproduct) . "\n" . sprintf($textbotlang['Admin']['Product']['deviceLimitLine'], $limitValue);
+        $infoproduct .= "\n" . sprintf($textbotlang['Admin']['Product']['deviceLimitLine'], $limitIp > 0 ? $limitIp : $textbotlang['Admin']['Product']['deviceLimitUnlimited']);
         $productKeyboard = json_decode($change_product, true);
         array_splice($productKeyboard['keyboard'], count($productKeyboard['keyboard']) - 1, 0, [[['text' => $textbotlang['keyboard']['deviceLimit']]]]);
         $productKeyboard = json_encode($productKeyboard);
@@ -1580,17 +1569,11 @@ elseif ($datain == "systemsms") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['priceUpdated'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['deviceLimit'] && $adminrulecheck['rule'] == "administrator") {
-    $panel = select("marzban_panel", "type,version_panel", "code_panel", $user['Processing_value_one'], "select");
-    $isPasarGuard = $panel && $panel['type'] == "marzban" && (string) ($panel['version_panel'] ?? '0') === "1";
-    $askLimitText = $isPasarGuard ? $textbotlang['Admin']['Product']['askDeviceLimitPasarGuard'] : $textbotlang['Admin']['Product']['askDeviceLimit'];
-    sendmessage($from_id, $askLimitText, $backadmin, 'HTML');
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
     step('change_limit_ip', $from_id);
 } elseif ($user['step'] == "change_limit_ip") {
-    $panel = select("marzban_panel", "type,version_panel", "code_panel", $user['Processing_value_one'], "select");
-    $isPasarGuard = $panel && $panel['type'] == "marzban" && (string) ($panel['version_panel'] ?? '0') === "1";
     if (!ctype_digit($text) || (int) $text > 1000) {
-        $errorText = $isPasarGuard ? $textbotlang['Admin']['Product']['invalidDeviceLimitPasarGuard'] : $textbotlang['Admin']['Product']['invalidDeviceLimit'];
-        sendmessage($from_id, $errorText, $backadmin, 'HTML');
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
         return;
     }
     $panel = select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
@@ -1600,8 +1583,7 @@ elseif ($datain == "systemsms") {
     $stmt->bindValue(':Location', $panel['name_panel'] ?? '');
     $stmt->bindValue(':agent', $user['Processing_value_tow']);
     $stmt->execute();
-    $updatedText = $isPasarGuard ? $textbotlang['Admin']['Product']['deviceLimitUpdatedPasarGuard'] : $textbotlang['Admin']['Product']['deviceLimitUpdated'];
-    sendmessage($from_id, $updatedText, $shopkeyboard, 'HTML');
+    sendmessage($from_id, $textbotlang['Admin']['Product']['deviceLimitUpdated'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['note'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewNote'], $backadmin, 'HTML');
