@@ -26,6 +26,9 @@ class MirzaAgentPanelDriver extends BasePanelDriver
             );
         }
         $data_Output = json_decode($ConnectToPanel['body'], true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($ConnectToPanel);
+        }
         if (!$data_Output['status']) {
             $Output['status'] = 'Unsuccessful';
             if ($data_Output['msg']) {

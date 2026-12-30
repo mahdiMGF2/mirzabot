@@ -87,4 +87,14 @@ abstract class BasePanelDriver
         }
         return $result;
     }
+
+    protected function invalidPanelResponse($response)
+    {
+        $status = $response['status'] ?? '?';
+        $excerpt = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags((string) ($response['body'] ?? '')))), 0, 150);
+        return array(
+            'status' => 'Unsuccessful',
+            'msg' => "Panel returned an invalid (non-JSON) response (HTTP {$status}): {$excerpt}"
+        );
+    }
 }

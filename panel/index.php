@@ -283,6 +283,6 @@ include __DIR__ . '/inc/layout_head.php';
     </div>
 </div>
 
-<script src="js/dashboard.js"></script>
+<script src="js/dashboard.js?v=<?= filemtime(__DIR__ . '/js/dashboard.js') ?>"></script>
 
 <?php include __DIR__ . '/inc/layout_foot.php'; ?>

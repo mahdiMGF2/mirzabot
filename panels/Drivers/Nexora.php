@@ -22,6 +22,9 @@ class NexoraPanelDriver extends BasePanelDriver
             );
         }
         $data_Output = json_decode($ConnectToPanel['body'], true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($ConnectToPanel);
+        }
         if ($ConnectToPanel['status'] >= 400 || !isset($data_Output['name'])) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $data_Output['error'] ?? ('error code : ' . $ConnectToPanel['status']);
