@@ -312,7 +312,7 @@ if (preg_match('/\A\/start dp_([a-f0-9]{20})\z/', $text, $dornapalReturn)) {
     $gatewayTexts = $textbotlang['paymentGateway'];
     $message = match ($result) {
         'done' => $gatewayTexts['statusSuccess'],
-        'pending', 'unavailable' => $gatewayTexts['dornapalPending'],
+        'pending', 'unavailable', 'rejected' => $gatewayTexts['dornapalPending'],
         'review' => $gatewayTexts['dornapalReview'],
         default => $gatewayTexts['statusFailed'],
     };
@@ -5159,10 +5159,10 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
             return;
         }
-        $amount = $user['Processing_value'];
+        $amount = (int) $user['Processing_value'];
         $mainbalance = max(1000, (int) config_get('pay', 'minbalancedornapal', 1000));
         $maxbalance = min(29000000, (int) config_get('pay', 'maxbalancedornapal', 29000000));
-        if (!is_numeric($amount) || $amount != (int) $amount || $amount < $mainbalance || $amount > $maxbalance) {
+        if ($amount < $mainbalance || $amount > $maxbalance) {
             $mainbalance = number_format($mainbalance);
             $maxbalance = number_format($maxbalance);
             sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => $mainbalance, '{maxbalance}' => $maxbalance]), null, 'HTML');
@@ -5173,7 +5173,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $randomString = bin2hex(random_bytes(10));
         $idempotencyKey = 'dornapal-' . $randomString;
         try {
-            $pay = createPayDornapal((int) $amount, $randomString, $idempotencyKey);
+            $pay = createPayDornapal($amount, $randomString, $idempotencyKey);
             if ($pay === null) {
                 throw new RuntimeException('Could not create Dornapal payment');
             }
@@ -5182,7 +5182,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             $stmt = $pdo->prepare("INSERT INTO payment_report
                 (id_user, id_order, time, price, payment_Status, Payment_Method, dec_not_confirmed)
                 VALUES (?, ?, ?, ?, 'Unpaid', 'dornapal', ?)");
-            $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), (int) $amount, $pay['authority']]);
+            $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), $amount, $pay['authority']]);
             linkPaymentToOrder($randomString, $user);
             $pdo->commit();
         } catch (Throwable $error) {
@@ -5205,11 +5205,11 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
                 ]
             ]
         ]);
-        $price_format = number_format($user['Processing_value'], 0);
+        $price_format = number_format($amount);
         $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, $price_format);
         sendGatewayTutorial($from_id, "helpdornapal");
         $cardInvoice = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat'
-            ? dornapalCardInvoice($pay['authority'], (int) $amount) : null;
+            ? dornapalCardInvoice($pay['authority'], $amount) : null;
         $message_id = $cardInvoice === null ? null : sendmessage($from_id, $cardInvoice['text'], $cardInvoice['keyboard'], 'HTML');
         if (empty($message_id['ok'])) {
             $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');

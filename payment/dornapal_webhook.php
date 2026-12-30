@@ -51,9 +51,8 @@ try {
 }
 
 $code = match ($result) {
-    'done', 'review' => 200,
+    'done', 'review', 'mismatch' => 200,
     'unknown' => 404,
-    'mismatch' => 422,
     default => 503,
 };
 dornapalWebhookRespond($code, $result);

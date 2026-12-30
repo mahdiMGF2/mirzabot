@@ -5029,6 +5029,7 @@ f,n.n2',
                 'dornapalPending' => '等待付款确认',
                 'dornapalReview' => '付款已确认，请联系支持人员核查订单。',
                 'dornapalMismatch' => '⚠️ Dornapal 已确认付款，但付款信息与以下订单不符。请核对金额和订单编号。',
+                'dornapalInvalidKey' => '⚠️ Dornapal 拒绝了付款查询。商户密钥错误或属于其他网关。请更正密钥，然后检查以下订单。',
                 'dornapalDeliveryError' => '⚠️ Dornapal 付款已确认。请检查订单交付和返现情况。',
                 'reportDornapal' => '💵 Dornapal 付款
 用户 <code>%s</code>

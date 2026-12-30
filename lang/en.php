@@ -5029,6 +5029,7 @@ Payment method : First Rial currency',
                 'dornapalPending' => 'Awaiting payment confirmation',
                 'dornapalReview' => 'Payment confirmed. Contact support to check fulfillment.',
                 'dornapalMismatch' => '⚠️ Dornapal confirmed the payment, but the details do not match the order below. Check the amount and order ID.',
+                'dornapalInvalidKey' => '⚠️ Dornapal rejected the payment check. The merchant key is wrong or belongs to another gateway. Correct the key, then check the order below.',
                 'dornapalDeliveryError' => '⚠️ Dornapal payment confirmed. Check order fulfillment and cashback.',
                 'reportDornapal' => '💵 Dornapal payment
 User <code>%s</code>
