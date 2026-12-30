@@ -6767,12 +6767,10 @@ if (isset($update["inline_query"])) {
     if (is_dir($dirsource) && !deleteDirectory($dirsource)) {
         error_log('Failed to remove existing bot directory: ' . $dirsource);
     }
-    if (!copyDirectoryContents($destination . '/vpnbot/Default', $dirsource)) {
+    if (!copyDirectoryContents($destination . '/vpnbot/update', $dirsource)) {
         error_log('Failed to copy default bot files into: ' . $dirsource);
     }
-    $contentconfig = file_get_contents($dirsource . "/config.php");
-    $new_code = str_replace('BotTokenNew', $userdate['token'], $contentconfig);
-    file_put_contents($dirsource . "/config.php", $new_code);
+    file_put_contents($dirsource . "/config.php", "<?php\n\n\$ApiToken = " . var_export($userdate['token'], true) . ";\n");
     $agent_secret = bin2hex(random_bytes(24));
     setAgentWebhook($userdate['token'], $userdate['id_user'], $userdate['username'], $agent_secret);
     file_get_contents(sprintf($textbotlang['Admin']['agentbot']['activatedUrlAlt'], $userdate['token'], $userdate['id_user']));

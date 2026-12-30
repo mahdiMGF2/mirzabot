@@ -8,7 +8,7 @@ function get_userwg($username, $namepanel)
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $namepanel, "select");
     $curl = curl_init();
     curl_setopt_array($curl, array(
-        CURLOPT_URL => $marzban_list_get['url_panel'] . '/api/getWireguardConfigurationInfo?configurationName=' . $marzban_list_get['inboundid'],
+        CURLOPT_URL => $marzban_list_get['url_panel'] . '/api/getWireguardConfigurationInfo?configurationName=' . urlencode($marzban_list_get['inboundid']),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_ENCODING => '',
         CURLOPT_MAXREDIRS => 10,
@@ -122,33 +122,43 @@ function addpear($namepanel, $usernameac)
     $response['body']['response'] = $result_response;
     return $response;
 }
-function setjob($namepanel, $type, $value, $publickey)
+function sendjobwg($namepanel, $method, $legacyAction, array $job)
 {
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $namepanel, "select");
-    $data = json_encode(array(
-        "Job" => array(
-            "JobID" => generateUUID(),
-            "Configuration" => $marzban_list_get['inboundid'],
-            "Peer" => $publickey,
-            "Field" => $type,
-            "Operator" => "lgt",
-            "Value" => strval($value),
-            "CreationDate" => "",
-            "ExpireDate" => null,
-            "Action" => "restrict"
-        )
-    ));
-    $url = $marzban_list_get['url_panel'] . '/api/savePeerScheduleJob';
     $headers = array(
         'Accept: application/json',
         'wg-dashboard-apikey: ' . $marzban_list_get['password_panel'],
         'Content-Type: application/json',
     );
-    $req = new CurlRequest($url);
+    $req = new CurlRequest($marzban_list_get['url_panel'] . '/api/PeerScheduleJob');
     $req->setHeaders($headers);
-    $response = $req->post($data);
-    return $response;
-
+    $response = $req->$method(json_encode($job));
+    $result = json_decode($response['body'] ?? '', true);
+    if (!is_array($result) && in_array($response['status'], [404, 405])) {
+        $req = new CurlRequest($marzban_list_get['url_panel'] . "/api/{$legacyAction}PeerScheduleJob");
+        $req->setHeaders($headers);
+        $response = $req->post(json_encode(array("Job" => $job)));
+        $result = json_decode($response['body'] ?? '', true);
+    }
+    return array(
+        'status' => !empty($result['status']),
+        'msg' => $result['message'] ?? $response['error'] ?? 'error code : ' . $response['status']
+    );
+}
+function setjob($namepanel, $type, $value, $publickey)
+{
+    $marzban_list_get = select("marzban_panel", "*", "name_panel", $namepanel, "select");
+    return sendjobwg($namepanel, 'post', 'save', array(
+        "JobID" => generateUUID(),
+        "Configuration" => $marzban_list_get['inboundid'],
+        "Peer" => $publickey,
+        "Field" => $type,
+        "Operator" => "lgt",
+        "Value" => strval($value),
+        "CreationDate" => "",
+        "ExpireDate" => null,
+        "Action" => "restrict"
+    ));
 }
 function updatepear($namepanel, array $config)
 {
@@ -164,21 +174,9 @@ function updatepear($namepanel, array $config)
     $response = $req->post($config);
     return $response;
 }
-function deletejob($namepanel, array $config)
+function deletejob($namepanel, array $job)
 {
-
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $namepanel, "select");
-    $configpanel = json_encode($config);
-    $url = $marzban_list_get['url_panel'] . '/api/deletePeerScheduleJob';
-    $headers = array(
-        'Accept: application/json',
-        'wg-dashboard-apikey: ' . $marzban_list_get['password_panel'],
-        'Content-Type: application/json',
-    );
-    $req = new CurlRequest($url);
-    $req->setHeaders($headers);
-    $response = $req->post($configpanel);
-    return $response;
+    return sendjobwg($namepanel, 'delete', 'delete', $job);
 }
 function ResetUserDataUsagewg($publickey, $namepanel)
 {

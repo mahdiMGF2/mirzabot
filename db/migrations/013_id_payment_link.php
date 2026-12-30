@@ -39,8 +39,10 @@ return static function (PDO $pdo, Schema $schema): void {
         }
         $run('shrink_id_order', "ALTER TABLE `payment_report` MODIFY `id_order` VARCHAR(80) CHARACTER SET {$idOrder['CHARACTER_SET_NAME']} COLLATE {$idOrder['COLLATION_NAME']} NULL");
     }
-    if (!$indexExists('payment_report', 'idx_payreport_id_order')) {
-        $run('id_order_index', "ALTER TABLE `payment_report` ADD INDEX `idx_payreport_id_order` (`id_order`)");
+    $nonUnique = $pdo->query("SELECT NON_UNIQUE FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'payment_report' AND INDEX_NAME = 'idx_payreport_id_order'")->fetchColumn();
+    if ($nonUnique === false || (int) $nonUnique === 1) {
+        $dropIndex = $nonUnique === false ? '' : 'DROP INDEX `idx_payreport_id_order`, ';
+        $run('id_order_unique', "ALTER TABLE `payment_report` {$dropIndex}ADD UNIQUE INDEX `idx_payreport_id_order` (`id_order`)");
     }
 
     foreach (['invoice' => ['idx_invoice_id_payment', 'fk_invoice_payment_report'], 'service_other' => ['idx_serviceother_id_payment', 'fk_service_other_payment_report']] as $table => [$indexName, $foreignKeyName]) {
