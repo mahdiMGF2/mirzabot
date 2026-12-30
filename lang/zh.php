@@ -1768,6 +1768,9 @@ n2',
                         'noneFound' => '❌ 没有机器人',
                         'webhookRunning' => '📌 正在执行 webhook ...',
                         'webhookDone' => '✅ webhook 执行成功。',
+                        'updateDone' => '✅ 代理机器人已更新到版本 %s。（%s / %s 个机器人）',
+                        'updateFailed' => '❌ 以下机器人未更新：
+%s',
                         'activatedUrlAlt' => 'https://api.telegram.org/bot%s/sendmessage?chat_id=%s&text=✅ 尊敬的用户，您的机器人已成功安装。',
                         'created' => '✅ 代理机器人创建成功。
 ⚙️ 机器人用户名：@%s
@@ -4202,6 +4205,7 @@ f,n.n2',
                 'quickSetVolumePrice' => '🔋 快速设置流量价格',
                 'rebecca' => 'Rebecca',
                 'reWebhookAgentBots' => '🔗 重新设置代理机器人 webhook',
+                'updateAgentBots' => '♻️ 更新代理机器人',
                 'setBotCommands' => '⛏ 机器人命令',
                 'apiToken' => '🔑 API 令牌',
                 'receiveMembershipGift' => '🎁 领取会员礼品',

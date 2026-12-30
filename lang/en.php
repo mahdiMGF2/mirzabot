@@ -1768,6 +1768,9 @@ Status: approved (%s)',
                         'noneFound' => '❌ There is no bot',
                         'webhookRunning' => '📌 Performing webhook ...',
                         'webhookDone' => '✅ The webhook was performed successfully.',
+                        'updateDone' => '✅ Agent bots were updated to version %s. (%s of %s bots)',
+                        'updateFailed' => '❌ These bots were not updated:
+%s',
                         'activatedUrlAlt' => 'https://api.telegram.org/bot%s/sendmessage?chat_id=%s&text=✅ Dear user, your bot was installed successfully.',
                         'created' => '✅ The agent bot was created successfully.
 ⚙️ Bot username  : @%s
@@ -4202,6 +4205,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'quickSetVolumePrice' => '🔋 Quick volume price setting',
                 'rebecca' => 'Rebecca',
                 'reWebhookAgentBots' => '🔗 Re-webhook agent bots',
+                'updateAgentBots' => '♻️ Update agent bots',
                 'setBotCommands' => '⛏ Bot commands',
                 'apiToken' => '🔑 API token',
                 'receiveMembershipGift' => '🎁 Receive membership gift',

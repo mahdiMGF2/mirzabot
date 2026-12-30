@@ -1768,6 +1768,9 @@ n2',
                         'noneFound' => '❌ Бота нет',
                         'webhookRunning' => '📌 Выполнение webhook ...',
                         'webhookDone' => '✅ Webhook успешно выполнен.',
+                        'updateDone' => '✅ Боты агентов обновлены до версии %s. (%s из %s ботов)',
+                        'updateFailed' => '❌ Эти боты не обновлены:
+%s',
                         'activatedUrlAlt' => 'https://api.telegram.org/bot%s/sendmessage?chat_id=%s&text=✅ Уважаемый пользователь, ваш бот успешно установлен.',
                         'created' => '✅ Бот агента успешно создан.
 ⚙️ Имя пользователя бота  : @%s
@@ -4202,6 +4205,7 @@ ID пользователя : %s
                 'quickSetVolumePrice' => '🔋 Быстрая настройка цены трафика',
                 'rebecca' => 'Rebecca',
                 'reWebhookAgentBots' => '🔗 Повторный webhook ботов агентов',
+                'updateAgentBots' => '♻️ Обновить ботов агентов',
                 'setBotCommands' => '⛏ Команды бота',
                 'apiToken' => '🔑 API токен',
                 'receiveMembershipGift' => '🎁 Получить подарок за членство',

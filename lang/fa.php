@@ -1759,6 +1759,9 @@ n2',
                         'noneFound' => '❌ رباتی وجود ندارد',
                         'webhookRunning' => '📌 در انجام وبهوک ...',
                         'webhookDone' => '✅ وبهوک با موفقیت انجام شد.',
+                        'updateDone' => '✅ آپدیت ربات های نماینده به نسخه %s انجام شد. (%s از %s ربات)',
+                        'updateFailed' => '❌ آپدیت این ربات ها انجام نشد:
+%s',
                         'activatedUrlAlt' => 'https://api.telegram.org/bot%s/sendmessage?chat_id=%s&text=✅ کاربر عزیز ربات شما با موفقیت نصب گردید.',
                         'created' => '✅ ربات نماینده با موفقیت ساخته شد.
 ⚙️ نام کاربری ربات  : @%s
@@ -4180,6 +4183,7 @@ f,n.n2',
                 'quickSetVolumePrice' => '🔋 تنظیم سریع قیمت حجم',
                 'rebecca' => 'ربکا',
                 'reWebhookAgentBots' => '🔗 وبهوک مجدد ربات های نماینده',
+                'updateAgentBots' => '♻️ آپدیت ربات های نماینده',
                 'setBotCommands' => '⛏ دستورات ربات',
                 'apiToken' => '🔑 توکن API',
                 'receiveMembershipGift' => '🎁 دریافت هدیه عضویت',

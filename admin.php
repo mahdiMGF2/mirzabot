@@ -7758,6 +7758,30 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
         setAgentWebhook($bot['bot_token'], $bot['id_user'], $bot['username'], $agent_secret);
     }
     sendmessage($from_id, $textbotlang['Admin']['agentbot']['webhookDone'], null, 'HTML');
+} elseif ($text == $textbotlang['keyboard']['updateAgentBots'] && $adminrulecheck['rule'] == "administrator") {
+    $bots_agent = select("botsaz", "*", null, null, "fetchAll");
+    if (count($bots_agent) == 0) {
+        sendmessage($from_id, $textbotlang['Admin']['agentbot']['noneFound'], null, 'HTML');
+        return;
+    }
+    $source = getcwd() . '/vpnbot/update';
+    $failed_bots = [];
+    foreach ($bots_agent as $bot) {
+        $botdir = getcwd() . "/vpnbot/{$bot['id_user']}{$bot['username']}";
+        $old_text = is_file("$botdir/text.json") ? json_decode(file_get_contents("$botdir/text.json"), true) : null;
+        if (!is_dir($botdir) || !copyDirectoryContents($source, $botdir)) {
+            $failed_bots[] = "@{$bot['username']}";
+        }
+        if (is_array($old_text)) {
+            $new_text = json_decode(file_get_contents("$source/text.json"), true);
+            file_put_contents("$botdir/text.json", json_encode(array_replace_recursive($new_text, $old_text), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        }
+    }
+    $textupdate = sprintf($textbotlang['Admin']['agentbot']['updateDone'], file_get_contents("$source/version"), count($bots_agent) - count($failed_bots), count($bots_agent));
+    if ($failed_bots) {
+        $textupdate .= "\n\n" . sprintf($textbotlang['Admin']['agentbot']['updateFailed'], implode("\n", $failed_bots));
+    }
+    sendmessage($from_id, $textupdate, null, 'HTML');
 } elseif (preg_match('/statuscronuser-(.*)/', $datain, $dataget)) {
     $id_user = $dataget[1];
     $user_status = select("user", "*", "id", $id_user);
