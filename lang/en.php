@@ -1785,6 +1785,7 @@ Status: approved (%s)',
 🔹 Reset time, add volume: time restarts from today and the product\'s volume is added to the current volume; usage is not reset.
 🔹 Reset volume, add time: usage goes to zero and the volume equals the product\'s volume; the product\'s days are added to the current expiry.
 🔹 Carry remaining to next month: usage goes to zero, the remaining volume is added to the product\'s volume and the days are added to the current expiry.
+🔹 Reset time, carry remaining volume: usage goes to zero, the remaining volume is added to the product\'s volume and time restarts from today.
 🔹 Smart renew: before expiry it works like "Carry remaining to next month"; after expiry it works like "Reset volume and time".',
                         'saveData' => '✅ The service renewal method was successfully updated',
                         'invalidMethod' => '❌ The renewal method is invalid; select the correct renewal method from the list below',
@@ -3923,6 +3924,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'addOrder' => '🛒 Add order',
                 'addProduct' => '🛍 Add product',
                 'addTimeConvertVolume' => 'Carry remaining to next month',
+                'resetTimeConvertVolume' => 'Reset time, carry remaining volume',
                 'smartRenew' => 'Smart renew (before expiry: carry over the rest; after expiry: start fresh)',
                 'addTimeVolumeNextMonth' => 'Add volume and time',
                 'adminDeletedService' => '🔗 An admin deleted a service from the bot\'s database.

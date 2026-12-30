@@ -247,7 +247,7 @@ class ManagePanel
                 );
             }
             $time_new = $time_new_add;
-        } elseif ($Method_extend == "addTimeConvertVolume") {
+        } elseif (in_array($Method_extend, ["addTimeConvertVolume", "resetTimeConvertVolume"], true)) {
             $reset = $this->ResetUserDataUsage($username, $panel['name_panel']);
             if ($reset['status'] == false) {
                 return array(
@@ -255,7 +255,9 @@ class ManagePanel
                     'msg' => 'error reset : ' . $reset['msg']
                 );
             }
-            $time_new = $time_new_add;
+            if ($Method_extend == "addTimeConvertVolume") {
+                $time_new = $time_new_add;
+            }
             $data_limit_last = $data_user['data_limit'] - $data_user['used_traffic'];
             $data_limit_last = $data_limit_last < 0 ? 0 : $data_limit_last;
             // an unlimited plan (0) must stay unlimited, so the leftover volume is only carried over for limited plans

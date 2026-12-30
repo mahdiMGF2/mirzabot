@@ -217,7 +217,7 @@ class HiddifyPanelDriver extends BasePanelDriver
             "usage_limit_GB" => $data_limit_new / pow(1024, 3),
             "start_date" => null
         );
-        if (in_array($Method_extend, ["resetVolumeTime", "resetVolumeAddTime", "addTimeConvertVolume"], true)) {
+        if (in_array($Method_extend, ["resetVolumeTime", "resetVolumeAddTime", "addTimeConvertVolume", "resetTimeConvertVolume"], true)) {
             $data['current_usage_GB'] = "0";
         }
         return $this->applyModify($username, $panel['name_panel'], $data);

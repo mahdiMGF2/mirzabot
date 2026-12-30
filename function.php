@@ -2559,7 +2559,7 @@ function renewal_type_warning(array $lang, $currentLimitBytes, $newVolumeGb, $cu
 }
 function extendMethodKeys()
 {
-    return ['resetVolumeTime', 'addTimeVolumeNextMonth', 'resetTimeAddVolume', 'resetVolumeAddTime', 'addTimeConvertVolume', 'smartRenew'];
+    return ['resetVolumeTime', 'addTimeVolumeNextMonth', 'resetTimeAddVolume', 'resetVolumeAddTime', 'addTimeConvertVolume', 'resetTimeConvertVolume', 'smartRenew'];
 }
 function extendMethodLabels()
 {

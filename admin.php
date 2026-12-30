@@ -4129,6 +4129,7 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         $textbotlang['keyboard']['resetTimeAddVolume'],
         $textbotlang['keyboard']['resetVolumeAddTime'],
         $textbotlang['keyboard']['addTimeConvertVolume'],
+        $textbotlang['keyboard']['resetTimeConvertVolume'],
         $textbotlang['keyboard']['smartRenew']
     );
     if (!in_array($text, $aarayvalid)) {
