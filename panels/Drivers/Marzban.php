@@ -131,8 +131,8 @@ class MarzbanPanelDriver extends BasePanelDriver
             $Output = array(
                 'status' => $UsernameData['status'] ?? 'Unknown',
                 'username' => $UsernameData['username'] ?? $username,
-                'data_limit' => $UsernameData['data_limit'] ?? null,
-                'expire' => $UsernameData['expire'] ?? null,
+                'data_limit' => $UsernameData['data_limit'] ?? 0,
+                'expire' => $UsernameData['expire'] ?? 0,
                 'online_at' => $UsernameData['online_at'] ?? null,
                 'used_traffic' => $UsernameData['used_traffic'] ?? null,
                 'links' => $UsernameData['links'] ?? [],

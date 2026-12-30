@@ -2494,6 +2494,32 @@ function bottext_apply_overrides(array &$base, $lang)
     }
     customEmojiLabels($emojiLabels);
 }
+function renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): bool
+{
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        return true;
+    }
+    if ($onHold || $currentExpire === null || $newDays === null || intval($currentExpire) < 0) {
+        return false;
+    }
+    return (intval($currentExpire) == 0) !== (intval($newDays) == 0);
+}
+
+function renewal_type_warning(array $lang, $currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): string
+{
+    if (!renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire, $newDays, $onHold)) {
+        return '';
+    }
+    $e = $lang['users']['extend'];
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        $from = intval($currentLimitBytes) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+        $to = intval($newVolumeGb) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+    } else {
+        $from = intval($currentExpire) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+        $to = intval($newDays) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+    }
+    return "\n\n" . sprintf($e['typeChangeWarning'], $from, $to);
+}
 function extendMethodKeys()
 {
     return ['resetVolumeTime', 'addTimeVolumeNextMonth', 'resetTimeAddVolume', 'resetVolumeAddTime', 'addTimeConvertVolume', 'smartRenew'];

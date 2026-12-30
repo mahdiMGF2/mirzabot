@@ -68,6 +68,7 @@ class OviraPanelDriver extends BasePanelDriver
             'status' => status_ovira($user),
             'username' => $user['name'],
             'data_limit' => (int) $user['trafficLimit'],
+            'on_hold' => !empty($user['pending']),
             'expire' => !empty($user['pending']) ? 0 : (int) $user['expireAt'],
             'online_at' => $online_at,
             'used_traffic' => (int) $user['usedUp'] + (int) $user['usedDown'],
