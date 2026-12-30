@@ -1244,6 +1244,7 @@ elseif ($datain == "systemsms") {
         return;
     }
     if ($panel && $panel['type'] == "ovira") {
+        savedata("save", "data_limit_reset", "no_reset");
         sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
         step('getlimitipovira', $from_id);
         return;
@@ -1257,11 +1258,17 @@ elseif ($datain == "systemsms") {
         return;
     }
     savedata("save", "limit_ip", (int) $text);
-    savedata("save", "data_limit_reset", "no_reset");
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
 } elseif ($user['step'] == "getnote") {
     savedata("save", "data_limit_reset", $text);
+    $userdata = json_decode($user['Processing_value'], true);
+    $panel = select("marzban_panel", "type,version_panel", "name_panel", $userdata['Location'], "select");
+    if ($panel && $panel['type'] == "marzban" && $panel['version_panel'] == "1") {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
+        step('getlimitipovira', $from_id);
+        return;
+    }
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote2'], $backadmin, 'HTML');
     step('endstep', $from_id);
 } elseif ($user['step'] == "endstep") {
@@ -1535,7 +1542,7 @@ elseif ($datain == "systemsms") {
     $count_invoice = select("invoice", "*", "name_product", $info_product['name_product'], "count");
     $infoproduct = sprintf($textbotlang['Admin']['Product']['editSummary'], $info_product['name_product'], $info_product['price_product'], $info_product['Volume_constraint'], $info_product['Location'], $info_product['Service_time'], $info_product['agent'], $info_product['data_limit_reset'], $info_product['note'], $info_product['category'], $count_invoice);
     $productKeyboard = $change_product;
-    if ($info_product && $panel && $panel['type'] == "ovira") {
+    if ($info_product && $panel && ($panel['type'] == "ovira" || ($panel['type'] == "marzban" && $panel['version_panel'] == "1"))) {
         $limitIp = (int) ($info_product['limit_ip'] ?? 0);
         $infoproduct .= "\n" . sprintf($textbotlang['Admin']['Product']['deviceLimitLine'], $limitIp > 0 ? $limitIp : $textbotlang['Admin']['Product']['deviceLimitUnlimited']);
         $productKeyboard = json_decode($change_product, true);
