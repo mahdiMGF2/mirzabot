@@ -832,7 +832,7 @@ function statsOverallText()
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE name_product = ?");
     $stmt->execute([$testName]);
     $count_usertest = (int) $stmt->fetchColumn();
-    $extendsum = (float) $pdo->query("SELECT SUM(price) FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')")->fetchColumn();
+    $extendsum = (float) $pdo->query("SELECT SUM(price) FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed', 'reversed')")->fetchColumn();
     $invoicesum = (float) ($active['sum'] ?? 0);
     $invoicesumall = (float) ($sold['sum'] ?? 0);
     $statistics = (int) $users['total'];
@@ -851,7 +851,8 @@ function statsOverallText()
         'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
         'Currency Rial 3' => $textbotlang['textbot']['iranPay1'],
         'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
-        'Star Telegram' => $textbotlang['textbot']['starTelegram']
+        'Star Telegram' => $textbotlang['textbot']['starTelegram'],
+        'AbanGateway' => $textbotlang['textbot']['iranPay4'],
     ];
     foreach ($pdo->query("SELECT SUM(price) AS sumpay, Payment_Method, COUNT(price) AS countpay FROM payment_report WHERE payment_Status = 'paid' AND Payment_Method NOT IN ('add balance by admin','low balance by admin') GROUP BY Payment_Method") as $payment) {
         $status_var = $paymentLabels[$payment['Payment_Method']] ?? $payment['Payment_Method'];
@@ -870,7 +871,7 @@ function statsRangeText($textKey, $start_time, $end_time)
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE time_sell BETWEEN ? AND ? AND name_product = ?");
     $stmt->execute([...$range, $testName]);
     $count_test = (int) $stmt->fetchColumn();
-    $stmt = $pdo->prepare("SELECT type, COUNT(*) AS count, SUM(price) AS sum FROM service_other WHERE time BETWEEN ? AND ? AND type IN ('extend_user', 'extra_user', 'extra_time_user', 'change_location') AND (type = 'change_location' OR COALESCE(status, '') NOT IN ('unpaid', 'failed')) GROUP BY type");
+    $stmt = $pdo->prepare("SELECT type, COUNT(*) AS count, SUM(price) AS sum FROM service_other WHERE time BETWEEN ? AND ? AND type IN ('extend_user', 'extra_user', 'extra_time_user', 'change_location') AND (type = 'change_location' OR COALESCE(status, '') NOT IN ('unpaid', 'failed', 'reversed')) GROUP BY type");
     $stmt->execute([$start_time, $end_time]);
     $services = $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE register BETWEEN ? AND ? AND register != 'none'");
@@ -1207,6 +1208,40 @@ function admin_order_price(array $owner, array $product): int
     }
     return (int) max(0, round($price));
 }
+function admin_extend_quote(array $owner, array $product): array
+{
+    $price = floatval($product['price_product']);
+    if (intval($owner['pricediscount'] ?? 0) != 0) {
+        $price = $price - ($price * $owner['pricediscount']) / 100;
+    }
+    $price = max(0, round($price));
+    if ($owner['agent'] == "f") {
+        $percent = config_get('shop', "chashbackextend") ?? 0;
+    } else {
+        $percent = (json_decode((string) config_get('shop', "chashbackextend_agent"), true) ?: [])[$owner['agent']] ?? 0;
+    }
+    $cashback = 0;
+    if (intval($percent) != 0 && $price != 0) {
+        $cashback = round(($price * $percent) / 100);
+    }
+    return ['price' => $price, 'cashback' => $cashback, 'charge' => max($price - $cashback, 0)];
+}
+function admin_extend_plans(array $invoice, array $owner): array
+{
+    global $pdo, $textbotlang;
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND one_buy_status = '0' ORDER BY display_order, id");
+    $stmt->execute([':loc' => $invoice['Service_location'], ':agent' => $owner['agent']]);
+    $rows = [];
+    while ($product = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $hide = json_decode((string) $product['hide_panel'], true);
+        if (is_array($hide) && in_array($invoice['Service_location'], $hide)) {
+            continue;
+        }
+        $quote = admin_extend_quote($owner, $product);
+        $rows[] = [['text' => $product['name_product'] . " - " . number_format($quote['price']) . $textbotlang['common']['labels']['tomanUnit'], 'callback_data' => "extadminplan-" . $invoice['id_invoice'] . "-" . $product['code_product']]];
+    }
+    return $rows;
+}
 function cancelPendingGatewayOrders($id_user): void
 {
     global $pdo;
@@ -1252,11 +1287,96 @@ function paymentOrder($order_id): array
 function claimPaymentPaid($order_id)
 {
     global $pdo;
-    $stmt = $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = :id_order AND payment_Status <> 'paid'");
+    $stmt = $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = :id_order AND payment_Status NOT IN ('paid', 'reversed')");
     $stmt->bindValue(':id_order', $order_id);
     $stmt->execute();
     clearSelectCache('payment_report');
     return $stmt->rowCount() >= 1;
+}
+
+function payment_fix_context($order_id)
+{
+    global $pdo;
+    $pay = select("payment_report", "*", "id_order", $order_id, "select");
+    if (!$pay || $pay['payment_Status'] !== 'paid' || !empty($pay['bottype']) || ($pay['Payment_Method'] ?? null) === 'low balance by admin') {
+        return null;
+    }
+    $linked = paymentOrder($order_id);
+    $paid = intval($pay['price']);
+    $ctx = ['payment' => $pay, 'type' => 'topup', 'invoice' => null, 'service_row' => null, 'order_price' => 0, 'order_failed' => false, 'service_live' => false, 'wallet_change' => $paid, 'wallet_cancel' => 0];
+    $deadStates = ['removebyadmin', 'removeTime', 'removevolume', 'removebyuser', 'unpaid', 'Unpaid', 'Unsuccessful'];
+    if ($linked['invoice']) {
+        $ctx['type'] = 'buy';
+        $ctx['invoice'] = $linked['invoice'];
+        $ctx['order_price'] = intval($linked['invoice']['price_product']);
+        $ctx['order_failed'] = in_array($linked['invoice']['Status'], ['unpaid', 'Unpaid', 'Unsuccessful'], true);
+    } elseif ($linked['service'] && in_array($linked['service']['type'], ['extend_user', 'extra_user', 'extra_time_user'], true)) {
+        $ctx['type'] = $linked['service']['type'];
+        $ctx['service_row'] = $linked['service'];
+        $ctx['order_price'] = intval($linked['service']['price']);
+        $ctx['invoice'] = select("invoice", "*", "username", $linked['service']['username'], "select") ?: null;
+        $ctx['order_failed'] = in_array($linked['service']['status'], ['unpaid', 'failed'], true);
+    }
+    if ($ctx['type'] !== 'topup') {
+        $ctx['service_live'] = !$ctx['order_failed'] && $ctx['invoice'] && !in_array($ctx['invoice']['Status'], $deadStates, true);
+        if (!$ctx['order_failed']) {
+            $ctx['wallet_change'] = $paid - $ctx['order_price'];
+            if ($ctx['type'] === 'buy') {
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM service_other WHERE username = ? AND type = 'extend_user_by_admin'");
+                $stmt->execute([$ctx['invoice']['username']]);
+                if ($stmt->fetchColumn() > 0) {
+                    $ctx['wallet_change'] = null;
+                }
+            }
+        }
+    }
+    if (($pay['wallet_change'] ?? null) !== null) {
+        $ctx['wallet_change'] = intval($pay['wallet_change']);
+    }
+    if ($ctx['type'] === 'topup' || $ctx['order_failed'] || $ctx['service_live']) {
+        $ctx['wallet_cancel'] = -intval($ctx['wallet_change']);
+    }
+    return $ctx;
+}
+
+function payment_fix_plan_lines($ctx)
+{
+    global $textbotlang;
+    $t = $textbotlang['Admin']['Payment'];
+    $lines = [$t['fixPlanStatus']];
+    if ($ctx['type'] !== 'topup') {
+        if ($ctx['order_failed']) {
+            $lines[] = $t['fixPlanOrderFailed'];
+        } elseif ($ctx['service_live']) {
+            $lines[] = sprintf($ctx['type'] === 'buy' ? $t['fixPlanDelete'] : $t['fixPlanDisable'], $ctx['invoice']['username']);
+        } else {
+            $lines[] = $t['fixPlanNoService'];
+        }
+    }
+    if ($ctx['service_live'] && $ctx['wallet_change'] === null) {
+        $lines[] = $t['fixPlanWalletUnknown'];
+    }
+    if ($ctx['wallet_cancel'] > 0) {
+        $lines[] = sprintf($t['fixPlanWalletAdd'], number_format($ctx['wallet_cancel']));
+    } elseif ($ctx['wallet_cancel'] < 0) {
+        $lines[] = sprintf($t['fixPlanWalletDeduct'], number_format(-$ctx['wallet_cancel']));
+    }
+    $lines[] = $t['fixNoteCashback'];
+    return implode("\n", $lines);
+}
+
+function payment_wallet_move($userId, $delta)
+{
+    $delta = intval($delta);
+    if ($delta === 0) {
+        return 'none';
+    }
+    if ($delta > 0) {
+        addBalance($userId, $delta);
+        return 'ok';
+    }
+    $u = select("user", "*", "id", $userId, "select");
+    return $u && deductBalance($u, -$delta) ? 'ok' : 'low';
 }
 
 function DirectPayment($order_id, $image = 'images.jpg')
@@ -2411,6 +2531,32 @@ function bottext_apply_overrides(array &$base, $lang)
     }
     customEmojiLabels($emojiLabels);
 }
+function renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): bool
+{
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        return true;
+    }
+    if ($onHold || $currentExpire === null || $newDays === null || intval($currentExpire) < 0) {
+        return false;
+    }
+    return (intval($currentExpire) == 0) !== (intval($newDays) == 0);
+}
+
+function renewal_type_warning(array $lang, $currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): string
+{
+    if (!renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire, $newDays, $onHold)) {
+        return '';
+    }
+    $e = $lang['users']['extend'];
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        $from = intval($currentLimitBytes) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+        $to = intval($newVolumeGb) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+    } else {
+        $from = intval($currentExpire) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+        $to = intval($newDays) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+    }
+    return "\n\n" . sprintf($e['typeChangeWarning'], $from, $to);
+}
 function extendMethodKeys()
 {
     return ['resetVolumeTime', 'addTimeVolumeNextMonth', 'resetTimeAddVolume', 'resetVolumeAddTime', 'addTimeConvertVolume', 'smartRenew'];
@@ -3357,4 +3503,116 @@ function extend_product_keyboard(array $invoice, array $user, ?string $category,
     }
     $kb['inline_keyboard'][] = [['text' => $textbotlang['keyboard']['backToPreviousMenu'], 'callback_data' => $backCallback]];
     return json_encode($kb);
+}
+function &idle_notice_cache(): array
+{
+    static $cache = [];
+    return $cache;
+}
+function idle_notice_preload(array $keys): void
+{
+    global $pdo;
+    $cache = &idle_notice_cache();
+    foreach (array_chunk(array_values(array_unique($keys)), 500) as $chunk) {
+        $stmt = $pdo->prepare("SELECT * FROM idle_notice_state WHERE item_key IN (" . implode(',', array_fill(0, count($chunk), '?')) . ")");
+        $stmt->execute($chunk);
+        $found = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $cache[$row['item_key']] = $row;
+            $found[$row['item_key']] = true;
+        }
+        foreach ($chunk as $key) {
+            if (!isset($found[$key])) {
+                $cache[$key] = false;
+            }
+        }
+    }
+}
+function idle_notice_cleanup(): void
+{
+    global $pdo;
+    $last = $pdo->query("SELECT changed_at FROM idle_notice_state WHERE item_key = '_cleanup'")->fetchColumn();
+    if ($last !== false && time() - (int) $last < 86400) {
+        return;
+    }
+    $pdo->prepare("INSERT INTO idle_notice_state (item_key,changed_at) VALUES ('_cleanup',?) ON DUPLICATE KEY UPDATE changed_at = VALUES(changed_at)")->execute([time()]);
+    $ids = [];
+    foreach ($pdo->query("SELECT item_key FROM idle_notice_state WHERE item_key LIKE 'inv:%'")->fetchAll(PDO::FETCH_COLUMN) as $key) {
+        $ids[substr($key, 4)] = $key;
+    }
+    foreach (array_chunk(array_keys($ids), 500) as $chunk) {
+        $stmt = $pdo->prepare("SELECT id_invoice FROM invoice WHERE id_invoice IN (" . implode(',', array_fill(0, count($chunk), '?')) . ") AND Status NOT IN ('removebyadmin', 'removeTime', 'removevolume', 'removebyuser', 'Unsuccessful')");
+        $stmt->execute($chunk);
+        $live = array_flip(array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
+        foreach ($chunk as $id) {
+            if (!isset($live[(string) $id])) {
+                $pdo->prepare("DELETE FROM idle_notice_state WHERE item_key = ?")->execute([$ids[$id]]);
+            }
+        }
+    }
+}
+function idle_notice_due(string $key, int $usedBytes, ?int $idleSinceTs = null): ?int
+{
+    global $pdo;
+    $days = max(1, (int) config_get('setting', 'idle_notice_days', 7));
+    $repeat = max(0, (int) config_get('setting', 'idle_notice_repeat', 0));
+    $now = time();
+    $cache = &idle_notice_cache();
+    if (array_key_exists($key, $cache)) {
+        $row = $cache[$key];
+    } else {
+        $row = $pdo->prepare("SELECT * FROM idle_notice_state WHERE item_key = ?");
+        $row->execute([$key]);
+        $row = $row->fetch(PDO::FETCH_ASSOC);
+    }
+    unset($cache[$key]);
+    if (!$row) {
+        $start = $idleSinceTs ? min($idleSinceTs, $now) : $now;
+        $pdo->prepare("INSERT INTO idle_notice_state (item_key,last_bytes,changed_at) VALUES (?,?,?)")->execute([$key, $usedBytes, $start]);
+        $row = ['last_bytes' => $usedBytes, 'changed_at' => $start, 'notice_at' => 0, 'notice_count' => 0];
+    } elseif ($usedBytes > 0 && $usedBytes != (int) $row['last_bytes']) {
+        $pdo->prepare("UPDATE idle_notice_state SET last_bytes = ?, changed_at = ?, notice_at = 0, notice_count = 0 WHERE item_key = ?")->execute([$usedBytes, $now, $key]);
+        return null;
+    } elseif ($usedBytes != (int) $row['last_bytes']) {
+        $pdo->prepare("UPDATE idle_notice_state SET last_bytes = ? WHERE item_key = ?")->execute([$usedBytes, $key]);
+    }
+    $changedAt = $idleSinceTs !== null ? max((int) $row['changed_at'], min($idleSinceTs, $now)) : (int) $row['changed_at'];
+    if ((int) $row['notice_count'] > 0 && $changedAt > (int) $row['notice_at']) {
+        $pdo->prepare("UPDATE idle_notice_state SET notice_at = 0, notice_count = 0, changed_at = ? WHERE item_key = ?")->execute([$changedAt, $key]);
+        $row['notice_count'] = 0;
+    }
+    $idleDays = intdiv($now - $changedAt, 86400);
+    if ($idleDays < $days)
+        return null;
+    if ((int) $row['notice_count'] > 0) {
+        if ($repeat == 0 || $now - (int) $row['notice_at'] < $repeat * 86400)
+            return null;
+    }
+    return $idleDays;
+}
+
+function idle_notice_mark_sent(string $key): void
+{
+    global $pdo;
+    $cache = &idle_notice_cache();
+    unset($cache[$key]);
+    $pdo->prepare("UPDATE idle_notice_state SET notice_at = ?, notice_count = notice_count + 1 WHERE item_key = ?")->execute([time(), $key]);
+}
+
+function idle_notice_restart(string $key, int $usedBytes): void
+{
+    global $pdo;
+    $pdo->prepare("REPLACE INTO idle_notice_state (item_key,last_bytes,changed_at) VALUES (?,?,?)")->execute([$key, $usedBytes, time()]);
+}
+
+function idle_notice_text(array $lang, string $serviceName, int $idleDays, bool $withSupport): string
+{
+    $setting = config_all('setting');
+    $n = $lang['users']['notify'];
+    $text = sprintf($n['idleNotice'], $serviceName, $idleDays);
+    $support = trim((string) ($setting['id_support'] ?? ''));
+    if ($withSupport && $support !== '') {
+        $text .= sprintf($n['idleNoticeSupport'], '@' . ltrim($support, '@'));
+    }
+    return $text . $n['idleNoticeNote'];
 }

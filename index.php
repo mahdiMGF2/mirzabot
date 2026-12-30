@@ -1738,6 +1738,12 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $pricelastextend = $product['price_product'];
     }
     $textextend = sprintf($textbotlang['users']['extend']['invoiceCreated'], $nameloc['username'], $product['name_product'], $pricelastextend, $product['Service_time'], $product['Volume_constraint'], $product['note'], $user['Balance']);
+    $currentInfo = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
+    if ($currentInfo['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
+        return;
+    }
+    $textextend .= renewal_type_warning($textbotlang, $currentInfo['data_limit'] ?? null, $product['Volume_constraint'], $currentInfo['expire'] ?? null, $product['Service_time'], (!empty($currentInfo['on_hold']) || ($currentInfo['status'] ?? '') === 'on_hold'));
     if ($user['step'] == "getvolumecustomuserforextend") {
         sendmessage($from_id, $textextend, $keyboardextend, 'HTML');
     } else {
@@ -1819,6 +1825,12 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     if ($info_product['price_product'] < 0)
         $info_product['price_product'] = 0;
     $textextend = sprintf($textbotlang['users']['extend']['invoiceCreated2'], $nameloc['username'], $info_product['name_product'], $info_product['price_product'], $info_product['Service_time'], $info_product['Volume_constraint'], $info_product['note'], $user['Balance']);
+    $currentInfo = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
+    if ($currentInfo['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
+        return;
+    }
+    $textextend .= renewal_type_warning($textbotlang, $currentInfo['data_limit'] ?? null, $info_product['Volume_constraint'], $currentInfo['expire'] ?? null, $info_product['Service_time'], (!empty($currentInfo['on_hold']) || ($currentInfo['status'] ?? '') === 'on_hold'));
     $keyboardextend = json_encode([
         'inline_keyboard' => [
             [
@@ -5571,7 +5583,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['Balance']['alreadyConfirmed'], null, 'HTML');
         return;
     }
-    if ($payemntcheck['payment_Status'] == "expire") {
+    if (in_array($payemntcheck['payment_Status'], ["expire", "reversed"], true)) {
         sendmessage($from_id, $textbotlang['users']['Balance']['transactionExpired'], null, 'HTML');
         return;
     }
@@ -5588,7 +5600,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['Balance']['alreadyConfirmed'], null, 'HTML');
         return;
     }
-    if ($payemntcheck['payment_Status'] == "expire") {
+    if (in_array($payemntcheck['payment_Status'], ["expire", "reversed"], true)) {
         sendmessage($from_id, $textbotlang['users']['Balance']['transactionExpired'], null, 'HTML');
         return;
     }
@@ -6650,6 +6662,11 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['erroroccurred'], $keyboard, 'html');
         return;
     }
+    $currentInfo = $ManagePanel->DataUser($user['Processing_value'], $username);
+    if ($currentInfo['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], $keyboard, 'html');
+        return;
+    }
     $keyboardextend = json_encode([
         'inline_keyboard' => [
             [
@@ -6657,7 +6674,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             ]
         ]
     ]);
-    sendmessage($from_id, sprintf($textbotlang['users']['extend']['renewalinvoice'], $username, $prodcut['name_product'], $prodcut['price_product'], $prodcut['Service_time'], $prodcut['Volume_constraint'], $prodcut['note'], $user['Balance']), $keyboardextend, 'html');
+    sendmessage($from_id, sprintf($textbotlang['users']['extend']['renewalinvoice'], $username, $prodcut['name_product'], $prodcut['price_product'], $prodcut['Service_time'], $prodcut['Volume_constraint'], $prodcut['note'], $user['Balance']) . renewal_type_warning($textbotlang, $currentInfo['data_limit'] ?? null, $prodcut['Volume_constraint'], $currentInfo['expire'] ?? null, $prodcut['Service_time'], (!empty($currentInfo['on_hold']) || $currentInfo['status'] === 'on_hold')), $keyboardextend, 'html');
 } elseif (preg_match('/^confirmserivces-(.*)-(.*)/', $datain, $dataget)) {
     $codeproduct = $dataget[1];
     $usernamePanelExtends = $dataget[2];

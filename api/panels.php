@@ -389,6 +389,13 @@ function panel_set_inbounds(array $data, string $method): void
         $datainbound = $user_data['inboundId'];
     } elseif ($panel['type'] == "ibsng" || $panel['type'] == "mikrotik") {
         $datainbound = $data['input'];
+    } elseif ($panel['type'] == "ovira") {
+        $resp = getuser_ovira($data['input'], $panel['name_panel']);
+        if ($resp['user'] === null)
+            sendJsonResponse(false, !empty($resp['notFound']) ? "User Not Found" : ovira_error_msg($resp), [], 200);
+        $u = $resp['user'];
+        $proxy_output = json_encode(array('groups' => array_map('intval', $u['groups'] ?? []), 'instances' => array_map('intval', $u['instances'] ?? [])));
+        $datainbound = null;
     } else {
         sendJsonResponse(false, "panel_not_support_options", [], 200);
     }
@@ -397,8 +404,10 @@ function panel_set_inbounds(array $data, string $method): void
         $stmt = $pdo->prepare("UPDATE marzban_panel SET proxies = :proxies WHERE id = :id_panel");
         $stmt->execute([':proxies' => $proxy_output, ':id_panel' => $data['id']]);
     }
-    $stmt = $pdo->prepare("UPDATE marzban_panel SET inbounds = :inbounds WHERE id = :id_panel");
-    $stmt->execute([':inbounds' => $datainbound, ':id_panel' => $data['id']]);
+    if ($datainbound !== null) {
+        $stmt = $pdo->prepare("UPDATE marzban_panel SET inbounds = :inbounds WHERE id = :id_panel");
+        $stmt->execute([':inbounds' => $datainbound, ':id_panel' => $data['id']]);
+    }
     sendJsonResponse(true, "successfully", [], 200);
 }
 

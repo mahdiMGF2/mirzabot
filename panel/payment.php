@@ -61,6 +61,7 @@ $methodMap = [
   'dornapal' => $textbotlang['panel']['paymentMethodDornapal'],
   'arze digital offline' => $textbotlang['panel']['paymentMethodCryptoOffline'],
   'Star Telegram' => $textbotlang['panel']['paymentMethodTelegramStar'],
+  'AbanGateway' => $textbotlang['keyboard']['iranPay4Label'],
   'nowpayment' => 'NowPayment',
 ];
 

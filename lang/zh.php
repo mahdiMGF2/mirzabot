@@ -255,6 +255,8 @@ return [
                         'addedNotice' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
                         'deductedNotice2' => '❌ 尊敬的用户，已从您的钱包余额中扣除 %s 托曼。',
                         'addedNotice2' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
+                        'paymentReversedNotice' => '❌ 付款 %s（金额 %s）已被管理员取消。',
+                        'paymentAmountFixedNotice' => 'ℹ️ 付款 %s 的金额已被管理员从 %s 修改为 %s。',
                         'addedNotice3' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
                         'manualAddNote' => '📝 管理员备注：%s',
                         'addedNotice5' => '💰尊敬的用户，已向您的余额添加 %s 托曼。',
@@ -642,6 +644,14 @@ https://t.me/%s?start=%s',
                         'invalidTimeRange' => '❌ 提交的时间无效。时间必须在 {maintime} 天到 {maxtime} 天之间',
                 ],
                 'extend' => [
+                        'typeLimited' => '限量',
+                        'typeUnlimited' => '不限量',
+                        'typeTimed' => '限时',
+                        'typeNoExpiry' => '无到期',
+                        'typeChangeWarning' => '⚠️ 注意：您的服务类型将从“%s”变为“%s”。
+这会完全重置流量和时间，剩余部分不会转入新周期。
+如果想保留剩余流量或时间，请购买新服务，而不是续费。
+请点击确认按钮继续。',
                         'confirm' => '确认续费',
                         'discount' => '🎁 使用优惠码',
                         'emptyServiceforExtend' => '❌ 您没有可续费的服务。',
@@ -676,6 +686,9 @@ https://t.me/%s?start=%s',
                         'planNotAvailable' => '❌ 无法使用当前套餐续费。请从头执行各步骤并选择其他套餐。',
                         'restartError' => '❌ 发生了错误。请从头执行续费步骤。',
                         'errorSupport' => '❌ 续费服务时发生错误；请联系客服',
+                        'adminRenewNotice' => '📣 您的服务 %s 已由管理员续费。
+🔋 流量：%s GB
+⏱ 时长：%s 天',
                         'giftCharged' => '恭喜 🎉
 📌 作为续费礼品，金额 %s 托曼已充值到您的账户',
                         'giftChargedFn' => '恭喜 🎉
@@ -803,6 +816,15 @@ https://t.me/%s?start=%s',
                         'sendNote' => '📝 请发送您的新备注（最多可发送 150 个字符）。',
                 ],
                 'notify' => [
+                        'idleNotice' => '👋 尊敬的用户，您好
+您的服务“%s”已约 %s 天未使用。',
+                        'idleNoticeSupport' => '
+如果连接有问题或需要帮助，请联系客服：%s',
+                        'idleNoticeNote' => '
+
+（如果一切正常，这只是一条提醒，无需任何操作。）',
+                        'idleReport' => '📌 未使用提醒
+已发送消息数：%s',
                         'deleteInfo' => '📌 删除定时任务通知
 
 服务用户名：‌ <code>%s</code>
@@ -1365,6 +1387,66 @@ n2',
                 'Payment' => [
                         'reasonRejecting' => '请发送拒绝该支付的原因',
                         'rejected' => '⭕️ 支付已成功拒绝，并已向用户发送消息',
+                        'fixBtnOpen' => '🛠 修正账单',
+                        'fixNotPaid' => '⚠️ 该付款已不是“已确认”状态，无法修改。',
+                        'fixMenu' => '🛠 修正账单
+
+🛒 付款编号：<code>%s</code>
+🙍‍♂️ 用户 ID：<code>%s</code>
+💰 金额：%s
+📦 类型：%s
+%s',
+                        'fixType_topup' => '钱包充值',
+                        'fixType_buy' => '购买新服务',
+                        'fixType_extend_user' => '服务续费',
+                        'fixType_extra_user' => '增加流量',
+                        'fixType_extra_time_user' => '增加时长',
+                        'fixLinkedService' => '⚜️ 服务：<code>%s</code>',
+                        'fixBtnAmount' => '✏️ 修改金额',
+                        'fixBtnCancel' => '🗑 取消账单',
+                        'fixBtnBack' => '🔙 返回',
+                        'fixConfirmCancel' => '❓ 取消账单 <code>%s</code>
+
+确认后将执行：
+%s',
+                        'fixPlanStatus' => '• 账单状态变为“已取消”，并从财务报表中移除',
+                        'fixPlanDelete' => '• 服务 <code>%s</code> 将从面板中删除',
+                        'fixPlanDisable' => '• 服务 <code>%s</code> 将被停用（不删除）',
+                        'fixPlanNoService' => '• 未找到可取消的服务（已被删除或未创建）。钱包不会自动变动；如有需要请使用手动增加或扣除余额 ⚠️ 不会向用户退还任何款项。',
+                        'fixPlanOrderFailed' => '• 该订单未完成，款项已退回钱包',
+                        'fixPlanWalletUnknown' => '⚠️ 该服务曾由管理员续费，无法确定购买时的钱包部分，钱包不会变动；如有需要请手动调整余额',
+                        'fixPlanWalletAdd' => '• 将向用户钱包增加 %s',
+                        'fixPlanWalletDeduct' => '• 将从用户钱包扣除 %s（余额不足则跳过）',
+                        'fixNoteCashback' => 'ℹ️ 已发放的返现和推荐佣金不会撤回',
+                        'fixBtnGoNotify' => '✅ 取消并通知用户',
+                        'fixBtnGoSilent' => '✅ 取消，不通知用户',
+                        'fixAskAmount' => '✏️ 请发送正确的金额（英文数字）：',
+                        'fixSameAmount' => 'ℹ️ 新金额与当前金额相同，未做任何更改',
+                        'fixConfirmAmount' => '❓ 修改账单 <code>%s</code> 的金额
+
+当前金额：%s
+新金额：%s
+
+%s
+
+是否同时将差额应用到钱包？',
+                        'fixBtnWalletNotify' => '✅ 修改 + 钱包 + 通知用户',
+                        'fixBtnWalletSilent' => '✅ 修改 + 钱包，不通知',
+                        'fixBtnRecordNotify' => '📝 仅修改账单 + 通知用户',
+                        'fixBtnRecordSilent' => '📝 仅修改账单，不通知',
+                        'fixPanelFailed' => '❌ 在面板上删除或停用服务失败。未做任何更改，请重试。',
+                        'fixDoneCancel' => '✅ 账单 <code>%s</code> 已取消。',
+                        'fixDoneDeleted' => '🗑 服务 %s 已从面板删除',
+                        'fixDoneDisabled' => '⏸ 服务 %s 已停用',
+                        'fixDoneNotDisabled' => '⚠️ 服务 %s 无法自动停用，仍可使用；请在面板中手动停用',
+                        'fixDoneWallet' => '💰 钱包变动：%s',
+                        'fixWalletLow' => '⚠️ 用户余额不足，无法扣除；钱包未变动。如有需要请使用手动扣除余额',
+                        'fixAbortLow' => '❌ 用户余额不足，无法收回款项。未做任何更改：付款仍为已确认状态，服务未被改动。',
+                        'fixWalletUndoFailed' => '⚠️ 钱包变动（%s）无法自动撤销，请手动修正用户余额。',
+                        'fixAmountChanged' => '⚠️ 付款金额在此期间已发生变化，请重新进行金额修正。',
+                        'fixDoneAmount' => '✅ 账单 <code>%s</code> 的金额已从 %s 修改为 %s。',
+                        'fixLogCancel' => '账单已被管理员 %s 取消',
+                        'fixLogAmount' => '金额从 %s 修改为 %s（管理员 %s）',
                         'reviewedPayment' => '❌ 该支付已被其他管理员审核过',
                         'askManualAddNote' => '📝 请为用户写一条备注，说明为何向其钱包充入这笔金额（例如：收据金额与账单不符）。无需备注请发送短横线（-）。',
                         'manualAddLog' => '收据金额：%s | 手动充入钱包：%s | 备注：%s',
@@ -1473,6 +1555,11 @@ n2',
                         'askNote2' => ' 🗒 请发送该产品的备注。此备注将显示在用户的预开账单中。',
                         'askNewPrice' => '请发送新价格',
                         'priceUpdated' => '✅ 产品价格已更新',
+                        'askDeviceLimit' => '👥 请发送此产品的用户限制：可同时连接的设备数量。0 表示不限。',
+                        'invalidDeviceLimit' => '❌ 请发送 0 到 1000 之间的数字（0 = 不限）。',
+                        'deviceLimitUpdated' => '✅ 产品用户限制已更新。新服务和续费将使用此限制。',
+                        'deviceLimitLine' => '👥 用户限制：%s',
+                        'deviceLimitUnlimited' => '不限',
                         'askNewNote' => '请发送新的备注',
                         'noteUpdated' => '✅ 产品备注已更新',
                         'selectNewCategory' => '请选择新的分类名称',
@@ -1592,6 +1679,9 @@ n2',
 🛍 产品：%s
 💸 金额：%s 土曼
 🧑‍💼 管理员：<code>%s</code>',
+                        'productNotForPanel' => '❌ 所选面板无法使用此产品。请通过按钮选择该面板的产品。',
+                        'productNotFound' => '❌ 未找到该名称的产品。',
+                        'noProductForPanel' => '❌ 该面板没有可用产品。请选择其他面板。',
                         'stepFour' => '📌 请发送产品名称。',
                         'stepThree' => '📌 请选择配置位置。',
                         'stepTwo' => '📌 请发送该用户的配置用户名。',
@@ -1824,6 +1914,10 @@ trojan://xyz',
                         'notConnected' => '未连接',
                 ],
                 'cronjob' => [
+                        'askIdleDays' => '📌 活跃服务连续多少天未使用后，向用户发送提醒？
+当前值：%s 天',
+                        'askIdleRepeat' => '📌 如果用户仍未使用，每隔多少天重复提醒？（0 = 只发送一次）
+当前值：%s',
                         'changedData' => '✅ 更改已成功保存',
                         'setDayRemove' => '📌 请发送在到期后多少天删除已到期账户
 当前时间： ',
@@ -2312,6 +2406,30 @@ support 权限级别可访问用户服务和客服消息回复部分',
                         'askVolume' => '📌 请发送您请求的流量。',
                         'askTime' => '⌛️ 请选择您的服务时长 ',
                         'renewErrorSupport' => '❌ 续费服务时发生错误；请联系客服',
+                        'extAdminPickPlan' => '📌 请选择续费套餐。
+
+💰 用户钱包余额：%s 土曼
+下一步可选择从用户钱包扣款或免费续费。',
+                        'extAdminNoPlan' => '❌ 该服务的面板和用户类型没有可用套餐。您可以使用手动流量和天数。',
+                        'extAdminOnHold' => '❌ 用户尚未连接到此服务，未扣款。请在首次连接后续费，或选择免费续费。',
+                        'extAdminLowBalance' => '❌ 用户钱包余额（%s 土曼）不足以支付本次续费（%s 土曼）。
+
+请先为钱包充值。',
+                        'extAdminManualBtn' => '✍️ 手动流量和天数（不扣费）',
+                        'extAdminConfirm' => '📜 服务 %s 的续费账单
+
+🛍 产品名称：%s
+⏱ 续费时长：%s 天
+🔋 续费流量：%s GB
+💸 套餐价格（含用户折扣）：%s 土曼
+🎁 续费返现：%s 土曼
+💳 将从钱包扣除：%s 土曼
+💰 用户当前余额：%s 土曼',
+                        'extAdminConfirmBtn' => '✅ 续费并从用户钱包扣费',
+                        'extAdminFreeBtn' => '🆓 免费续费（不扣费）',
+                        'extAdminDonePaid' => '✅ 服务 %s 已续费，已从用户钱包扣除 %s 土曼。
+💰 用户新余额：%s 土曼',
+                        'extAdminUserNotice' => '📣 管理员已将您的服务 %s 续费为套餐 %s，并从您的钱包扣除了 %s 土曼。',
                         'confirmDeleteFromDb' => '📌 确认下方选项后，此服务将从机器人数据库中彻底删除，且不再计入账户统计（此部分不会从面板删除服务，仅从机器人数据库删除）',
                         'deleted' => '✅ 服务删除成功。',
                         'detailRow' => '
@@ -2616,6 +2734,20 @@ f,n.n2',
                         'userUnblocked' => '数字 ID 为
 %s 的用户已在机器人中被解封 
 封禁管理员：%s',
+                        'paymentFixCancel' => '🛠 管理员取消了账单
+
+👮 管理员：<code>%s</code>
+👤 用户：<code>%s</code> @%s
+🛒 付款：<code>%s</code>
+💰 金额：%s
+%s',
+                        'paymentFixAmount' => '🛠 管理员修改了账单金额
+
+👮 管理员：<code>%s</code>
+👤 用户：<code>%s</code> @%s
+🛒 付款：<code>%s</code>
+💰 金额：%s → %s
+%s',
                         'balanceManualAdd' => '管理员确认卡对卡收据并手动增加余额
         
 用户数字 ID：%s
@@ -2656,6 +2788,16 @@ f,n.n2',
 面板名称：%s
 服务用户名：%s
 错误原因：%s',
+                        'renewedByAdminPaid' => '⭕️ 管理员已为用户续费服务，费用已从用户钱包扣除。
+
+🪪 管理员数字 ID：<code>%s</code>
+🪪 用户数字 ID：<code>%s</code>
+🛍 产品名称：%s
+👤 客户在面板中的用户名：%s
+📍 服务位置：%s
+💳 扣除金额：%s 土曼
+💰 扣费前余额：%s 土曼
+💰 扣费后余额：%s 土曼',
                         'renewedByAdmin' => '⭕️ 管理员续费了用户的服务。
         
 用户信息： 
@@ -3886,6 +4028,7 @@ f,n.n2',
                 'cronDelete' => '❌ 删除定时任务',
                 'cronDeleteVolume' => '❌ 流量删除定时任务',
                 'cronFirstConnection' => '🕚 首次连接定时任务',
+                'idleNoticeBtn' => '📭 未使用提醒',
                 'cronMessageStatus' => '🕚 定时任务消息发送状态',
                 'cronTest' => '🔓测试定时任务',
                 'cronTime' => '🕚 时间定时任务',
@@ -4048,6 +4191,7 @@ f,n.n2',
                 'pendingReceipts' => '💵 未批准的收据',
                 'percentage' => '百分比',
                 'price' => '价格',
+                'deviceLimit' => '👥 用户限制',
                 'productLocation' => '产品位置',
                 'productName' => '产品名称',
                 'purchase' => '购买',
@@ -4524,7 +4668,7 @@ f,n.n2',
                 'productThirtyValue' => '۳۰',
                 'productTomanUnit' => '取消',
                 'productUnlimitedLabel' => '说明',
-                'productLimitIp' => '同时在线 IP 限制（0 = 不限；x-ui 服务）',
+                'productLimitIp' => '同时在线 IP/用户限制（0 = 不限；x-ui 和 Ovira 服务）',
                 'productVolumeGbSuffix' => '流量 (GB)',
                 'productZeroValue' => '۰',
                 'productsHeading' => '已登记产品',
@@ -4807,6 +4951,9 @@ f,n.n2',
                 'resultExpiredText' => "请在机器人中重新创建订单。",
                 'resultNotFoundTitle' => "未找到该交易",
                 'resultNotFoundText' => "订单编号无效，或不属于此机器人。",
+                'resultDeliveryErrorTitle' => "已收到付款，但服务交付失败",
+                'resultDeliveryErrorText' => "已收到您的付款，但无法交付服务。请联系客服。",
+                'resultNotConfiguredText' => "支付网关尚未配置。",
                 'resultOrderLabel' => "订单编号",
                 'resultAmountLabel' => "金额",
                 'resultBackToBot' => "返回机器人",
