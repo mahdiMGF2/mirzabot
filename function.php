@@ -1207,6 +1207,40 @@ function admin_order_price(array $owner, array $product): int
     }
     return (int) max(0, round($price));
 }
+function admin_extend_quote(array $owner, array $product): array
+{
+    $price = floatval($product['price_product']);
+    if (intval($owner['pricediscount'] ?? 0) != 0) {
+        $price = $price - ($price * $owner['pricediscount']) / 100;
+    }
+    $price = max(0, round($price));
+    if ($owner['agent'] == "f") {
+        $percent = config_get('shop', "chashbackextend") ?? 0;
+    } else {
+        $percent = (json_decode((string) config_get('shop', "chashbackextend_agent"), true) ?: [])[$owner['agent']] ?? 0;
+    }
+    $cashback = 0;
+    if (intval($percent) != 0 && $price != 0) {
+        $cashback = round(($price * $percent) / 100);
+    }
+    return ['price' => $price, 'cashback' => $cashback, 'charge' => max($price - $cashback, 0)];
+}
+function admin_extend_plans(array $invoice, array $owner): array
+{
+    global $pdo, $textbotlang;
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND one_buy_status = '0' ORDER BY display_order, id");
+    $stmt->execute([':loc' => $invoice['Service_location'], ':agent' => $owner['agent']]);
+    $rows = [];
+    while ($product = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $hide = json_decode((string) $product['hide_panel'], true);
+        if (is_array($hide) && in_array($invoice['Service_location'], $hide)) {
+            continue;
+        }
+        $quote = admin_extend_quote($owner, $product);
+        $rows[] = [['text' => $product['name_product'] . " - " . number_format($quote['price']) . $textbotlang['common']['labels']['tomanUnit'], 'callback_data' => "extadminplan-" . $invoice['id_invoice'] . "-" . $product['code_product']]];
+    }
+    return $rows;
+}
 function cancelPendingGatewayOrders($id_user): void
 {
     global $pdo;
@@ -2459,6 +2493,32 @@ function bottext_apply_overrides(array &$base, $lang)
         }
     }
     customEmojiLabels($emojiLabels);
+}
+function renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): bool
+{
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        return true;
+    }
+    if ($onHold || $currentExpire === null || $newDays === null || intval($currentExpire) < 0) {
+        return false;
+    }
+    return (intval($currentExpire) == 0) !== (intval($newDays) == 0);
+}
+
+function renewal_type_warning(array $lang, $currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): string
+{
+    if (!renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire, $newDays, $onHold)) {
+        return '';
+    }
+    $e = $lang['users']['extend'];
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        $from = intval($currentLimitBytes) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+        $to = intval($newVolumeGb) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+    } else {
+        $from = intval($currentExpire) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+        $to = intval($newDays) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+    }
+    return "\n\n" . sprintf($e['typeChangeWarning'], $from, $to);
 }
 function extendMethodKeys()
 {
