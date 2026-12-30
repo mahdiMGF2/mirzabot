@@ -7,6 +7,7 @@ class CurlRequest {
     private $timeout = null;
     private $authToken = null;
     private $cookie = null;
+    private $verifySsl = false;
     public function __construct($url) {
         global $request_exec_timeout;
         $this->url = $url;
@@ -25,6 +26,10 @@ class CurlRequest {
         $this->cookie = $cookieStr;
     }
 
+    public function verifySsl() {
+        $this->verifySsl = true;
+    }
+
     private function prepareHeaders() {
         $headers = $this->headers;
 
@@ -41,7 +46,7 @@ class CurlRequest {
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT_MS, $this->timeout);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $this->verifySsl);
 
         $finalHeaders = $this->prepareHeaders();
         if (!empty($finalHeaders)) {

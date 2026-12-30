@@ -2968,24 +2968,17 @@ function dornapalRequest(string $operation, array $data, ?string $idempotencyKey
         $headers[] = 'Idempotency-Key: ' . $idempotencyKey;
     }
 
-    $curl = curl_init('https://api.dornapal.ir/api/v1/payments/' . $operation);
-    curl_setopt_array($curl, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode(['merchant_key' => $merchantKey] + $data, JSON_THROW_ON_ERROR),
-        CURLOPT_HTTPHEADER => $headers,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 3,
-        CURLOPT_TIMEOUT => 8,
-    ]);
-
-    $response = curl_exec($curl);
-    $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    if ($idempotencyKey !== null && ($response === false || in_array($status, [429, 500, 503], true))) {
-        $response = curl_exec($curl);
-        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    $payload = json_encode(['merchant_key' => $merchantKey] + $data, JSON_THROW_ON_ERROR);
+    $request = new CurlRequest('https://api.dornapal.ir/api/v1/payments/' . $operation);
+    $request->setHeaders($headers);
+    $request->verifySsl();
+    $response = $request->post($payload);
+    if ($idempotencyKey !== null && in_array($response['status'], [null, 429, 500, 503], true)) {
+        $response = $request->post($payload);
     }
 
-    $decoded = json_decode((string) $response, true);
+    $decoded = json_decode((string) $response['body'], true);
+    $status = (int) $response['status'];
     if ($status !== 200 || !is_array($decoded['data'] ?? null)) {
         error_log("Dornapal {$operation} failed (HTTP {$status})");
         return ['error' => (string) ($decoded['code'] ?? "HTTP {$status}")];
@@ -3036,14 +3029,10 @@ function dornapalCardInvoice(string $authority, int $requestedToman): ?array
 {
     global $textbotlang;
 
-    $curl = curl_init('https://api.dornapal.ir/api/v1/public/payments/' . rawurlencode($authority));
-    curl_setopt_array($curl, [
-        CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 3,
-        CURLOPT_TIMEOUT => 5,
-    ]);
-    $details = json_decode((string) curl_exec($curl), true);
+    $request = new CurlRequest('https://api.dornapal.ir/api/v1/public/payments/' . rawurlencode($authority));
+    $request->setHeaders(['Accept: application/json']);
+    $request->verifySsl();
+    $details = json_decode((string) $request->get()['body'], true);
     $payment = $details['payment'] ?? [];
     $method = $details['paymentMethod'] ?? [];
     $payable = (int) ($method['payableAmount']['amount'] ?? 0);
