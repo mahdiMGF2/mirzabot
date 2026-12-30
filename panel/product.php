@@ -93,9 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit'
   if ($pid && $name !== '') {
     try {
       $limitIp = null;
-      $locationStmt = $pdo->prepare("SELECT Location FROM product WHERE id = ?");
-      $locationStmt->execute([$pid]);
-      // Device limits are product-level settings and also apply to /all products.
       if (isset($_POST['limit_ip'])) {
         $limitIp = (string) $_POST['limit_ip'];
         if (!ctype_digit($limitIp) || (int) $limitIp > 1000) {
