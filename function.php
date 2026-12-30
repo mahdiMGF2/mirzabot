@@ -1225,7 +1225,7 @@ function admin_extend_quote(array $owner, array $product): array
     }
     return ['price' => $price, 'cashback' => $cashback, 'charge' => max($price - $cashback, 0)];
 }
-function admin_extend_plans(array $invoice, array $owner, bool $affordableOnly = false): array
+function admin_extend_plans(array $invoice, array $owner): array
 {
     global $pdo, $textbotlang;
     $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND one_buy_status = '0' ORDER BY display_order, id");
@@ -1237,10 +1237,7 @@ function admin_extend_plans(array $invoice, array $owner, bool $affordableOnly =
             continue;
         }
         $quote = admin_extend_quote($owner, $product);
-        if ($affordableOnly && $owner['agent'] != "n2" && floatval($owner['Balance']) < $quote['charge']) {
-            continue;
-        }
-        $rows[] = [['text' => $product['name_product'] . " - " . number_format($quote['price']) . $textbotlang['common']['labels']['tomanUnit'], 'callback_data' => "extadminplan_" . $product['code_product']]];
+        $rows[] = [['text' => $product['name_product'] . " - " . number_format($quote['price']) . $textbotlang['common']['labels']['tomanUnit'], 'callback_data' => "extadminplan-" . $invoice['id_invoice'] . "-" . $product['code_product']]];
     }
     return $rows;
 }

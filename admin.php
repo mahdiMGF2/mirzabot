@@ -5984,44 +5984,36 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     update("user", "Processing_value_one", $nameloc['id_invoice'], "id", $from_id);
     savedata("clear", "id_invoice", $nameloc['id_invoice']);
     $owner = select("user", "*", "id", $nameloc['id_user'], "select");
-    $isAdminRole = $adminrulecheck['rule'] == "administrator";
-    if (!$isAdminRole) {
+    if ($adminrulecheck['rule'] != "administrator" || !is_array($owner) || !empty($nameloc['bottype'])) {
         sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
         step('gettimecustomvolomforextendadmin', $from_id);
         return;
     }
-    if (!is_array($owner)) {
-        sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
-        step('gettimecustomvolomforextendadmin', $from_id);
-        return;
-    }
-    $planrows = admin_extend_plans($nameloc, $owner, !$isAdminRole);
-    $introtext = sprintf($textbotlang['Admin']['order'][empty($planrows) ? ($isAdminRole ? 'extAdminNoPlan' : 'extAdminNoPlanLimited') : 'extAdminPickPlan'], number_format($owner['Balance']));
-    if ($isAdminRole) {
-        $planrows[] = [['text' => $textbotlang['Admin']['order']['extAdminManualBtn'], 'callback_data' => 'extadminmanual']];
-    }
+    $planrows = array_slice(admin_extend_plans($nameloc, $owner), 0, 98);
+    $introtext = empty($planrows) ? $textbotlang['Admin']['order']['extAdminNoPlan'] : sprintf($textbotlang['Admin']['order']['extAdminPickPlan'], number_format($owner['Balance']));
+    $planrows[] = [['text' => $textbotlang['Admin']['order']['extAdminManualBtn'], 'callback_data' => 'extadminmanual-' . $nameloc['id_invoice']]];
     $planrows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]];
     step('home', $from_id);
     sendmessage($from_id, $introtext, json_encode(['inline_keyboard' => $planrows]), 'HTML');
-} elseif ($adminrulecheck['rule'] == "administrator" && $datain == "extadminmanual") {
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminmanual-(\w+)$/', $datain, $dataget)) {
     $userdate = json_decode((string) $user['Processing_value'], true);
-    if (empty($userdate['id_invoice'])) {
+    if (($userdate['id_invoice'] ?? null) !== $dataget[1]) {
         sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
         return;
     }
     deletemessage($from_id, $message_id);
     sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
     step('gettimecustomvolomforextendadmin', $from_id);
-} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminplan_(.*)/', $datain, $dataget)) {
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminplan-(\w+)-(.+)$/', $datain, $dataget)) {
     $userdate = json_decode((string) $user['Processing_value'], true);
-    $nameloc = !empty($userdate['id_invoice']) ? select("invoice", "*", "id_invoice", $userdate['id_invoice'], "select") : false;
+    $nameloc = ($userdate['id_invoice'] ?? null) === $dataget[1] ? select("invoice", "*", "id_invoice", $dataget[1], "select") : false;
     $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
     if (!is_array($nameloc) || !is_array($owner)) {
         sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
         return;
     }
     $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND code_product = :code AND one_buy_status = '0'");
-    $stmt->execute([':loc' => $nameloc['Service_location'], ':agent' => $owner['agent'], ':code' => $dataget[1]]);
+    $stmt->execute([':loc' => $nameloc['Service_location'], ':agent' => $owner['agent'], ':code' => $dataget[2]]);
     $planproduct = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($planproduct == false) {
         sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
@@ -6032,18 +6024,19 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     $planTime = intval($planproduct['Service_time']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Service_time'];
     $planVolume = intval($planproduct['Volume_constraint']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Volume_constraint'];
     $planconfirmtext = sprintf($textbotlang['Admin']['order']['extAdminConfirm'], $nameloc['username'], $planproduct['name_product'], $planTime, $planVolume, number_format($quote['price']), number_format($quote['cashback']), number_format($quote['charge']), number_format($owner['Balance']));
-    $planconfirmrows = [[['text' => $textbotlang['Admin']['order']['extAdminConfirmBtn'], 'callback_data' => 'extadminpay']]];
-    if ($adminrulecheck['rule'] == "administrator") {
-        $planconfirmrows[] = [['text' => $textbotlang['Admin']['order']['extAdminFreeBtn'], 'callback_data' => 'extadminfree']];
-    }
-    $planconfirmrows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]];
+    $planCallback = $nameloc['id_invoice'] . "-" . $planproduct['code_product'];
+    $planconfirmrows = [
+        [['text' => $textbotlang['Admin']['order']['extAdminConfirmBtn'], 'callback_data' => 'extadminpay-' . $planCallback]],
+        [['text' => $textbotlang['Admin']['order']['extAdminFreeBtn'], 'callback_data' => 'extadminfree-' . $planCallback]],
+        [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]]
+    ];
     $planconfirmkeyboard = json_encode(['inline_keyboard' => $planconfirmrows]);
     Editmessagetext($from_id, $message_id, $planconfirmtext, $planconfirmkeyboard);
-} elseif ($adminrulecheck['rule'] == "administrator" && ($datain == "extadminpay" || $datain == "extadminfree")) {
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadmin(pay|free)-(\w+)-(.+)$/', $datain, $dataget)) {
     Editmessagetext($from_id, $message_id, $text_inline, json_encode(['inline_keyboard' => []]));
-    $paid = $datain == "extadminpay";
+    $paid = $dataget[1] == "pay";
     $userdate = json_decode((string) $user['Processing_value'], true);
-    $nameloc = (!empty($userdate['id_invoice']) && !empty($userdate['code_product'])) ? select("invoice", "*", "id_invoice", $userdate['id_invoice'], "select") : false;
+    $nameloc = ($userdate['id_invoice'] ?? null) === $dataget[2] && ($userdate['code_product'] ?? null) === $dataget[3] ? select("invoice", "*", "id_invoice", $dataget[2], "select") : false;
     $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
     if (!is_array($nameloc) || !is_array($owner) || !in_array($nameloc['Status'], ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold'])) {
         sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
@@ -6056,6 +6049,10 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
     if ($planproduct == false || $DataUserOut['status'] == "Unsuccessful") {
         sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    if ($paid && $DataUserOut['status'] == "on_hold") {
+        sendmessage($from_id, $textbotlang['Admin']['order']['extAdminOnHold'], null, 'HTML');
         return;
     }
     $claim = $pdo->prepare("UPDATE user SET Processing_value = ? WHERE id = ? AND Processing_value = ?");
@@ -6093,27 +6090,18 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
         return;
     }
     $dateacc = date('Y/m/d H:i:s');
-    $extend_json = json_encode($extend);
-    if ($paid) {
-        $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username, value, type, time, price, output, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$owner['id'], $nameloc['username'], json_encode([
-            "volumebuy" => $planproduct['Volume_constraint'],
-            "Service_time" => $planproduct['Service_time'],
-            "oldvolume" => $DataUserOut['data_limit'],
-            "oldtime" => $DataUserOut['expire'],
-            'code_product' => $planproduct['code_product'],
-            'id_order' => bin2hex(random_bytes(2))
-        ]), 'extend_user', $dateacc, $planproduct['price_product'], $extend_json, 'paid']);
-        if ($nameloc['name_product'] == $textbotlang['common']['labels']['testService2']) {
-            update("invoice", "name_product", $planproduct['name_product'], "id_invoice", $nameloc['id_invoice']);
-            update("invoice", "price_product", $planproduct['price_product'], "id_invoice", $nameloc['id_invoice']);
-        }
-    } else {
-        $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username, value, type, time, price, output, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$from_id, $nameloc['username'], $planproduct['Volume_constraint'] . "_" . $planproduct['Service_time'], 'extend_user_by_admin', $dateacc, 0, $extend_json, 'paid']);
-        update("invoice", "price_product", 0, "id_invoice", $nameloc['id_invoice']);
-        update("invoice", "Volume", $planproduct['Volume_constraint'], "id_invoice", $nameloc['id_invoice']);
-        update("invoice", "Service_time", $planproduct['Service_time'], "id_invoice", $nameloc['id_invoice']);
+    $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username, value, type, time, price, output, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->execute([$owner['id'], $nameloc['username'], json_encode([
+        "volumebuy" => $planproduct['Volume_constraint'],
+        "Service_time" => $planproduct['Service_time'],
+        "oldvolume" => $DataUserOut['data_limit'],
+        "oldtime" => $DataUserOut['expire'],
+        'code_product' => $planproduct['code_product'],
+        'id_order' => bin2hex(random_bytes(2))
+    ]), 'extend_user', $dateacc, $paid ? $planproduct['price_product'] : 0, json_encode($extend), 'paid']);
+    if ($nameloc['name_product'] == $textbotlang['common']['labels']['testService2']) {
+        update("invoice", "name_product", $planproduct['name_product'], "id_invoice", $nameloc['id_invoice']);
+        update("invoice", "price_product", $paid ? $planproduct['price_product'] : 0, "id_invoice", $nameloc['id_invoice']);
     }
     update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
     if ($paid) {

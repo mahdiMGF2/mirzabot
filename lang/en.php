@@ -667,7 +667,6 @@ You can now use the bot ✔️',
                         'planNotAvailable' => '❌ Renewal with the current plan is not possible. Go through the steps from the beginning and select another plan.',
                         'restartError' => '❌ An error occurred. Perform the renewal steps from the beginning.',
                         'errorSupport' => '❌ An error occurred while renewing the service; contact support',
-                        'genericError' => '❌ An error occurred during renewal. Contact support',
                         'adminRenewNotice' => '📣 Your service %s was renewed by the admin.
 🔋 Volume: %s GB
 ⏱ Duration: %s days',
@@ -2307,13 +2306,9 @@ Number of remaining people :  %s',
                         'extAdminPickPlan' => '📌 Select the renewal plan.
 
 💰 User wallet balance: %s Toman
-Only plans that fit the user\'s balance are shown, and the plan price is deducted from the user\'s wallet.',
-                        'extAdminNoPlan' => '❌ No plan fits the user\'s wallet balance (%s Toman).
-
-You can renew the service with "Manual volume and days" without deducting from the wallet.',
-                        'extAdminNoPlanLimited' => '❌ No plan fits the user\'s wallet balance (%s Toman).
-
-Top up the user\'s wallet first.',
+In the next step you choose whether the price is deducted from the user\'s wallet or the renewal is free.',
+                        'extAdminNoPlan' => '❌ No plan is defined for this service\'s panel and user type. You can use manual volume and days.',
+                        'extAdminOnHold' => '❌ The user has not connected to this service yet, so nothing was deducted. Renew it after the first connection, or renew it for free.',
                         'extAdminLowBalance' => '❌ The wallet balance of the user (%s Toman) is not enough for this renewal (%s Toman).
 
 Top up the wallet first.',
