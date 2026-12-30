@@ -3,7 +3,7 @@
 $version = file_get_contents('version');
 $textadmin = ["panel", "/panel", $textbotlang['Admin']['panelAdmin']];
 $text_panel_admin_login_template = sprintf($textbotlang['Admin']['report']['aboutBot'], $version);
-$aboutBotKeyboard = json_encode(['inline_keyboard' => [[['text' => $textbotlang['Admin']['report']['btnDonate'], 'url' => 'https://nowpayments.io/donation/mahdi']]]]);
+$aboutBotKeyboard = json_encode(['inline_keyboard' => [[['text' => $textbotlang['Admin']['report']['btnDonate'], 'url' => 'https://nowpayments.io/donation/mahdi']], [['text' => '⭐ MirzaBot', 'url' => 'https://github.com/mahdiMGF2/mirzabot']]]]);
 
 if (!in_array($from_id, $admin_ids))
     return;
@@ -41,36 +41,56 @@ $backmenu_register([
 ], $shopkeyboard);
 $backmenu_register([
     "get_limit", "get_agent", "get_location", "getcategory", "get_time", "get_price",
-    "gettimereset", "getnote", "endstep", "selectloc",
+    "gettimereset", "getlimitipovira", "getnote", "endstep", "selectloc",
     "getaddpricepeoduct", "getaddpricepeoductloc", "getagentaddpriceproduct",
     "getkampricepeoduct", "getkampricepeoductloc", "getlowpricepeoductloc"
 ], $keyboard_shop_manage);
 $backmenu_register(["get_name_new_category", "getremarkcategory", "removecategory", "editcategory_name"], $keyboard_Category_manage);
 $backmenu_register([
     "change_price", "change_note", "change_categroy", "change_name", "change_type_agent",
-    "change_reset_data", "change_loc_data", "change_val", "change_time",
+    "change_reset_data", "change_loc_data", "change_val", "change_time", "change_limit_ip",
     "getdatainboundproduct", "getlistpanel"
 ], $change_product);
 $backmenu_register([
     "CartDirect", "changecard", "getnamecard", "getcardremove", "showcardallusers",
-    "getcashcart", "gethelpcart", "getlistidcart", "getmaincart", "getmaxcart", "gettimeauto"
+    "getlistidcart", "gettimeauto"
 ], $CartManage);
-$backmenu_register(["getidExceptio", "getidExceptioremove"], $Exception_auto_cart_keyboard);
-$backmenu_register(["apiternado", "getcashiranpay2", "getfeeiranpay2", "getmaaxiranpay2", "getmainiranpay2", "helpiranpay2"], $trnado);
-$backmenu_register(["merchant_zarinpal", "getcashzarinpal", "getmaaxzarinpal", "getmainaqzarinpal", "helpzarinpal"], $keyboardzarinpal);
-$backmenu_register(["merchant_id_aqayepardakht", "getcashahaypar", "getmaaxaqayepardakht", "getmainaqayepardakht", "helpaqayepardakht"], $aqayepardakht);
-$backmenu_register(["apinowpayment", "getcashplisio", "gethelpplisio", "getmainplisio", "getmaxplisio"], $NowPaymentsManage);
-$backmenu_register(["marchent_tronseller", "getcashnowpayment", "gethelpnowpayment", "getmainaqnowpayment", "maxbalancenowpayment"], $nowpayment_setting_keyboard);
-$backmenu_register(["marchent_floypay", "getcashiranpay1", "gethelpiranpay1", "getmaaxiranpay1", "getmainiranpay1"], $Swapinokey);
-$backmenu_register(["apiiranpay", "getcashiranpay3", "helpiranpay3", "maxbalanceiranpay", "minbalanceiranpay"], $iranpaykeyboard);
-$backmenu_register(["apiiranpay4", "endpointiranpay4", "getcashiranpay4", "getdailyiranpay4", "getmaaxiranpay4", "getmainiranpay4", "helpiranpay4"], $abangatewaykeyboard);
-$backmenu_register(["getmaindigitaltron", "getmaxdigitaltron", "helpofflinearze"], $tronnowpayments);
-$backmenu_register(["chashbackstar", "gethelpstar", "getmainaqstar", "maxbalancestar"], $Startelegram);
-$backmenu_register(["variza_api_token", "variza_webhook_secret", "getcashvariza", "getmainvariza", "getmaaxvariza", "helpvariza"], $keyboardvariza);
+$backmenu_register(["getidExceptio", "getidExceptioremove", "getidWhite", "getidWhiteremove"], $Exception_auto_cart_keyboard);
+$backmenu_register(["apiternado", "getfeeiranpay2"], $trnado);
+$backmenu_register(["merchant_zarinpal"], $keyboardzarinpal);
+$backmenu_register(["merchant_id_aqayepardakht"], $aqayepardakht);
+$backmenu_register(["marchent_tronseller"], $nowpayment_setting_keyboard);
+$backmenu_register(["marchent_floypay"], $Swapinokey);
+$backmenu_register(["apiiranpay"], $iranpaykeyboard);
+$backmenu_register(["apiiranpay4", "endpointiranpay4", "getdailyiranpay4"], $abangatewaykeyboard);
+$backmenu_register(["variza_api_token", "variza_webhook_secret"], $keyboardvariza);
 $backmenu_register([
     "addchannelid", "limit_usertest_allusers", "getimagebackgroundqr", "getpricereqagent",
-    "getcronvolumere", "on_hold_day", "getdaycron", "getvolumewarn", "getdaywarn", "getlowbalancealert"
+    "getcronvolumere", "on_hold_day", "getdaycron", "getvolumewarn", "getdaywarn", "getlowbalancealert", "getsessiontimeout", "getidledays", "getidlerepeat"
 ], $setting_panel);
+$gatewayNumberSettings = [];
+$gatewayTutorialSettings = [];
+foreach ([
+    'CartToCart' => ['cart', 'chashbackcart', 'helpcart', $CartManage],
+    'AqayePardakht' => ['aqayepardakht', 'chashbackaqaypardokht', 'helpaqayepardakht', $aqayepardakht],
+    'ZarinPal' => ['zarinpal', 'chashbackzarinpal', 'helpzarinpal', $keyboardzarinpal],
+    'Variza' => ['variza', 'chashbackvariza', 'helpvariza', $keyboardvariza],
+    'NowPayment' => ['nowpayment', 'cashbacknowpayment', 'helpnowpayment', $nowpayment_setting_keyboard],
+    'IranPay1' => ['iranpay1', 'chashbackiranpay1', 'helpiranpay1', $Swapinokey],
+    'IranPay2' => ['iranpay2', 'chashbackiranpay2', 'helpiranpay2', $trnado],
+    'IranPay3' => ['iranpay', 'chashbackiranpay3', 'helpiranpay3', $iranpaykeyboard],
+    'IranPay4' => ['iranpay4', 'chashbackiranpay4', 'helpiranpay4', $abangatewaykeyboard],
+    'CryptoOffline' => ['digitaltron', null, 'helpofflinearze', $tronnowpayments],
+    'Star' => ['star', 'chashbackstar', 'helpstar', $Startelegram],
+] as $gatewayName => [$balanceKey, $cashbackKey, $tutorialKey, $gatewayMenu]) {
+    $gatewayNumberSettings["minAmount$gatewayName"] = ["minbalance$balanceKey", $textbotlang['Admin']['Balance']['askMinDeposit'], $textbotlang['Admin']['Balance']['minDepositSaved']];
+    $gatewayNumberSettings["maxAmount$gatewayName"] = ["maxbalance$balanceKey", $textbotlang['Admin']['Balance']['askMaxDeposit'], $textbotlang['Admin']['Balance']['maxDepositSaved']];
+    if ($cashbackKey) {
+        $gatewayNumberSettings["cashback$gatewayName"] = [$cashbackKey, $textbotlang['Admin']['price']['askPaymentCashback'], $textbotlang['Admin']['price']['priceSaved']];
+    }
+    $gatewayTutorialSettings["setEducation$gatewayName"] = $tutorialKey;
+    $backmenu_register(["minAmount$gatewayName", "maxAmount$gatewayName", "cashback$gatewayName", "setEducation$gatewayName"], $gatewayMenu);
+}
 $backmenu_register(["idsupportset", "getidadmindep", "getdeparteman", "getremovedep"], $supportcenter);
 $backmenu_register(["getnameproduct", "getconfigtext", "getnameremove", "getnameedit"], $panelOptions['Manualsale']);
 $backmenu_register(["getcontentedit"], $configedit);
@@ -85,18 +105,18 @@ if ($adminrulecheck['rule'] != "administrator") {
         $textbotlang['Admin']['backMenuBtn'],
         $textbotlang['Admin']['btnKeyboard']['manageUser'],
     ]);
-    $limitedRoleCallbacks = ["admin", "agentlistusers", "alllistusers", "backlistuser", "balanceuserlist", "cartuserlist", "listrefral", "searchorder", "searchuser", "stat_all_bot", "zerobalance"];
+    $limitedRoleCallbacks = ["admin", "agentlistusers", "backlistuser", "searchorder", "searchuser", "stat_all_bot"];
     $limitedRoleCallbackPrefixes = [
-        "Confirm_pay_", "Response_", "acceptblock_", "addbalamceuser_", "addbalanceuser_", "affiliates-", "agenttypshowlist_",
+        "Confirm_pay_", "Response_", "acceptblock_", "addbalamceuser_", "addbalanceuser_", "affiliates-",
         "banuserlist_", "blockuserfake_", "carduserhide-", "changeloclimitbyuser_", "changestatusadmin_", "confirmaccountdisableadmin_",
         "confirmchannel-", "confirmnumber_", "confirmremovefulls-", "confirmserivceadmin-", "disableconfig-", "extendadmin_", "hidepanel_",
-        "limitusertest_", "lowbalanceuser_", "manageinvoice_", "manageuser_", "next_pageinvoice_", "next_pageuseragent_",
-        "previous_pageinvoice_", "previous_pageuseragent_", "reject_pay_", "removeaffiliate-", "removeaffiliateuser-", "removebotsell_",
+        "limitusertest_", "lowbalanceuser_", "manageinvoice_", "manageuser_", "next_pageinvoice_",
+        "previous_pageinvoice_", "reject_pay_", "removeaffiliate-", "removeaffiliateuser-", "removebotsell_",
         "removefull-", "removehide_", "removeservice-", "removeserviceandback-", "sendmessageuser_", "settimepricesrc_", "setvolumesrc_",
-        "showcarduser-", "statuscronuser-", "unbanuserr_", "unverify-", "updateinfouser_", "verify_", "vieworderuser_", "viewpaymentuser_",
+        "showcarduser-", "statuscronuser-", "unbanuserr_", "unverify-", "updateinfouser_", "userlist_", "verify_", "vieworderuser_", "viewpaymentuser_",
     ];
     $limitedRoleSteps = [
-        "GetusernameconfigAndOrdedrs", "addbalancemanual", "addbalanceuser", "addbalanceusercurrent", "adddecriptionblock", "get_number_limit",
+        "GetusernameconfigAndOrdedrs", "addbalancemanual", "addbalancemanualnote", "addbalanceuser", "addbalanceusercurrent", "adddecriptionblock", "get_number_limit",
         "getlimitchangenewbyuser", "getmessageAsAdmin", "getpanelhidebotsaz", "getpricetimesrc", "getpricevolumesrc", "getremovehidepanel",
         "gettimecustomvolomforextendadmin", "getuserhide", "getvolumecustomuserforextendadmin", "reject-dec", "sendmessagetext",
         "sendmessagetid", "show_info",
@@ -117,6 +137,9 @@ if ($isGatewayOptionClick) {
 $isGatewaySettingStep = in_array($backmenu_menus[$user['step']] ?? null, array_column($paymentGateways, 'keyboard'), true);
 if ($isGatewayOptionClick || $isGatewaySettingStep) {
     $backadmin = $backuser = json_encode(['inline_keyboard' => [[['text' => $textbotlang['Admin']['backMenuBtn'], 'callback_data' => "paygwback"]]]]);
+}
+if (str_starts_with($datain, "paygw") && $datain != "paygwback") {
+    $user['step'] = 'home';
 }
 if ($datain == "paygwback") {
     step('home', $from_id);
@@ -319,373 +342,20 @@ if ($datain == "paygwback") {
 } elseif ($text == $textbotlang['keyboard']['channelSettings'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['channel']['description'], $channelkeyboard, 'HTML');
 } elseif ($text == $textbotlang['Admin']['Status']['btn'] || $datain == "stat_all_bot") {
-    $Balanceall = select("user", "SUM(Balance)", null, null, "select")['SUM(Balance)'];
-    $statistics = select("user", "*", null, null, "count");
-    $sumpanel = select("marzban_panel", "*", null, null, "count");
-    $sql1 = "SELECT COUNT(id) AS count FROM user WHERE agent != 'f'";
-    $stmt1 = $pdo->query($sql1);
-    $agentsum = $stmt1->fetch(PDO::FETCH_ASSOC)['count'];
-    $agentsumn = select("user", "COUNT(id)", "agent", "n", "select")['COUNT(id)'];
-    $agentsumn2 = select("user", "COUNT(id)", "agent", "n2", "select")['COUNT(id)'];
-    $sql1 = "SELECT COUNT(*) AS invoice_count FROM invoice WHERE (status = 'active' OR status = 'end_of_time' OR status = 'end_of_volume' OR status = 'sendedwarn' OR status = 'send_on_hold') AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt1 = $pdo->query($sql1);
-    $invoiceactive = $stmt1->fetch(PDO::FETCH_ASSOC)['invoice_count'];
-    $sqlall = "SELECT COUNT(*) AS invoice_count FROM invoice WHERE status != 'Unpaid' AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $sqlall = $pdo->query($sqlall);
-    $invoice = $sqlall->fetch(PDO::FETCH_ASSOC)['invoice_count'];
-    $sql2 = "SELECT SUM(price_product) AS total_price FROM invoice WHERE (status = 'active' OR status = 'end_of_time' OR status = 'end_of_volume' OR status = 'sendedwarn' OR status = 'send_on_hold') AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt2 = $pdo->query($sql2);
-    $invoicesum = $stmt2->fetch(PDO::FETCH_ASSOC)['total_price'];
-    $sql33 = "SELECT SUM(price_product) AS total_price FROM invoice WHERE status!= 'Unpaid' AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $sql33 = $pdo->query($sql33);
-    $invoiceSumRow = $sql33->fetch(PDO::FETCH_ASSOC);
-    $invoiceTotal = isset($invoiceSumRow['total_price']) ? (float) $invoiceSumRow['total_price'] : 0;
-    $invoicesumall = number_format($invoiceTotal, 0);
-    $sql3 = "SELECT SUM(price) AS total_extend FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt3 = $pdo->query($sql3);
-    $extendSumRow = $stmt3->fetch(PDO::FETCH_ASSOC);
-    $extendsum = isset($extendSumRow['total_extend']) ? (float) $extendSumRow['total_extend'] : 0;
-    $count_usertest = select("invoice", "*", "name_product", $textbotlang['common']['labels']['testServiceName'], "count");
-    $timeacc = jdate('H:i:s', time());
-    $stmt2 = $pdo->prepare("SELECT COUNT(DISTINCT id_user) as count FROM `invoice` WHERE Status != 'Unpaid'");
-    $stmt2->execute();
-    $statisticsorder = $stmt2->fetch(PDO::FETCH_ASSOC)['count'];
-    $sqlsum = "SELECT SUM(price) AS sumpay , Payment_Method,COUNT(price) AS countpay FROM payment_report WHERE payment_Status = 'paid' AND Payment_Method NOT IN ('add balance by admin','low balance by admin') GROUP BY  Payment_Method;";
-    $stmt = $pdo->prepare($sqlsum);
-    $stmt->execute();
-    $statispay = $stmt->fetchAll();
-    $date = date("Y-m-d");
-    $timeacc = jdate('H:i:s', time());
-    $start_time = date('d.m.Y', strtotime("-1 days")) . " 00:00:00";
-    $end_time = date('d.m.Y', strtotime("-1 days")) . " 23:59:59";
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT SUM(price_product) FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR Status = 'send_on_hold' OR Status = 'sendedwarn') AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $suminvoiceday = $stmt->fetch(PDO::FETCH_ASSOC)['SUM(price_product)'];
-    $invoicesum = (float) ($invoicesum ?? 0);
-    $extendsum = (float) ($extendsum ?? 0);
-    $suminvoiceday = (float) ($suminvoiceday ?? 0);
-    $statistics = (int) ($statistics ?? 0);
-    $statisticsorder = (int) ($statisticsorder ?? 0);
-    $paycount = "";
-    $ratecustomer = $statistics > 0 ? round(($statisticsorder / $statistics) * 100, 2) : 0;
-    $avgbuy_customer = $statisticsorder > 0 ? number_format($invoicesum / $statisticsorder) : '0';
-    $monthe_buy = number_format($suminvoiceday * 30);
-    $percent_of_extend = $invoicesum > 0 ? round(($extendsum / $invoicesum) * 100, 2) : 0;
-    $percent_of_extend = $percent_of_extend > 100 ? 100 : $percent_of_extend;
-    $extendsum = number_format($extendsum, 0);
-    if (count($statispay) != 0) {
-        foreach ($statispay as $tracepay) {
-            $status_var = [
-                'cart to cart' => $textbotlang['textbot']['cartToCart'],
-                'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
-                'zarinpal' => $textbotlang['textbot']['zarinPal'],
-                'plisio' => $textbotlang['textbot']['nowPayment'],
-                'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
-                'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
-                'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
-                'Currency Rial 3' => $textbotlang['textbot']['iranPay1'],
-                'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
-                'Star Telegram' => $textbotlang['textbot']['starTelegram']
-
-            ][$tracepay['Payment_Method']];
-            $paycount .= sprintf($textbotlang['Admin']['report']['gatewayRow'], $status_var, $tracepay['countpay'], $tracepay['sumpay']);
-        }
-    }
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['overall'], $statistics, $statisticsorder, $count_usertest, $Balanceall, $invoice, $invoiceactive, $invoicesumall, $invoicesum, $extendsum, $ratecustomer, $avgbuy_customer, $monthe_buy, $percent_of_extend, $agentsum, $agentsumn, $agentsumn2, $sumpanel, $paycount);
     if ($datain == "stat_all_bot") {
-        Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
+        Editmessagetext($from_id, $message_id, statsOverallText(), $keyboard_stat, 'HTML');
     } else {
-        sendmessage($from_id, $statisticsall, $keyboard_stat, 'HTML');
+        sendmessage($from_id, statsOverallText(), $keyboard_stat, 'HTML');
     }
-} elseif ($datain == "hoursago_stat") {
-    $desired_date_time_start = time() - 3600;
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid'  AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $time_current = time();
-    $stmt->bindParam(':requestedDate', $desired_date_time_start);
-    $stmt->bindParam(':requestedDateend', $time_current);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $desired_date_time_start);
-    $stmt->bindParam(':requestedDateend', $time_current);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  time  >= NOW() - INTERVAL 1 HOUR AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  time  >= NOW() - INTERVAL 1 HOUR AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  time  >= NOW() - INTERVAL 1 HOUR AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  time  >= NOW() - INTERVAL 1 HOUR AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $desired_date_time_start);
-    $stmt->bindParam(':requestedDateend', $time_current);
-    $stmt->execute();
-    $countextendday = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['lastHour'], $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countextendday);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "yesterday_stat") {
-    $start_time = date('Y/m/d', strtotime("-1 days")) . " 00:00:00";
-    $end_time = date('Y/m/d', strtotime("-1 days")) . " 23:59:59";
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid'  AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['yesterday'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "today_stat") {
-    $start_time = date('Y/m/d') . " 00:00:00";
-    $end_time = date('Y/m/d H:i:s');
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid' AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['today'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "month_old_stat") {
-    $firstDayLastMonth = new DateTime('first day of last month');
-    $lastDayLastMonth = new DateTime('last day of last month');
-    $start_time = $firstDayLastMonth->format('Y/m/d');
-    $end_time = $lastDayLastMonth->format('Y/m/d');
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid'  AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['lastMonth'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
-} elseif ($datain == "month_current_stat") {
-    $firstDayLastMonth = new DateTime('first day of this month');
-    $lastDayLastMonth = new DateTime('last day of this month');
-    $start_time = $firstDayLastMonth->format('Y/m/d');
-    $end_time = $lastDayLastMonth->format('Y/m/d');
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND Status != 'Unpaid'  AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['thisMonth'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
-    Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
+} elseif (in_array($datain, ["hoursago_stat", "today_stat", "yesterday_stat", "month_current_stat", "month_old_stat"])) {
+    $ranges = [
+        "hoursago_stat" => ['lastHour', date('Y/m/d H:i:s', time() - 3600), date('Y/m/d H:i:s')],
+        "today_stat" => ['today', date('Y/m/d 00:00:00'), date('Y/m/d H:i:s')],
+        "yesterday_stat" => ['yesterday', date('Y/m/d 00:00:00', strtotime('yesterday')), date('Y/m/d 23:59:59', strtotime('yesterday'))],
+        "month_current_stat" => ['thisMonth', date('Y/m/01 00:00:00'), date('Y/m/t 23:59:59')],
+        "month_old_stat" => ['lastMonth', date('Y/m/01 00:00:00', strtotime('first day of last month')), date('Y/m/t 23:59:59', strtotime('first day of last month'))]
+    ];
+    Editmessagetext($from_id, $message_id, statsRangeText(...$ranges[$datain]), $keyboard_stat, 'HTML');
 } elseif ($datain == "view_stat_time") {
     sendmessage($from_id, sprintf($textbotlang['Admin']['getStats'], date('Y/m/d')), $backadmin, 'HTML');
     step("get_time_start", $from_id);
@@ -703,68 +373,14 @@ if ($datain == "paygwback") {
         return;
     }
     $userdata = json_decode($user['Processing_value'], true);
-    $start_time = $userdata['start_time'] . "00:00:00";
-    $end_time = $text . "23:59:00";
-    $start_time_timestamp = strtotime($start_time);
-    $end_time_timestamp = strtotime($end_time);
-    $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND  Status != 'Unpaid' AND name_product != '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $statorder = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_order = $statorder['count'];
-    $sum_order = number_format($statorder['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend)  AND name_product = '{$textbotlang['common']['labels']['testServiceName']}'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $count_test = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extend_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extend = $extend_stat['count'];
-    $sum_extend = number_format($extend_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_volume_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_volume = $extra_volume_stat['count'];
-    $sum_extra_volume = number_format($extra_volume_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE  (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'extra_time_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $extra_time_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_extra_time = $extra_time_stat['count'];
-    $sum_extrat_time = number_format($extra_time_stat['sum'], 0);
-    $sql = "SELECT COUNT(*) AS count,SUM(price) as sum FROM service_other WHERE (time BETWEEN :requestedDate AND :requestedDateend) AND type = 'change_location'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':requestedDate', $start_time);
-    $stmt->bindParam(':requestedDateend', $end_time);
-    $stmt->execute();
-    $change_location_stat = $stmt->fetch(PDO::FETCH_ASSOC);
-    $count_change_location = $change_location_stat['count'];
-    $sum_change_location = number_format($change_location_stat['sum'], 0);
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE  (register BETWEEN :requestedDate AND :requestedDateend)  AND register != 'none'");
-    $stmt->bindParam(':requestedDate', $start_time_timestamp);
-    $stmt->bindParam(':requestedDateend', $end_time_timestamp);
-    $stmt->execute();
-    $countuser_new = (int) $stmt->fetchColumn();
-    $statisticsall = sprintf($textbotlang['Admin']['stats']['selectedRange'], $start_time, $end_time, $count_order, $sum_order, $count_extend, $sum_extend, $count_extra_volume, $sum_extra_volume, $count_extra_time, $sum_extrat_time, $count_change_location, $sum_change_location, $count_test, $countuser_new);
+    $start_time = date('Y/m/d 00:00:00', strtotime($userdata['start_time']));
+    $end_time = date('Y/m/d 23:59:59', strtotime($text));
     step('home', $from_id);
-    sendmessage($from_id, $statisticsall, $keyboardadmin, 'HTML');
+    sendmessage($from_id, statsRangeText('selectedRange', $start_time, $end_time), $keyboardadmin, 'HTML');
 } elseif ($text == $textbotlang['Admin']['btnKeyboard']['addPanel'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['managepanel']['Inbound']['getPanelType'], $keyboardtypepanel, 'HTML');
 } elseif (preg_match('/^typepanel#(.+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
-    if (!in_array($dataget[1], ["marzban", "marzneshin", "pasarguard", "mirza_agent", "x-ui_single", "Manualsale", "hiddify", "WGDashboard", "ibsng", "mikrotik", "rebecca", "nexora", "wg_mate"], true)) {
+    if (!in_array($dataget[1], ["marzban", "marzneshin", "pasarguard", "mirza_agent", "x-ui_single", "Manualsale", "hiddify", "WGDashboard", "ibsng", "mikrotik", "rebecca", "nexora", "wg_mate", "ovira"], true)) {
         return;
     }
     deletemessage($from_id, $message_id);
@@ -807,9 +423,9 @@ if ($datain == "paygwback") {
         savedata("save", "username", "null");
         savedata("save", "password", "null");
         finishAddPanel();
-    } elseif (in_array($paneltype, ["WGDashboard", "x-ui_single", "mirza_agent", "rebecca", "nexora", "wg_mate"], true)) {
+    } elseif (in_array($paneltype, ["WGDashboard", "x-ui_single", "mirza_agent", "rebecca", "nexora", "wg_mate", "ovira"], true)) {
         savedata("save", "username", "null");
-        sendmessage($from_id, $textbotlang['Admin']['agentbot']['askToken'], $backadmin, 'HTML');
+        sendmessage($from_id, $textbotlang['Admin']['managepanel']['askPanelToken'], $backadmin, 'HTML');
         step('add_password_panel', $from_id);
     } else {
         sendmessage($from_id, $textbotlang['Admin']['managepanel']['usernameSet'], $backadmin, 'HTML');
@@ -1627,6 +1243,20 @@ elseif ($datain == "systemsms") {
         step('getnote', $from_id);
         return;
     }
+    if ($panel && $panel['type'] == "ovira") {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
+        step('getlimitipovira', $from_id);
+        return;
+    }
+    savedata("save", "data_limit_reset", "no_reset");
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
+    step('endstep', $from_id);
+} elseif ($user['step'] == "getlimitipovira") {
+    if (!ctype_digit($text) || (int) $text > 1000) {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
+        return;
+    }
+    savedata("save", "limit_ip", (int) $text);
     savedata("save", "data_limit_reset", "no_reset");
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNote'], $backadmin, 'HTML');
     step('endstep', $from_id);
@@ -1653,7 +1283,7 @@ elseif ($datain == "systemsms") {
     $stmt->bindParam(':note', $text, PDO::PARAM_STR);
     $stmt->bindParam(':hide_panel', $varhide_panel, PDO::PARAM_STR);
     $stmt->execute();
-    $pdo->prepare("UPDATE product SET display_order = id WHERE id = ?")->execute([$pdo->lastInsertId()]);
+    $pdo->prepare("UPDATE product SET display_order = id, limit_ip = ? WHERE id = ?")->execute([(int) ($userdata['limit_ip'] ?? 0), $pdo->lastInsertId()]);
     sendmessage($from_id, $textbotlang['Admin']['Product']['saveProduct'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['adminSection'] && $adminrulecheck['rule'] == "administrator") {
@@ -1870,7 +1500,6 @@ elseif ($datain == "systemsms") {
 } elseif (preg_match('/^typeagenteditproduct_(\w+)/', $datain, $dataget)) {
     $typeagent = $dataget[1];
     update("user", "Processing_value_tow", $typeagent, "id", $from_id);
-    $product = [];
     $panel = select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
     $getdataproduct = $pdo->prepare("SELECT * FROM product WHERE (Location = ? or Location = '/all') AND agent = ? ORDER BY display_order, id");
     $getdataproduct->bindValue(1, $panel['name_panel'], PDO::PARAM_STR);
@@ -1905,7 +1534,15 @@ elseif ($datain == "systemsms") {
     $info_product = $__q36->fetch(PDO::FETCH_ASSOC);
     $count_invoice = select("invoice", "*", "name_product", $info_product['name_product'], "count");
     $infoproduct = sprintf($textbotlang['Admin']['Product']['editSummary'], $info_product['name_product'], $info_product['price_product'], $info_product['Volume_constraint'], $info_product['Location'], $info_product['Service_time'], $info_product['agent'], $info_product['data_limit_reset'], $info_product['note'], $info_product['category'], $count_invoice);
-    sendmessage($from_id, $infoproduct, $change_product, 'HTML');
+    $productKeyboard = $change_product;
+    if ($info_product && $panel && $panel['type'] == "ovira") {
+        $limitIp = (int) ($info_product['limit_ip'] ?? 0);
+        $infoproduct .= "\n" . sprintf($textbotlang['Admin']['Product']['deviceLimitLine'], $limitIp > 0 ? $limitIp : $textbotlang['Admin']['Product']['deviceLimitUnlimited']);
+        $productKeyboard = json_decode($change_product, true);
+        array_splice($productKeyboard['keyboard'], count($productKeyboard['keyboard']) - 1, 0, [[['text' => $textbotlang['keyboard']['deviceLimit']]]]);
+        $productKeyboard = json_encode($productKeyboard);
+    }
+    sendmessage($from_id, $infoproduct, $productKeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['price'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewPrice'], $backadmin, 'HTML');
@@ -1923,6 +1560,23 @@ elseif ($datain == "systemsms") {
     $stmt->bindParam(':agent', $user['Processing_value_tow']);
     $stmt->execute();
     sendmessage($from_id, $textbotlang['Admin']['Product']['priceUpdated'], $shopkeyboard, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['deviceLimit'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, $textbotlang['Admin']['Product']['askDeviceLimit'], $backadmin, 'HTML');
+    step('change_limit_ip', $from_id);
+} elseif ($user['step'] == "change_limit_ip") {
+    if (!ctype_digit($text) || (int) $text > 1000) {
+        sendmessage($from_id, $textbotlang['Admin']['Product']['invalidDeviceLimit'], $backadmin, 'HTML');
+        return;
+    }
+    $panel = select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
+    $stmt = $pdo->prepare("UPDATE product SET limit_ip = :limit_ip WHERE id = :name_product AND (Location = :Location OR Location = '/all') AND agent = :agent");
+    $stmt->bindValue(':limit_ip', (int) $text, PDO::PARAM_INT);
+    $stmt->bindValue(':name_product', $user['Processing_value']);
+    $stmt->bindValue(':Location', $panel['name_panel'] ?? '');
+    $stmt->bindValue(':agent', $user['Processing_value_tow']);
+    $stmt->execute();
+    sendmessage($from_id, $textbotlang['Admin']['Product']['deviceLimitUpdated'], $shopkeyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['note'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['Product']['askNewNote'], $backadmin, 'HTML');
@@ -2192,7 +1846,6 @@ elseif ($datain == "systemsms") {
         sendmessage($from_id, $textbotlang['Admin']['notUser'], null, 'HTML');
         return;
     }
-    $date = date("Y-m-d");
     $__q37 = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold') AND id_user = ?");
     $__q37->bindValue(1, $id_user, PDO::PARAM_STR);
     $__q37->execute();
@@ -2234,6 +1887,8 @@ elseif ($datain == "systemsms") {
             [['text' => $textbotlang['keyboard']['userAffiliates'], 'callback_data' => "affiliates-" . $id_user]],
             [['text' => $textbotlang['keyboard']['removeFromAffiliate'], 'callback_data' => "removeaffiliate-" . $id_user], ['text' => $textbotlang['keyboard']['deleteUserAffiliates'], 'callback_data' => "removeaffiliateuser-" . $id_user]],
             [['text' => $textbotlang['keyboard']['activateCard'], 'callback_data' => "showcarduser-" . $id_user]],
+            [['text' => $textbotlang['keyboard']['addAutoWhitelist'], 'callback_data' => "autowl_" . $id_user]],
+            [['text' => $textbotlang['keyboard']['addAutoBlacklist'], 'callback_data' => "autobl_" . $id_user]],
             [['text' => $textbotlang['keyboard']['authenticateUser'], 'callback_data' => "verify_" . $id_user], ['text' => $textbotlang['keyboard']['unauthUser'], 'callback_data' => "unverify-" . $id_user]],
             [['text' => $textbotlang['keyboard']['deactivateCard'], 'callback_data' => "carduserhide-" . $id_user]],
             [['text' => $textbotlang['keyboard']['addOrder'], 'callback_data' => "addordermanualـ" . $id_user], ['text' => $textbotlang['keyboard']['testAccountLimit'], 'callback_data' => "limitusertest_" . $id_user]],
@@ -2293,7 +1948,6 @@ elseif ($datain == "systemsms") {
     } else {
         $lastmessage = jdate('Y/m/d H:i:s', $user['last_message_time']);
     }
-    $datefirst = time() - 86400;
     $desired_date_time_start = time() - 3600;
     $month_date_time_start = time() - 2592000;
     $sql = "SELECT COUNT(*) AS cnt, COALESCE(SUM(price_product),0) AS total FROM invoice WHERE time_sell > :requestedDate AND (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold') AND name_product != '{$textbotlang['common']['labels']['testServiceName']}' AND id_user = :id_user";
@@ -2455,15 +2109,6 @@ elseif ($datain == "systemsms") {
         sendmessage($from_id, $textbotlang['Admin']['card']['saveFailed'], $backadmin, 'HTML');
         step('home', $from_id);
     }
-} elseif ($text == "🧩 api plisio" && $adminrulecheck['rule'] == "administrator") {
-    $PaySetting = config_get('pay', "apinowpayment");
-    $textcart = sprintf($textbotlang['Admin']['gateway']['askPlisioApi'], $PaySetting);
-    sendmessage($from_id, $textcart, $backadmin, 'HTML');
-    step('apinowpayment', $from_id);
-} elseif ($user['step'] == "apinowpayment") {
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $NowPaymentsManage, 'HTML');
-    config_set('pay', "apinowpayment", $text);
-    step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['apiNowPayment']) {
     $PaySetting = config_get('pay', "marchent_tronseller");
     $texttronseller = sprintf($textbotlang['Admin']['gateway']['askNowPaymentsApi'], $PaySetting);
@@ -2685,8 +2330,12 @@ elseif ($datain == "systemsms") {
             $total_memory = round($result['total-memory'] / pow(1024, 3), 2);
             sendmessage($from_id, sprintf($textbotlang['Admin']['stats']['mikrotik'], $result['platform'], $result['version'], $result['uptime'], $result['architecture-name'], $result['board-name'], $result['build-time'], $result['cpu'], $result['cpu-count'], $result['cpu-frequency'], $result['cpu-load'], $total_hdd_space, $free_hdd_space, $total_memory, $free_memory, $result['write-sect-since-reboot'], $result['write-sect-total']), $panelOptions['mikrotik'], 'HTML');
         }
-    } elseif (in_array($marzban_list_get['type'], ["rebecca", "nexora", "wg_mate"])) {
-        $Check_connection = $marzban_list_get['type'] == "nexora" ? request_nexora($marzban_list_get['name_panel'], "GET", '/me') : ($marzban_list_get['type'] == "wg_mate" ? request_wgmate($marzban_list_get['name_panel'], "GET", '/auth/me') : Get_System_Stats_rebecca($marzban_list_get['name_panel']));
+    } elseif (in_array($marzban_list_get['type'], ["rebecca", "nexora", "wg_mate", "ovira"])) {
+        if ($marzban_list_get['type'] == "ovira") {
+            $Check_connection = request_ovira($marzban_list_get['name_panel'], "GET", '/auth/me');
+        } else {
+            $Check_connection = $marzban_list_get['type'] == "nexora" ? request_nexora($marzban_list_get['name_panel'], "GET", '/me') : ($marzban_list_get['type'] == "wg_mate" ? request_wgmate($marzban_list_get['name_panel'], "GET", '/auth/me') : Get_System_Stats_rebecca($marzban_list_get['name_panel']));
+        }
         if (empty($Check_connection['error']) && (empty($Check_connection['status']) || $Check_connection['status'] < 400)) {
             $ListSell = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold') AND Service_location = ? AND name_product != ?");
             $ListSell->bindValue(1, $marzban_list_get['name_panel'], PDO::PARAM_STR);
@@ -2857,7 +2506,6 @@ elseif ($datain == "systemsms") {
 } elseif ($user['step'] == "confirmremovepanel") {
     if ($text == $textbotlang['keyboard']['confirm']) {
         sendmessage($from_id, $textbotlang['Admin']['managepanel']['removedPanel'], $keyboardadmin, 'HTML');
-        $marzban = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
         $stmt = $pdo->prepare("DELETE FROM marzban_panel WHERE name_panel = :name_panel");
         $stmt->bindParam(':name_panel', $user['Processing_value'], PDO::PARAM_STR);
         $stmt->execute();
@@ -2867,20 +2515,20 @@ elseif ($datain == "systemsms") {
     $keyboardtypelistuser = json_encode([
         'inline_keyboard' => [
             [
-                ['text' => $textbotlang['keyboard']['usersWithBalance'], 'callback_data' => "balanceuserlist"],
+                ['text' => $textbotlang['keyboard']['usersWithBalance'], 'callback_data' => "userlist_balance_1"],
             ],
             [
-                ['text' => $textbotlang['keyboard']['usersWithAffiliates'], 'callback_data' => "listrefral"],
+                ['text' => $textbotlang['keyboard']['usersWithAffiliates'], 'callback_data' => "userlist_refral_1"],
             ],
             [
-                ['text' => $textbotlang['keyboard']['activeCardUserList'], 'callback_data' => "cartuserlist"],
+                ['text' => $textbotlang['keyboard']['activeCardUserList'], 'callback_data' => "userlist_card_1"],
             ],
             [
-                ['text' => $textbotlang['keyboard']['usersWithNegativeBalance'], 'callback_data' => "zerobalance"],
+                ['text' => $textbotlang['keyboard']['usersWithNegativeBalance'], 'callback_data' => "userlist_negative_1"],
             ],
             [
                 ['text' => $textbotlang['keyboard']['agentList'], 'callback_data' => "agentlistusers"],
-                ['text' => $textbotlang['keyboard']['allUserList'], 'callback_data' => "alllistusers"],
+                ['text' => $textbotlang['keyboard']['allUserList'], 'callback_data' => "userlist_all_1"],
             ],
             [
                 ['text' => $textbotlang['keyboard']['searchOrder'], 'callback_data' => "searchorder"],
@@ -2901,670 +2549,21 @@ elseif ($datain == "systemsms") {
     } else {
         sendmessage($from_id, $text_list_users, $keyboardtypelistuser, 'html');
     }
-} elseif ($datain == "alllistusers") {
-    update("user", "pagenumber", "1", "id", $from_id);
-    $page = 1;
-    $items_per_page = 10;
-    $start_index = ($page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuser'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuser'
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'next_pageuser') {
-    $numpage = select("user", "*", null, null, "count");
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    $sum = $user['pagenumber'] * $items_per_page;
-    if ($sum > $numpage) {
-        $next_page = 1;
-    } else {
-        $next_page = $page + 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuser'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'previous_pageuser') {
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    if ($user['pagenumber'] <= 1) {
-        $next_page = 1;
-    } else {
-        $next_page = $page - 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuser'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
+} elseif (preg_match('/^userlist_(all|balance|negative|refral|card|agents|n|n2)_(\d+)$/', $datain, $userList)) {
+    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], userListKeyboard($userList[1], (int) $userList[2]));
 } elseif ($datain == "agentlistusers") {
     $keyboardtypelistuser = json_encode([
         'inline_keyboard' => [
             [
-                ['text' => "n", 'callback_data' => "agenttypshowlist_n"],
-                ['text' => "n2", 'callback_data' => "agenttypshowlist_n2"],
+                ['text' => "n", 'callback_data' => "userlist_n_1"],
+                ['text' => "n2", 'callback_data' => "userlist_n2_1"],
             ],
             [
-                ['text' => $textbotlang['keyboard']['allAgents'], 'callback_data' => "agenttypshowlist_all"],
+                ['text' => $textbotlang['keyboard']['allAgents'], 'callback_data' => "userlist_agents_1"],
             ]
         ]
     ]);
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['agent']['selectGroup'], $keyboardtypelistuser);
-} elseif (preg_match('/agenttypshowlist_(\w+)/', $datain, $datagetr)) {
-    $typeagent = $datagetr[1];
-    update("user", "pagenumber", "1", "id", $from_id);
-    $page = 1;
-    $items_per_page = 10;
-    $start_index = ($page - 1) * $items_per_page;
-    if ($typeagent == "all") {
-        $result = $pdo->prepare("SELECT * FROM user WHERE agent != 'f'  LIMIT ?, ?");
-        $result->bindValue(1, $start_index, PDO::PARAM_INT);
-        $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-        $result->execute();
-    } else {
-        $result = $pdo->prepare("SELECT * FROM user WHERE agent = ?  LIMIT ?, ?");
-        $result->bindValue(1, $typeagent, PDO::PARAM_STR);
-        $result->bindValue(2, $start_index, PDO::PARAM_INT);
-        $result->bindValue(3, $items_per_page, PDO::PARAM_INT);
-        $result->execute();
-    }
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => "next_pageuseragent_$typeagent"
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif (preg_match('/next_pageuseragent_(\w+)/', $datain, $datagetr)) {
-    $typeagent = $datagetr[1];
-    $numpage = select("user", "*", null, null, "count");
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    $sum = $user['pagenumber'] * $items_per_page;
-    if ($sum > $numpage) {
-        $next_page = 1;
-    } else {
-        $next_page = $page + 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    if ($typeagent == "all") {
-        $result = $pdo->prepare("SELECT * FROM user WHERE agent != 'f'  LIMIT ?, ?");
-        $result->bindValue(1, $start_index, PDO::PARAM_INT);
-        $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-        $result->execute();
-    } else {
-        $result = $pdo->prepare("SELECT * FROM user WHERE agent = ?  LIMIT ?, ?");
-        $result->bindValue(1, $typeagent, PDO::PARAM_STR);
-        $result->bindValue(2, $start_index, PDO::PARAM_INT);
-        $result->bindValue(3, $items_per_page, PDO::PARAM_INT);
-        $result->execute();
-    }
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => "next_pageuseragent_$typeagent"
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => "previous_pageuseragent_$typeagent"
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif (preg_match('/previous_pageuseragent_(\w+)/', $datain, $datagetr)) {
-    $typeagent = $datagetr[1];
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    if ($user['pagenumber'] <= 1) {
-        $next_page = 1;
-    } else {
-        $next_page = $page - 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    if ($typeagent == "all") {
-        $result = $pdo->prepare("SELECT * FROM user WHERE agent != 'f'  LIMIT ?, ?");
-        $result->bindValue(1, $start_index, PDO::PARAM_INT);
-        $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-        $result->execute();
-    } else {
-        $result = $pdo->prepare("SELECT * FROM user WHERE agent = ?  LIMIT ?, ?");
-        $result->bindValue(1, $typeagent, PDO::PARAM_STR);
-        $result->bindValue(2, $start_index, PDO::PARAM_INT);
-        $result->bindValue(3, $items_per_page, PDO::PARAM_INT);
-        $result->execute();
-    }
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => "next_pageuseragent_$typeagent"
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => "previous_pageuseragent_$typeagent"
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == "balanceuserlist") {
-    update("user", "pagenumber", "1", "id", $from_id);
-    $page = 1;
-    $items_per_page = 10;
-    $start_index = ($page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE Balance != '0'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserbalance'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserbalance'
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'next_pageuserbalance') {
-    $numpage = select("user", "*", null, null, "count");
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    $sum = $user['pagenumber'] * $items_per_page;
-    if ($sum > $numpage) {
-        $next_page = 1;
-    } else {
-        $next_page = $page + 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE Balance != '0'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserbalance'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserbalance'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'previous_pageuserbalance') {
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    if ($user['pagenumber'] <= 1) {
-        $next_page = 1;
-    } else {
-        $next_page = $page - 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE Balance != '0'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserbalance'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserbalance'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == "listrefral") {
-    update("user", "pagenumber", "1", "id", $from_id);
-    $page = 1;
-    $items_per_page = 10;
-    $start_index = ($page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE affiliatescount != '0'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserrefral'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserrefral'
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'next_pageuserrefral') {
-    $numpage = select("user", "*", null, null, "count");
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    $sum = $user['pagenumber'] * $items_per_page;
-    if ($sum > $numpage) {
-        $next_page = 1;
-    } else {
-        $next_page = $page + 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE affiliatescount != '0'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserrefral'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserrefral'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'previous_pageuserrefral') {
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    if ($user['pagenumber'] <= 1) {
-        $next_page = 1;
-    } else {
-        $next_page = $page - 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE affiliatescount != '0'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserrefral'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserrefral'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
 } elseif (preg_match('/addbalanceuser_(\w+)/', $datain, $dataget) && ($adminrulecheck['rule'] == "administrator" || $adminrulecheck['rule'] == "Seller")) {
     $iduser = $dataget[1];
     update("user", "Processing_value", $iduser, "id", $from_id);
@@ -3989,7 +2988,6 @@ elseif ($datain == "systemsms") {
 } elseif (preg_match('/removeservice-(.*)/', $datain, $dataget)) {
     $username = $dataget[1];
     $info_product = select("invoice", "*", "id_invoice", $username, "select");
-    $DataUserOut = $ManagePanel->DataUser($info_product['Service_location'], $info_product['username']);
     $ManagePanel->RemoveUser($info_product['Service_location'], $info_product['username']);
     update('invoice', 'status', 'removebyadmin', 'id_invoice', $username);
     sendmessage($from_id, $textbotlang['Admin']['manageUser']['removedService'], $keyboardadmin, 'HTML');
@@ -4138,7 +3136,6 @@ elseif ($datain == "systemsms") {
     $userdata = json_decode($user['Processing_value'], true);
     $stmt = $pdo->prepare("INSERT INTO discountsell (codeDiscount, usedDiscount, price, limitDiscount, agent, usefirst, useuser, code_panel, code_product, time,type) VALUES (:codeDiscount, :usedDiscount, :price, :limitDiscount, :agent, :usefirst, :useuser, :code_panel, :code_product, :time,:type)");
     $values = "0";
-    $code_product = "0";
     $stmt->bindParam(':codeDiscount', $userdata['code'], PDO::PARAM_STR);
     $stmt->bindParam(':usedDiscount', $values, PDO::PARAM_STR);
     $stmt->bindParam(':price', $userdata['price'], PDO::PARAM_STR);
@@ -4251,7 +3248,6 @@ elseif ($datain == "systemsms") {
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['Status']['cardStatusOnPv'], null);
 } elseif (preg_match('/addbalamceuser_(\w+)/', $datain, $datagetr) && ($adminrulecheck['rule'] == "administrator" || $adminrulecheck['rule'] == "Seller")) {
     $id_order = $datagetr[1];
-    $Payment_report = select("payment_report", "*", "id_order", $id_order, "select");
     update("user", "Processing_value", $id_order, "id", $from_id);
     $claim = $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = ? AND payment_Status NOT IN ('paid', 'reject', 'reversed')");
     $claim->execute([$id_order]);
@@ -4270,18 +3266,26 @@ elseif ($datain == "systemsms") {
     step('addbalancemanual', $from_id);
     Editmessagetext($from_id, $message_id, $text_inline, null);
 } elseif ($user['step'] == "addbalancemanual") {
-    if (!ctype_digit($text)) {
+    if (!ctype_digit($text) || strlen($text) > 11) {
         sendmessage($from_id, $textbotlang['Admin']['Balance']['invalidPrice'], $backadmin, 'HTML');
         return;
     }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['addBalanceUser'], $keyboardadmin, 'HTML');
     $Payment_report = select("payment_report", "*", "id_order", $user['Processing_value'], "select");
+    if (!is_array($Payment_report)) {
+        step('home', $from_id);
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['reviewedPayment'], $keyboardadmin, 'HTML');
+        return;
+    }
+    step('addbalancemanualnote', $from_id);
+    $amount = $text;
     $Balance_user = select("user", "*", "id", $Payment_report['id_user'], "select");
-    $balanceusers = number_format($text, 0);
-    addBalance($Payment_report['id_user'], $text);
-    $textadd = sprintf($textbotlang['users']['Balance']['addedNotice3'], $balanceusers);
-    sendmessage($Payment_report['id_user'], $textadd, null, 'HTML');
-    $text_report = sprintf($textbotlang['Admin']['reportgroup']['balanceManualAdd'], $Payment_report['id_user'], $Balance_user['username'], $Payment_report['price'], $text);
+    $balanceusers = number_format($amount, 0);
+    addBalance($Payment_report['id_user'], $amount);
+    $receiptPrice = $Payment_report['price'];
+    update("payment_report", "price", $amount, "id_order", $Payment_report['id_order']);
+    update("payment_report", "dec_not_confirmed", trim(($Payment_report['dec_not_confirmed'] ?? '') . "\n" . sprintf($textbotlang['Admin']['Payment']['manualAddLog'], number_format($receiptPrice), $balanceusers, '-')), "id_order", $Payment_report['id_order']);
+    sendmessage($Payment_report['id_user'], sprintf($textbotlang['users']['Balance']['addedNotice3'], $balanceusers), null, 'HTML');
+    $text_report = sprintf($textbotlang['Admin']['reportgroup']['balanceManualAdd'], $Payment_report['id_user'], $Balance_user['username'], $receiptPrice, $amount);
     if (strlen($setting['Channel_Report']) > 0) {
         telegram('sendmessage', [
             'chat_id' => $setting['Channel_Report'],
@@ -4290,7 +3294,23 @@ elseif ($datain == "systemsms") {
             'parse_mode' => "HTML"
         ]);
     }
+    sendmessage($from_id, $textbotlang['Admin']['Balance']['addBalanceUser'], null, 'HTML');
+    sendmessage($from_id, $textbotlang['Admin']['Payment']['askManualAddNote'], $backadmin, 'HTML');
+} elseif ($user['step'] == "addbalancemanualnote") {
+    $note = trim((string) $text);
+    if ($note === '') {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
     step('home', $from_id);
+    if ($note !== '-') {
+        $Payment_report = select("payment_report", "*", "id_order", $user['Processing_value'], "select");
+        if (is_array($Payment_report)) {
+            update("payment_report", "dec_not_confirmed", trim(($Payment_report['dec_not_confirmed'] ?? '') . "\n" . sprintf($textbotlang['Admin']['Payment']['manualAddLogNote'], htmlspecialchars($note))), "id_order", $Payment_report['id_order']);
+            sendmessage($Payment_report['id_user'], sprintf($textbotlang['users']['Balance']['manualAddNote'], htmlspecialchars($note)), null, 'HTML');
+        }
+    }
+    sendmessage($from_id, $textbotlang['Admin']['Payment']['manualNoteDone'], $keyboardadmin, 'HTML');
 } elseif ($datain == "mainbalanceaccount" && $adminrulecheck['rule'] == "administrator") {
     $textmin = $textbotlang['Admin']['Balance']['askMinCharge'];
     sendmessage($from_id, $textmin, $backadmin, 'HTML');
@@ -5107,18 +4127,49 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['addorder']['stepThree'], $json_list_marzban_panel, 'HTML');
     step('getnamepanelconfig', $from_id);
 } elseif ($user['step'] == "getnamepanelconfig") {
+    if (!is_array(select("marzban_panel", "*", "name_panel", $text, "select"))) {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], $json_list_marzban_panel, 'HTML');
+        return;
+    }
     update("user", "Processing_value_tow", $text, "id", $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], $json_list_product_list_admin, 'HTML');
+    $stmtPanelProducts = $pdo->prepare("SELECT name_product, hide_panel FROM product WHERE (Location = :location OR Location = '/all') AND status_product != 'disable' ORDER BY display_order, id");
+    $stmtPanelProducts->execute([':location' => $text]);
+    $panelProductKeyboard = ['keyboard' => [[['text' => $textbotlang['Admin']['backAdminBtn']]]], 'resize_keyboard' => true];
+    $offeredProducts = [];
+    foreach ($stmtPanelProducts->fetchAll(PDO::FETCH_ASSOC) as $panelProductRow) {
+        $hiddenOn = json_decode((string) $panelProductRow['hide_panel'], true);
+        if (is_array($hiddenOn) && in_array($text, $hiddenOn)) {
+            continue;
+        }
+        if (!isset($offeredProducts[$panelProductRow['name_product']])) {
+            $offeredProducts[$panelProductRow['name_product']] = true;
+            $panelProductKeyboard['keyboard'][] = [['text' => $panelProductRow['name_product']]];
+        }
+    }
+    if (empty($offeredProducts)) {
+        sendmessage($from_id, $textbotlang['Admin']['addorder']['noProductForPanel'], $json_list_marzban_panel, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], json_encode($panelProductKeyboard), 'HTML');
     step('stependforaddorder', $from_id);
 } elseif ($user['step'] == "stependforaddorder") {
-    $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') AND status_product != 'disable' LIMIT 1");
     $stmt->execute([':name_product' => $text, ':location' => $user['Processing_value_tow']]);
     $info_product = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($info_product != false && in_array($user['Processing_value_tow'], json_decode((string) $info_product['hide_panel'], true) ?: [])) {
+        $info_product = false;
+    }
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $user['Processing_value_tow'], "select");
     $owner = select("user", "*", "id", $user['Processing_value'], "select");
-    if ($info_product == false || $marzban_list_get == false || !is_array($owner)) {
+    if ($marzban_list_get == false || !is_array($owner)) {
         sendmessage($from_id, $textbotlang['users']['status']['error'], $keyboardadmin, 'HTML');
         step("home", $from_id);
+        return;
+    }
+    if ($info_product == false) {
+        $productElsewhere = $pdo->prepare("SELECT 1 FROM product WHERE name_product = ? LIMIT 1");
+        $productElsewhere->execute([$text]);
+        sendmessage($from_id, $textbotlang['Admin']['addorder'][$productElsewhere->fetchColumn() !== false ? 'productNotForPanel' : 'productNotFound'], null, 'HTML');
         return;
     }
     update("user", "Processing_value_four", $info_product['name_product'], "id", $from_id);
@@ -5274,6 +4325,28 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $shopkeyboard, 'HTML');
     config_set('shop', "minbalancebuybulk", $text);
     step('home', $from_id);
+} elseif (preg_match('/^auto(wl|bl)_(\w+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
+    $white = $dataget[1] == 'wl';
+    $target = $dataget[2];
+    if (!rowExists("user", "id", $target)) {
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['userNotFound'], null, 'HTML');
+        return;
+    }
+    $same = $white ? 'Whitelist_auto_cart' : 'Exception_auto_cart';
+    $other = $white ? 'Exception_auto_cart' : 'Whitelist_auto_cart';
+    $added = pay_user_lists_locked(function () use ($same, $other, $target) {
+        $sameList = pay_user_list($same);
+        if (in_array($target, $sameList, true)) {
+            pay_user_list_save($same, array_values(array_diff($sameList, [$target])));
+            return false;
+        }
+        $sameList[] = $target;
+        pay_user_list_save($same, $sameList);
+        pay_user_list_save($other, array_values(array_diff(pay_user_list($other), [$target])));
+        return true;
+    });
+    $resultKey = $white ? ($added ? 'autoWlAdded' : 'autoWlRemoved') : ($added ? 'autoBlAdded' : 'autoBlRemoved');
+    sendmessage($from_id, $textbotlang['Admin']['Payment'][$resultKey], null, 'HTML');
 } elseif (preg_match('/showcarduser-(.*)/', $datain, $dataget)) {
     $id_user = $dataget[1];
     sendmessage($id_user, $textbotlang['users']['Balance']['cardEnabledNotice'], null, 'HTML');
@@ -5453,20 +4526,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $abangatewaykeyboard, 'HTML');
         step('home', $from_id);
     }
-} elseif ($text == $textbotlang['keyboard']['minAmountIranPay4'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['gateway']['askMinAmount'] ?? $textbotlang['users']['selectoption'], $backadmin, 'HTML');
-    step("getmainiranpay4", $from_id);
-} elseif ($user['step'] == "getmainiranpay4") {
-    config_set('pay', "minbalanceiranpay4", intval($text));
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $abangatewaykeyboard, 'HTML');
-    step('home', $from_id);
-} elseif ($text == $textbotlang['keyboard']['maxAmountIranPay4'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['gateway']['askMaxAmount'] ?? $textbotlang['users']['selectoption'], $backadmin, 'HTML');
-    step("getmaaxiranpay4", $from_id);
-} elseif ($user['step'] == "getmaaxiranpay4") {
-    config_set('pay', "maxbalanceiranpay4", intval($text));
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $abangatewaykeyboard, 'HTML');
-    step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['dailyLimitIranPay4'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['gateway']['askDailyLimit'] ?? $textbotlang['users']['selectoption'], $backadmin, 'HTML');
     step("getdailyiranpay4", $from_id);
@@ -5476,20 +4535,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         return;
     }
     config_set('pay', "dailylimitiranpay4", intval($text));
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $abangatewaykeyboard, 'HTML');
-    step('home', $from_id);
-} elseif ($text == $textbotlang['keyboard']['cashbackIranPay4'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['gateway']['askCashback'] ?? $textbotlang['users']['selectoption'], $backadmin, 'HTML');
-    step("getcashiranpay4", $from_id);
-} elseif ($user['step'] == "getcashiranpay4") {
-    config_set('pay', "chashbackiranpay4", intval($text));
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $abangatewaykeyboard, 'HTML');
-    step('home', $from_id);
-} elseif ($text == $textbotlang['keyboard']['setEducationIranPay4'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['gateway']['askEducation'] ?? $textbotlang['users']['selectoption'], $backadmin, 'HTML');
-    step("helpiranpay4", $from_id);
-} elseif ($user['step'] == "helpiranpay4") {
-    config_set('pay', "helpiranpay4", $text);
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $abangatewaykeyboard, 'HTML');
     step('home', $from_id);
 }elseif ($text == "API T" && $adminrulecheck['rule'] == "administrator") {
@@ -5589,6 +4634,25 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         return;
     }
     config_set('setting', "balance_value_alert", $text);
+    sendmessage($from_id, $textbotlang['Admin']['changesSaved2'], $setting_panel, 'HTML');
+    step("home", $from_id);
+} elseif ($datain == "setidlenotice" && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, sprintf($textbotlang['Admin']['cronjob']['askIdleDays'], config_get('setting', 'idle_notice_days', 7)), $backadmin, 'HTML');
+    step("getidledays", $from_id);
+} elseif ($user['step'] == "getidledays") {
+    if (!ctype_digit($text) || (int) $text < 1 || (int) $text > 3650) {
+        sendmessage($from_id, $textbotlang['Admin']['invalidValue'], null, 'html');
+        return;
+    }
+    config_set('setting', "idle_notice_days", (string) (int) $text);
+    sendmessage($from_id, sprintf($textbotlang['Admin']['cronjob']['askIdleRepeat'], config_get('setting', 'idle_notice_repeat', 0)), $backadmin, 'HTML');
+    step("getidlerepeat", $from_id);
+} elseif ($user['step'] == "getidlerepeat") {
+    if (!ctype_digit($text) || (int) $text > 3650) {
+        sendmessage($from_id, $textbotlang['Admin']['invalidValue'], null, 'html');
+        return;
+    }
+    config_set('setting', "idle_notice_repeat", (string) (int) $text);
     sendmessage($from_id, $textbotlang['Admin']['changesSaved2'], $setting_panel, 'HTML');
     step("home", $from_id);
 } elseif ($datain == "settimecornvolume") {
@@ -5961,28 +5025,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $gatewayRows = json_decode($gateway['keyboard'], true)['inline_keyboard'];
     array_unshift($gatewayRows, [['text' => $gatewayStatusText, 'callback_data' => "paygwtoggle-$gatewayKey"]]);
     Editmessagetext($from_id, $message_id, sprintf($textbotlang['Admin']['gateway']['detail'], $gateway['label'], $gatewayStatusText), json_encode(['inline_keyboard' => $gatewayRows]));
-} elseif ($text == $textbotlang['keyboard']['cashbackCartToCart']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashcart", $from_id);
-} elseif ($user['step'] == "getcashcart") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $CartManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackcart", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackAqayePardakht']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashahaypar", $from_id);
-} elseif ($user['step'] == "getcashahaypar") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $CartManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackaqaypardokht", $text);
 } elseif ($text == $textbotlang['keyboard']['feeStatusIranPay2'] && $adminrulecheck['rule'] == "administrator") {
     $feeStatusNow = config_get('pay', "feestatusternado") ?? 'offfeeternado';
     $feeStatusNew = ($feeStatusNow === 'onfeeternado') ? 'offfeeternado' : 'onfeeternado';
@@ -6012,83 +5054,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         : sprintf($textbotlang['Admin']['gateway']['cubepayFeeSavedFixed'], number_format($text), $feeExample);
     sendmessage($from_id, $feeSavedText, $trnado, 'HTML');
     step("home", $from_id);
-} elseif ($text == $textbotlang['keyboard']['cashbackIranPay2']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashiranpay2", $from_id);
-} elseif ($user['step'] == "getcashiranpay2") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $trnado, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackiranpay2", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackIranPay3']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashiranpay3", $from_id);
-} elseif ($user['step'] == "getcashiranpay3") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $CartManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackiranpay3", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackIranPay1']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashiranpay1", $from_id);
-} elseif ($user['step'] == "getcashiranpay1") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $Swapinokey, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackiranpay1", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackPlisio']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashplisio", $from_id);
-} elseif ($user['step'] == "getcashplisio") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $CartManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackplisio", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackNowPayment']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashnowpayment", $from_id);
-} elseif ($user['step'] == "getcashnowpayment") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $nowpayment_setting_keyboard, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "cashbacknowpayment", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackZarinPal']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashzarinpal", $from_id);
-} elseif ($user['step'] == "getcashzarinpal") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $keyboardzarinpal, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackzarinpal", $text);
-} elseif ($text == $textbotlang['keyboard']['cashbackVariza']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashvariza", $from_id);
-} elseif ($user['step'] == "getcashvariza") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $keyboardvariza, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "chashbackvariza", $text);
 } elseif ($text == $textbotlang['keyboard']['addConfig']) {
     $product = [];
     $stmt = $pdo->prepare("SELECT * FROM product WHERE Location = :text or Location = '/all' ORDER BY display_order, id");
@@ -6472,182 +5437,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     clearSelectCache('product');
     sendmessage($from_id, $textbotlang['Admin']['price']['appliedToAll'], $shopkeyboard, 'HTML');
     step("home", $from_id);
-} elseif ($text == $textbotlang['keyboard']['minAmountCartToCart']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmaincart", $from_id);
-} elseif ($user['step'] == "getmaincart") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $CartManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalancecart", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountCartToCart']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaxcart", $from_id);
-} elseif ($user['step'] == "getmaxcart") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $CartManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalancecart", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountPlisio']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainplisio", $from_id);
-} elseif ($user['step'] == "getmainplisio") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $NowPaymentsManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalanceplisio", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountPlisio']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaxplisio", $from_id);
-} elseif ($user['step'] == "getmaxplisio") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $NowPaymentsManage, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalanceplisio", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountCryptoOffline']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmaindigitaltron", $from_id);
-} elseif ($user['step'] == "getmaindigitaltron") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $tronnowpayments, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalancedigitaltron", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountCryptoOffline']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaxdigitaltron", $from_id);
-} elseif ($user['step'] == "getmaxdigitaltron") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $tronnowpayments, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalancedigitaltron", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountIranPay1']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainiranpay1", $from_id);
-} elseif ($user['step'] == "getmainiranpay1") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $Swapinokey, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalanceiranpay1", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountIranPay1']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaaxiranpay1", $from_id);
-} elseif ($user['step'] == "getmaaxiranpay1") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $Swapinokey, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalanceiranpay1", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountIranPay2']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainiranpay2", $from_id);
-} elseif ($user['step'] == "getmainiranpay2") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $trnado, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalanceiranpay2", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountIranPay2']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaaxiranpay2", $from_id);
-} elseif ($user['step'] == "getmaaxiranpay2") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $Swapinokey, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalanceiranpay2", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountAqayePardakht']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainaqayepardakht", $from_id);
-} elseif ($user['step'] == "getmainaqayepardakht") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $aqayepardakht, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalanceaqayepardakht", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountAqayePardakht']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaaxaqayepardakht", $from_id);
-} elseif ($user['step'] == "getmaaxaqayepardakht") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $aqayepardakht, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalanceaqayepardakht", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountZarinPal']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainaqzarinpal", $from_id);
-} elseif ($user['step'] == "getmainaqzarinpal") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $aqayepardakht, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalancezarinpal", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountZarinPal']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaaxzarinpal", $from_id);
-} elseif ($user['step'] == "getmaaxzarinpal") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $aqayepardakht, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalancezarinpal", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountVariza']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainvariza", $from_id);
-} elseif ($user['step'] == "getmainvariza") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $keyboardvariza, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalancevariza", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountVariza']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaaxvariza", $from_id);
-} elseif ($user['step'] == "getmaaxvariza") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $keyboardvariza, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalancevariza", $text);
 } elseif ($datain == "walletaddress") {
     $texttronseller = sprintf($textbotlang['Admin']['gateway']['askTronWallet'], config_get('pay', "walletaddress"));
     sendmessage($from_id, $texttronseller, $backadmin, 'HTML');
@@ -6665,28 +5454,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $iranpaykeyboard, 'HTML');
     config_set('pay', "apiiranpay", $text);
     step('home', $from_id);
-} elseif ($text == $textbotlang['keyboard']['minAmountIranPay3']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("minbalanceiranpay", $from_id);
-} elseif ($user['step'] == "minbalanceiranpay") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $iranpaykeyboard, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalanceiranpay", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountIranPay3']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("maxbalanceiranpay", $from_id);
-} elseif ($user['step'] == "maxbalanceiranpay") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $iranpaykeyboard, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalanceiranpay", $text);
 } elseif ($text == $textbotlang['keyboard']['minCustomVolume'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['Admin']['price']['askMinVolume'], $backadmin, 'HTML');
     step('GetmaineExtra', $from_id);
@@ -6849,346 +5616,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['SettingPayment']['cartDirect'], $supportcenter, 'HTML');
     config_set('setting', "id_support", $text);
     step('home', $from_id);
-} elseif ($text == $textbotlang['keyboard']['setEducationCartToCart'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("gethelpcart", $from_id);
-} elseif ($user['step'] == "gethelpcart") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpcart", "2");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpcart", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpcart", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpcart", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationNowPayment'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("gethelpnowpayment", $from_id);
-} elseif ($user['step'] == "gethelpnowpayment") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpnowpayment", "2");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpnowpayment", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpnowpayment", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpnowpayment", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $nowpayment_setting_keyboard, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationPlisio'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("gethelpplisio", $from_id);
-} elseif ($user['step'] == "gethelpplisio") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpplisio", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpplisio", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpplisio", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpplisio", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationIranPay1'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("gethelpiranpay1", $from_id);
-} elseif ($user['step'] == "gethelpiranpay1") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpiranpay1", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpiranpay1", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpiranpay1", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpiranpay1", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationIranPay2'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("helpiranpay2", $from_id);
-} elseif ($user['step'] == "helpiranpay2") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpiranpay2", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpiranpay2", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpiranpay2", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpiranpay2", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationIranPay3'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("helpiranpay3", $from_id);
-} elseif ($user['step'] == "helpiranpay3") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpiranpay3", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpiranpay3", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpiranpay3", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpiranpay3", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationAqayePardakht'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("helpaqayepardakht", $from_id);
-} elseif ($user['step'] == "helpaqayepardakht") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpaqayepardakht", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpaqayepardakht", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpaqayepardakht", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpaqayepardakht", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationZarinPal'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("helpzarinpal", $from_id);
-} elseif ($user['step'] == "helpzarinpal") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpzarinpal", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpzarinpal", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpzarinpal", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpzarinpal", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationVariza'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("helpvariza", $from_id);
-} elseif ($user['step'] == "helpvariza") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpvariza", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpvariza", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpvariza", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpvariza", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationCryptoOffline'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("helpofflinearze", $from_id);
-} elseif ($user['step'] == "helpofflinearze") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpofflinearze", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpofflinearze", $data);
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpofflinearze", $data);
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpofflinearze", $data);
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['agentMembershipFee']) {
     sendmessage($from_id, $textbotlang['Admin']['agent']['askMembershipFee'], $backadmin, 'HTML');
     step("getpricereqagent", $from_id);
@@ -7278,6 +5705,31 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         step("home", $from_id);
     }
 } elseif ($text == $textbotlang['keyboard']['setProtocolInbound'] || $text == $textbotlang['Admin']['managepanel']['btnSetGroupName']) {
+    if ($text == $textbotlang['keyboard']['setProtocolInbound']) {
+        $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+        $panelConnected = true;
+        if ($panel['type'] == "marzban") {
+            $panelConnected = isset(token_panel($panel['code_panel'], false)['access_token']);
+        } elseif ($panel['type'] == "x-ui_single") {
+            $connectionCheck = status_server_xui($panel);
+            $panelConnected = empty($connectionCheck['error']) && ($connectionCheck['status'] ?? 0) == 200 && !empty(json_decode($connectionCheck['body'] ?? '', true)['success']);
+        } elseif (in_array($panel['type'], ["rebecca", "nexora", "wg_mate", "ovira"], true)) {
+            if ($panel['type'] == "nexora") {
+                $connectionCheck = request_nexora($panel['name_panel'], "GET", '/me');
+            } elseif ($panel['type'] == "wg_mate") {
+                $connectionCheck = request_wgmate($panel['name_panel'], "GET", '/auth/me');
+            } elseif ($panel['type'] == "ovira") {
+                $connectionCheck = request_ovira($panel['name_panel'], "GET", '/auth/me');
+            } else {
+                $connectionCheck = Get_System_Stats_rebecca($panel['name_panel']);
+            }
+            $panelConnected = empty($connectionCheck['error']) && (empty($connectionCheck['status']) || $connectionCheck['status'] < 400);
+        }
+        if (!$panelConnected) {
+            sendmessage($from_id, $textbotlang['Admin']['managepanel']['protocolPanelOffline'], null, 'HTML');
+            return;
+        }
+    }
     if ($text == $textbotlang['Admin']['managepanel']['btnSetGroupName']) {
         $textsetprotocol = $textbotlang['Admin']['managepanel']['askGroupName'];
     } else {
@@ -7365,6 +5817,19 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         }
         update("marzban_panel", "proxies", json_encode(array('protocols' => $userdata['protocols'], 'serverId' => $userdata['serverId'], 'bindings' => array_map(fn($binding) => array('serverId' => $binding['serverId'], 'protocols' => $binding['protocols'], 'isPrimary' => !empty($binding['isPrimary'])), $userdata['bindings'] ?? []))), "name_panel", $user['Processing_value']);
         sendmessage($from_id, $textbotlang['Admin']['managepanel']['protocolSaved'], $panelOptions['rebecca'], 'HTML');
+    } elseif ($panel['type'] == "ovira") {
+        $oviraResp = getuser_ovira($text, $user['Processing_value']);
+        $userdata = $oviraResp['user'];
+        if ($userdata === null) {
+            if (!empty($oviraResp['notFound'])) {
+                sendmessage($from_id, $textbotlang['users']['status']['userNotFound'], null, 'html');
+            } else {
+                sendmessage($from_id, panelErrorText(ovira_error_msg($oviraResp)), null, 'HTML');
+            }
+            return;
+        }
+        update("marzban_panel", "proxies", json_encode(array('groups' => array_map('intval', $userdata['groups'] ?? []), 'instances' => array_map('intval', $userdata['instances'] ?? []))), "name_panel", $user['Processing_value']);
+        sendmessage($from_id, $textbotlang['Admin']['managepanel']['protocolSaved'], $panelOptions['ovira'], 'HTML');
     } elseif ($panel['type'] == "nexora") {
         $userdata = getuser_nexora($text, $user['Processing_value'])['user'];
         if ($userdata === null) {
@@ -7722,6 +6187,18 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
             return;
         }
         $datainbound = json_encode($data['obj']['inboundIds']);
+    } elseif ($marzban_list_get['type'] == "ovira") {
+        $oviraResp = getuser_ovira($text, $marzban_list_get['name_panel']);
+        $userdata = $oviraResp['user'];
+        if ($userdata === null) {
+            if (!empty($oviraResp['notFound'])) {
+                sendmessage($from_id, $textbotlang['Admin']['managepanel']['userNotInPanel'], null, 'HTML');
+            } else {
+                sendmessage($from_id, panelErrorText(ovira_error_msg($oviraResp)), null, 'HTML');
+            }
+            return;
+        }
+        $datainbound = json_encode(array('groups' => array_map('intval', $userdata['groups'] ?? []), 'instances' => array_map('intval', $userdata['instances'] ?? [])));
     } elseif ($marzban_list_get['type'] == "ibsng" || $marzban_list_get['type'] == "mikrotik") {
         $datainbound = $text;
     } else {
@@ -7760,13 +6237,149 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     }
     update("user", "Processing_value_one", $nameloc['id_invoice'], "id", $from_id);
     savedata("clear", "id_invoice", $nameloc['id_invoice']);
-    $textcustom = $textbotlang['Admin']['order']['askVolume'];
-    sendmessage($from_id, $textcustom, $backuser, 'html');
+    $owner = select("user", "*", "id", $nameloc['id_user'], "select");
+    if ($adminrulecheck['rule'] != "administrator" || !is_array($owner) || !empty($nameloc['bottype'])) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
+        step('gettimecustomvolomforextendadmin', $from_id);
+        return;
+    }
+    $planrows = array_slice(admin_extend_plans($nameloc, $owner), 0, 98);
+    $introtext = empty($planrows) ? $textbotlang['Admin']['order']['extAdminNoPlan'] : sprintf($textbotlang['Admin']['order']['extAdminPickPlan'], number_format($owner['Balance']));
+    $planrows[] = [['text' => $textbotlang['Admin']['order']['extAdminManualBtn'], 'callback_data' => 'extadminmanual-' . $nameloc['id_invoice']]];
+    $planrows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]];
+    step('home', $from_id);
+    sendmessage($from_id, $introtext, json_encode(['inline_keyboard' => $planrows]), 'HTML');
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminmanual-(\w+)$/', $datain, $dataget)) {
+    $userdate = json_decode((string) $user['Processing_value'], true);
+    if (($userdate['id_invoice'] ?? null) !== $dataget[1]) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    deletemessage($from_id, $message_id);
+    sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
     step('gettimecustomvolomforextendadmin', $from_id);
-} elseif ($user['step'] == "gettimecustomvolomforextendadmin") {
-    $userdate = json_decode($user['Processing_value'], true);
-    $nameloc = select("invoice", "*", "id_invoice", $userdate['id_invoice'], "select");
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminplan-(\w+)-(.+)$/', $datain, $dataget)) {
+    $userdate = json_decode((string) $user['Processing_value'], true);
+    $nameloc = ($userdate['id_invoice'] ?? null) === $dataget[1] ? select("invoice", "*", "id_invoice", $dataget[1], "select") : false;
+    $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
+    if (!is_array($nameloc) || !is_array($owner)) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND code_product = :code AND one_buy_status = '0'");
+    $stmt->execute([':loc' => $nameloc['Service_location'], ':agent' => $owner['agent'], ':code' => $dataget[2]]);
+    $planproduct = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($planproduct == false) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    $quote = admin_extend_quote($owner, $planproduct);
+    savedata("save", "code_product", $planproduct['code_product']);
+    $planTime = intval($planproduct['Service_time']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Service_time'];
+    $planVolume = intval($planproduct['Volume_constraint']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Volume_constraint'];
+    $planconfirmtext = sprintf($textbotlang['Admin']['order']['extAdminConfirm'], $nameloc['username'], $planproduct['name_product'], $planTime, $planVolume, number_format($quote['price']), number_format($quote['cashback']), number_format($quote['charge']), number_format($owner['Balance']));
+    $planCallback = $nameloc['id_invoice'] . "-" . $planproduct['code_product'];
+    $planconfirmrows = [
+        [['text' => $textbotlang['Admin']['order']['extAdminConfirmBtn'], 'callback_data' => 'extadminpay-' . $planCallback]],
+        [['text' => $textbotlang['Admin']['order']['extAdminFreeBtn'], 'callback_data' => 'extadminfree-' . $planCallback]],
+        [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]]
+    ];
+    $planconfirmkeyboard = json_encode(['inline_keyboard' => $planconfirmrows]);
+    Editmessagetext($from_id, $message_id, $planconfirmtext, $planconfirmkeyboard);
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadmin(pay|free)-(\w+)-(.+)$/', $datain, $dataget)) {
+    Editmessagetext($from_id, $message_id, $text_inline, json_encode(['inline_keyboard' => []]));
+    $paid = $dataget[1] == "pay";
+    $userdate = json_decode((string) $user['Processing_value'], true);
+    $nameloc = ($userdate['id_invoice'] ?? null) === $dataget[2] && ($userdate['code_product'] ?? null) === $dataget[3] ? select("invoice", "*", "id_invoice", $dataget[2], "select") : false;
+    $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
+    if (!is_array($nameloc) || !is_array($owner) || !in_array($nameloc['Status'], ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold'])) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND code_product = :code AND one_buy_status = '0'");
+    $stmt->execute([':loc' => $nameloc['Service_location'], ':agent' => $owner['agent'], ':code' => $userdate['code_product']]);
+    $planproduct = $stmt->fetch(PDO::FETCH_ASSOC);
+    $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
+    if ($planproduct == false || $DataUserOut['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    if ($paid && $DataUserOut['status'] == "on_hold") {
+        sendmessage($from_id, $textbotlang['Admin']['order']['extAdminOnHold'], null, 'HTML');
+        return;
+    }
+    $claim = $pdo->prepare("UPDATE user SET Processing_value = ? WHERE id = ? AND Processing_value = ?");
+    $claim->execute([json_encode(['id_invoice' => null]), $from_id, $user['Processing_value']]);
+    clearSelectCache('user');
+    if ($claim->rowCount() !== 1) {
+        return;
+    }
+    $quote = admin_extend_quote($owner, $planproduct);
+    $balanceBefore = $owner['Balance'];
+    if ($paid && !deductBalance($owner, $quote['charge'])) {
+        sendmessage($from_id, sprintf($textbotlang['Admin']['order']['extAdminLowBalance'], number_format($owner['Balance']), number_format($quote['charge'])), null, 'HTML');
+        return;
+    }
+    try {
+        $extend = $ManagePanel->extend($marzban_list_get['Methodextend'], $planproduct['Volume_constraint'], $planproduct['Service_time'], $nameloc['username'], $planproduct['code_product'], $marzban_list_get['code_panel']);
+    } catch (Throwable $e) {
+        $extend = ['status' => false, 'msg' => $e->getMessage()];
+    }
+    if ($extend['status'] == false) {
+        if ($paid) {
+            addBalance($owner['id'], $quote['charge']);
+        }
+        $extend['msg'] = json_encode($extend['msg']);
+        $textreports = sprintf($textbotlang['Admin']['reportgroup']['errorRenewServiceAdmin'], $marzban_list_get['name_panel'], $nameloc['username'], $extend['msg']);
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewErrorSupport'], null, 'HTML');
+        if (strlen($setting['Channel_Report']) > 0) {
+            telegram('sendmessage', [
+                'chat_id' => $setting['Channel_Report'],
+                'message_thread_id' => $errorreport,
+                'text' => $textreports,
+                'parse_mode' => "HTML"
+            ]);
+        }
+        return;
+    }
+    $dateacc = date('Y/m/d H:i:s');
+    $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username, value, type, time, price, output, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->execute([$owner['id'], $nameloc['username'], json_encode([
+        "volumebuy" => $planproduct['Volume_constraint'],
+        "Service_time" => $planproduct['Service_time'],
+        "oldvolume" => $DataUserOut['data_limit'],
+        "oldtime" => $DataUserOut['expire'],
+        'code_product' => $planproduct['code_product'],
+        'id_order' => bin2hex(random_bytes(2))
+    ]), 'extend_user', $dateacc, $paid ? $planproduct['price_product'] : 0, json_encode($extend), 'paid']);
+    if ($nameloc['name_product'] == $textbotlang['common']['labels']['testService2']) {
+        update("invoice", "name_product", $planproduct['name_product'], "id_invoice", $nameloc['id_invoice']);
+        update("invoice", "price_product", $paid ? $planproduct['price_product'] : 0, "id_invoice", $nameloc['id_invoice']);
+    }
+    update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
+    if ($paid) {
+        $balanceAfter = select("user", "Balance", "id", $owner['id'], "select")['Balance'];
+        if ($quote['cashback'] > 0) {
+            sendmessage($owner['id'], sprintf($textbotlang['users']['extend']['giftCharged'], $quote['cashback']), null, 'HTML');
+        }
+        sendmessage($owner['id'], sprintf($textbotlang['Admin']['order']['extAdminUserNotice'], $nameloc['username'], $planproduct['name_product'], number_format($quote['charge'])), null, 'HTML');
+        sendmessage($from_id, sprintf($textbotlang['Admin']['order']['extAdminDonePaid'], $nameloc['username'], number_format($quote['charge']), number_format($balanceAfter)), null, 'HTML');
+        $text_report = sprintf($textbotlang['Admin']['reportgroup']['renewedByAdminPaid'], $from_id, $owner['id'], $planproduct['name_product'], $nameloc['username'], $nameloc['Service_location'], number_format($quote['charge']), number_format($balanceBefore), number_format($balanceAfter));
+    } else {
+        sendmessage($from_id, $textbotlang['users']['extend']['thanks'], null, 'HTML');
+        sendmessage($owner['id'], sprintf($textbotlang['users']['extend']['adminRenewNotice'], $nameloc['username'], intval($planproduct['Volume_constraint']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Volume_constraint'], intval($planproduct['Service_time']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Service_time']), null, 'HTML');
+        $text_report = sprintf($textbotlang['Admin']['reportgroup']['renewedByAdmin'], $from_id, $nameloc['id_user'], $planproduct['name_product'], $nameloc['username'], $nameloc['Service_location']);
+    }
+    if (strlen($setting['Channel_Report']) > 0) {
+        telegram('sendmessage', [
+            'chat_id' => $setting['Channel_Report'],
+            'message_thread_id' => $otherservice,
+            'text' => $text_report,
+            'parse_mode' => "HTML"
+        ]);
+    }
+} elseif ($user['step'] == "gettimecustomvolomforextendadmin") {
     if (!ctype_digit($text)) {
         sendmessage($from_id, $textbotlang['common']['invalidVolume'], $backuser, 'HTML');
         return;
@@ -7778,7 +6391,6 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
 } elseif ($user['step'] == "getvolumecustomuserforextendadmin") {
     $userdate = json_decode($user['Processing_value'], true);
     $nameloc = select("invoice", "*", "id_invoice", $userdate['id_invoice'], "select");
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     if (!ctype_digit($text)) {
         sendmessage($from_id, $textbotlang['common']['invalidTime'], $backuser, 'HTML');
         return;
@@ -8016,7 +6628,6 @@ if (isset($update["inline_query"])) {
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
 } elseif (preg_match('/previous_pageinvoice_(\w+)/', $datain, $datagetr)) {
     $id_user = $datagetr[1];
-    $numpage = select("invoice", "*", "id_user", $id_user, "count");
     $page = $user['pagenumber'];
     $items_per_page = 10;
     if ($user['pagenumber'] <= 1) {
@@ -8062,163 +6673,6 @@ if (isset($update["inline_query"])) {
         [
             'text' => $textbotlang['users']['page']['previous'],
             'callback_data' => 'previous_pageinvoice_' . $id_user
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == "cartuserlist") {
-    update("user", "pagenumber", "1", "id", $from_id);
-    $page = 1;
-    $items_per_page = 10;
-    $start_index = ($page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE cardpayment = '1'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageusercart'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageusercart'
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'next_pageusercart') {
-    $numpage = select("user", "*", null, null, "count");
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    $sum = $user['pagenumber'] * $items_per_page;
-    if ($sum > $numpage) {
-        $next_page = 1;
-    } else {
-        $next_page = $page + 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE cardpayment = '1'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageusercart'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageusercart'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'previous_pageusercart') {
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    if ($user['pagenumber'] <= 1) {
-        $next_page = 1;
-    } else {
-        $next_page = $page - 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE cardpayment = '1'  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageusercart'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageusercart'
         ]
     ];
     $keyboardlists['inline_keyboard'][] = $pagination_buttons;
@@ -8494,7 +6948,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['sendSubLink'], 'callback_data' => "none"],
         ];
     }
-    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate"])) {
+    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate", "ovira"])) {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $statusconnecton, 'callback_data' => "editpanel-connecton-{$panel['conecton']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['firstConnection'], 'callback_data' => "none"],
@@ -8732,7 +7186,7 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
             ['text' => $textbotlang['keyboard']['sendSubLink'], 'callback_data' => "none"],
         ];
     }
-    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate"])) {
+    if (in_array($panel['type'], ['marzban', "x-ui_single", "marzneshin", "wg_mate", "ovira"])) {
         $Bot_Status['inline_keyboard'][] = [
             ['text' => $statusconnecton, 'callback_data' => "editpanel-connecton-{$panel['conecton']}-{$panel['code_panel']}"],
             ['text' => $textbotlang['keyboard']['firstConnection'], 'callback_data' => "none"],
@@ -8760,95 +7214,37 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     }
     $Bot_Status = json_encode($Bot_Status);
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['Status']['botTitle'], $Bot_Status);
-} elseif ($text == $textbotlang['keyboard']['minAmountStar']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainaqstar", $from_id);
-} elseif ($user['step'] == "getmainaqstar") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $Startelegram, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalancestar", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountStar']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("maxbalancestar", $from_id);
-} elseif ($user['step'] == "maxbalancestar") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $Startelegram, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalancestar", $text);
-} elseif ($text == $textbotlang['keyboard']['minAmountNowPayment']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainaqnowpayment", $from_id);
-} elseif ($user['step'] == "getmainaqnowpayment") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $nowpayment_setting_keyboard, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "minbalancenowpayment", $text);
-} elseif ($text == $textbotlang['keyboard']['maxAmountNowPayment']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("maxbalancenowpayment", $from_id);
-} elseif ($user['step'] == "maxbalancenowpayment") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $nowpayment_setting_keyboard, 'HTML');
-    step("home", $from_id);
-    config_set('pay', "maxbalancenowpayment", $text);
-} elseif ($text == $textbotlang['keyboard']['setEducationStar'] && $adminrulecheck['rule'] == "administrator") {
+} elseif (isset($gatewayTutorialSettings[$gatewayOption[1] ?? ''])) {
     sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("gethelpstar", $from_id);
-} elseif ($user['step'] == "gethelpstar") {
-    if ($text) {
-        if (intval($text) == 2) {
-            config_set('pay', "helpstar", "0");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => $text
-            ));
-            config_set('pay', "helpstar", $data);
-        }
+    step($gatewayOption[1], $from_id);
+} elseif (isset($gatewayTutorialSettings[$user['step']])) {
+    if (trim($text) === "2") {
+        $tutorial = "2";
+    } elseif ($text) {
+        $tutorial = json_encode(['type' => "text", 'text' => $text]);
     } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => $caption,
-            'photoid' => $photoid
-        ));
-        config_set('pay', "helpstar", $data);
+        $tutorial = json_encode(['type' => "photo", 'text' => $caption, 'photoid' => $photoid]);
     } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => $caption,
-            'videoid' => $videoid
-        ));
-        config_set('pay', "helpstar", $data);
+        $tutorial = json_encode(['type' => "video", 'text' => $caption, 'videoid' => $videoid]);
     } else {
         sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
         return;
     }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $Startelegram, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['cashbackStar']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback2'], $backadmin, 'HTML');
-    step("chashbackstar", $from_id);
-} elseif ($user['step'] == "chashbackstar") {
+    config_set('pay', $gatewayTutorialSettings[$user['step']], $tutorial);
+    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $backmenu_menus[$user['step']], 'HTML');
+    step("home", $from_id);
+} elseif (isset($gatewayNumberSettings[$gatewayOption[1] ?? ''])) {
+    sendmessage($from_id, $gatewayNumberSettings[$gatewayOption[1]][1], $backadmin, 'HTML');
+    step($gatewayOption[1], $from_id);
+} elseif (isset($gatewayNumberSettings[$user['step']])) {
+    [$settingName, , $savedText] = $gatewayNumberSettings[$user['step']];
     if (!ctype_digit($text)) {
         sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
         return;
     }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $Startelegram, 'HTML');
+    config_set('pay', $settingName, $text);
+    sendmessage($from_id, $savedText, $backmenu_menus[$user['step']], 'HTML');
     step("home", $from_id);
-    config_set('pay', "chashbackstar", $text);
 } elseif ($text == $textbotlang['keyboard']['quickSetVolumePrice']) {
     sendmessage($from_id, $textbotlang['Admin']['price']['customServiceIntro'], $backadmin, 'HTML');
     step("getpricef", $from_id);
@@ -9203,7 +7599,6 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
 } elseif (preg_match('/confirmaccountdisableadmin_(\w+)/', $datain, $dataget)) {
     $id_invoice = $dataget[1];
     $nameloc = select("invoice", "*", "id_invoice", $id_invoice, "select");
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
     $bakinfos = json_encode([
         'inline_keyboard' => [
             [
@@ -9341,173 +7736,6 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     step("home", $from_id);
     update("category", "remark", $text, "remark", $userdata['category']);
     update("product", "category", $text, "category", $userdata['category']);
-} elseif ($datain == "zerobalance") {
-    update("user", "pagenumber", "1", "id", $from_id);
-    $page = 1;
-    $items_per_page = 10;
-    $start_index = ($page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE Balance < 0  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserzero'
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboard_json = json_encode($keyboardlists);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'next_pageuserzero') {
-    $numpage = select("user", "*", null, null, "count");
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    $sum = $user['pagenumber'] * $items_per_page;
-    if ($sum > $numpage) {
-        $next_page = 1;
-    } else {
-        $next_page = $page + 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE Balance < 0  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserzero'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserzero'
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
-} elseif ($datain == 'previous_pageuserzero') {
-    $page = $user['pagenumber'];
-    $items_per_page = 10;
-    if ($user['pagenumber'] <= 1) {
-        $next_page = 1;
-    } else {
-        $next_page = $page - 1;
-    }
-    $start_index = ($next_page - 1) * $items_per_page;
-    $result = $pdo->prepare("SELECT * FROM user WHERE Balance < 0  LIMIT ?, ?");
-    $result->bindValue(1, $start_index, PDO::PARAM_INT);
-    $result->bindValue(2, $items_per_page, PDO::PARAM_INT);
-    $result->execute();
-    $keyboardlists = [
-        'inline_keyboard' => [],
-    ];
-    $keyboardlists['inline_keyboard'][] = [
-        ['text' => $textbotlang['keyboard']['operation'], 'callback_data' => "action"],
-        ['text' => $textbotlang['keyboard']['username'], 'callback_data' => "username"],
-        ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
-    ];
-    while ($row = ($result)->fetch(PDO::FETCH_ASSOC)) {
-        $keyboardlists['inline_keyboard'][] = [
-            [
-                'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
-                'callback_data' => "manageuser_" . $row['id']
-            ],
-            [
-                'text' => $row['username'],
-                'callback_data' => "username"
-            ],
-            [
-                'text' => $row['id'],
-                'callback_data' => $row['id']
-            ],
-        ];
-    }
-    $pagination_buttons = [
-        [
-            'text' => $textbotlang['users']['page']['next'],
-            'callback_data' => 'next_pageuserzero'
-        ],
-        [
-            'text' => $textbotlang['users']['page']['previous'],
-            'callback_data' => 'previous_pageuserzero'
-        ]
-    ];
-    $backbtn = [
-        [
-            'text' => $textbotlang['keyboard']['backToPrev'],
-            'callback_data' => 'backlistuser'
-        ]
-    ];
-    $keyboardlists['inline_keyboard'][] = $pagination_buttons;
-    $keyboardlists['inline_keyboard'][] = $backbtn;
-    $keyboard_json = json_encode($keyboardlists);
-    update("user", "pagenumber", $next_page, "id", $from_id);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['manageUser']['manageUserBtnDesc'], $keyboard_json);
 } elseif ($text == $textbotlang['keyboard']['editApp']) {
     sendmessage($from_id, $textbotlang['Admin']['apps']['selectEdit'], $json_list_remove_helpـlink, 'HTML');
     step("edit_app", $from_id);
@@ -9672,6 +7900,81 @@ if ($datain == "settimecornday" && $adminrulecheck['rule'] == "administrator") {
     }
     sendmessage($from_id, $textbotlang['Admin']['Payment']['excludeListTitle'], null, 'HTML');
     sendmessage($from_id, $list, null, 'HTML');
+} elseif ($text == $textbotlang['keyboard']['sessionTimeoutBtn'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, sprintf($textbotlang['Admin']['Status']['sessionTimeoutAsk'], max(0, intval($setting['session_timeout_min'] ?? 0))), $backadmin, 'HTML');
+    step('getsessiontimeout', $from_id);
+} elseif ($user['step'] == "getsessiontimeout") {
+    if (!ctype_digit($text) || intval($text) > 1440) {
+        sendmessage($from_id, $textbotlang['Admin']['Status']['sessionTimeoutInvalid'], $backadmin, 'HTML');
+        return;
+    }
+    config_set('setting', "session_timeout_min", intval($text));
+    sendmessage($from_id, $textbotlang['Admin']['Status']['sessionTimeoutSaved'], $setting_panel, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['addWhiteUser']) {
+    sendmessage($from_id, $textbotlang['Admin']['Payment']['askWhiteUserId'], $backadmin, 'HTML');
+    step("getidWhite", $from_id);
+} elseif ($user['step'] == "getidWhite") {
+    if (!rowExists("user", "id", $text)) {
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['userNotFound'], $backadmin, 'HTML');
+        return;
+    }
+    $addedWhite = pay_user_lists_locked(function () use ($text) {
+        $whiteList = pay_user_list('Whitelist_auto_cart');
+        if (in_array($text, $whiteList, true)) {
+            return false;
+        }
+        $whiteList[] = $text;
+        pay_user_list_save('Whitelist_auto_cart', $whiteList);
+        return true;
+    });
+    if (!$addedWhite) {
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteAlready'], $backadmin, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteAdded'], $Exception_auto_cart_keyboard, 'HTML');
+    step("home", $from_id);
+} elseif ($text == $textbotlang['keyboard']['removeWhiteUser']) {
+    sendmessage($from_id, $textbotlang['Admin']['Payment']['askRemoveWhiteId'], $backadmin, 'HTML');
+    step("getidWhiteremove", $from_id);
+} elseif ($user['step'] == "getidWhiteremove") {
+    $removedWhite = pay_user_lists_locked(function () use ($text) {
+        $whiteList = pay_user_list('Whitelist_auto_cart');
+        if (!in_array($text, $whiteList, true)) {
+            return false;
+        }
+        pay_user_list_save('Whitelist_auto_cart', array_values(array_diff($whiteList, [$text])));
+        return true;
+    });
+    if (!$removedWhite) {
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteNotIn'], $backadmin, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteRemoved'], $Exception_auto_cart_keyboard, 'HTML');
+    step("home", $from_id);
+} elseif ($text == $textbotlang['keyboard']['showWhiteList']) {
+    $whiteList = pay_user_list('Whitelist_auto_cart');
+    if (count($whiteList) == 0) {
+        sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteListEmpty'], null, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['Payment']['whiteListTitle'], null, 'HTML');
+    sendmessage($from_id, implode("\n", $whiteList), null, 'HTML');
+} elseif ($text == $textbotlang['keyboard']['autoConfirmModeBtn'] || ($datain == "autocartmode" && $adminrulecheck['rule'] == "administrator")) {
+    $mode = card_autoconfirm_mode();
+    if ($datain == "autocartmode") {
+        $mode = $mode === 'whitelist' ? 'blacklist' : 'whitelist';
+        config_set('pay', 'autoconfirm_mode', $mode);
+    }
+    $modeName = $textbotlang['Admin']['Payment'][$mode === 'whitelist' ? 'autoModeNameWhite' : 'autoModeNameBlack'];
+    $switchKey = $mode === 'whitelist' ? 'autoModeSwitchToBlack' : 'autoModeSwitchToWhite';
+    $modeKeyboard = json_encode(['inline_keyboard' => [[['text' => $textbotlang['Admin']['Payment'][$switchKey], 'callback_data' => 'autocartmode']]]]);
+    $modeText = sprintf($textbotlang['Admin']['Payment']['autoModeInfo'], $modeName);
+    if ($datain == "autocartmode") {
+        Editmessagetext($from_id, $message_id, $modeText, $modeKeyboard);
+    } else {
+        sendmessage($from_id, $modeText, $modeKeyboard, 'HTML');
+    }
 } elseif ($text == $textbotlang['keyboard']['setApi'] && $adminrulecheck['rule'] == "administrator") {
     $PaySetting = config_get('pay', "marchent_floypay");
     $textaqayepardakht = sprintf($textbotlang['Admin']['gateway']['askApiCode2'], $PaySetting);

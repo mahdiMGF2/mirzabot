@@ -41,7 +41,11 @@ class HiddifyPanelDriver extends BasePanelDriver
                 'msg' => $data_Output['status']
             );
         }
+        $raw_response = $data_Output;
         $data_Output = json_decode($data_Output['body'], true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($raw_response);
+        }
         if (isset($data_Output['message']) && $data_Output['message']) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $data_Output['message'];
@@ -77,11 +81,11 @@ class HiddifyPanelDriver extends BasePanelDriver
             );
         } else {
             $startDate = $UsernameData['start_date'] ?? null;
-            if ($startDate === null) {
+            $package_days = isset($UsernameData['package_days']) ? intval($UsernameData['package_days']) : 0;
+            if ($startDate === null || $package_days == 111111) {
                 $date = 0;
             } else {
                 $start_date = strtotime($startDate);
-                $package_days = isset($UsernameData['package_days']) ? intval($UsernameData['package_days']) : 0;
                 $end_date = $start_date + ($package_days * 86400);
                 $date = strtotime(date("Y-m-d H:i:s", $end_date));
             }

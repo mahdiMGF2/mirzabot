@@ -29,8 +29,12 @@ class WGDashboardPanelDriver extends BasePanelDriver
                 'msg' => $data_Output['error']
             );
         }
+        $wg_status = $data_Output['status'] ?? '?';
         $data_Output = $data_Output['body'];
         $response = json_decode($data_Output['response'], true);
+        if (!is_array($response)) {
+            return $this->invalidPanelResponse(array('status' => $wg_status, 'body' => $data_Output['response']));
+        }
         if (empty($response['status'])) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $response['message'] ?? '';
@@ -70,7 +74,6 @@ class WGDashboardPanelDriver extends BasePanelDriver
         $Get_Data_Panel = $vars['Get_Data_Panel'];
         $Output = $vars['Output'];
         $UsernameData = get_userwg($username, $Get_Data_Panel['name_panel']);
-        $invoiceinfo = select("invoice", "*", "username", $username, "select");
         if (!isset($UsernameData['id'])) {
             $Output = array(
                 'status' => 'Unsuccessful',
@@ -86,15 +89,8 @@ class WGDashboardPanelDriver extends BasePanelDriver
                     $jobtime = $job;
                 }
             }
-            if (intval($invoiceinfo['Service_time']) == 0) {
-                $expire = 0;
-            } else {
-                if (isset($jobtime['Value'])) {
-                    $expire = strtotime($jobtime['Value']);
-                } else {
-                    $expire = 0;
-                }
-            }
+            $missingJobValue = $UsernameData['configuration']['Status'] ? 0 : null;
+            $expire = isset($jobtime['Value']) ? strtotime($jobtime['Value']) : $missingJobValue;
             $status = "active";
             if (!$UsernameData['configuration']['Status'])
                 $status = "disabled";
@@ -122,7 +118,7 @@ class WGDashboardPanelDriver extends BasePanelDriver
             $Output = array(
                 'status' => $status,
                 'username' => $UsernameData['name'],
-                'data_limit' => $jobvolume['Value'] * pow(1024, 3),
+                'data_limit' => isset($jobvolume['Value']) ? $jobvolume['Value'] * pow(1024, 3) : $missingJobValue,
                 'expire' => $expire,
                 'online_at' => null,
                 'used_traffic' => $data_useage,
@@ -229,7 +225,7 @@ class WGDashboardPanelDriver extends BasePanelDriver
         $time_day = $vars['time_day'];
         $new_limit = $vars['new_limit'];
         $data_limit_new = $vars['data_limit_new'];
-        if ($data_user['status'] == "limited" || $data_user['status'] == "expired") {
+        if ($data_user['status'] == "limited" || $data_user['status'] == "expired" || $data_user['data_limit'] === null) {
             $reset = $this->ResetUserDataUsage($username, $panel['name_panel']);
             if ($reset['status'] == false) {
                 return array(

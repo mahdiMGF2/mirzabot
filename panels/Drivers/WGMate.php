@@ -22,6 +22,9 @@ class WGMatePanelDriver extends BasePanelDriver
             );
         }
         $data_Output = json_decode($ConnectToPanel['body'], true);
+        if (!is_array($data_Output)) {
+            return $this->invalidPanelResponse($ConnectToPanel);
+        }
         if ($ConnectToPanel['status'] >= 400 || !isset($data_Output['data']['id'])) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $data_Output['error'] ?? ('error code : ' . $ConnectToPanel['status']);
@@ -62,6 +65,7 @@ class WGMatePanelDriver extends BasePanelDriver
                 'status' => status_wgmate($UsernameData),
                 'username' => $UsernameData['username'],
                 'data_limit' => $UsernameData['quotaBytes'] ?? 0,
+                'on_hold' => ($UsernameData['holdDays'] ?? 0) > 0 && $UsernameData['expiresAt'] == "",
                 'expire' => $UsernameData['expiresAt'] == "" ? 0 : strtotime($UsernameData['expiresAt']),
                 'online_at' => $UsernameData['connection'] == "online" ? "online" : $UsernameData['lastHandshakeAt'],
                 'used_traffic' => $UsernameData['usedBytes'],
