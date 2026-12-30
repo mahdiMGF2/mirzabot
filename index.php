@@ -5562,7 +5562,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['Balance']['alreadyConfirmed'], null, 'HTML');
         return;
     }
-    if ($payemntcheck['payment_Status'] == "expire") {
+    if (in_array($payemntcheck['payment_Status'], ["expire", "reversed"], true)) {
         sendmessage($from_id, $textbotlang['users']['Balance']['transactionExpired'], null, 'HTML');
         return;
     }
@@ -5579,7 +5579,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['Balance']['alreadyConfirmed'], null, 'HTML');
         return;
     }
-    if ($payemntcheck['payment_Status'] == "expire") {
+    if (in_array($payemntcheck['payment_Status'], ["expire", "reversed"], true)) {
         sendmessage($from_id, $textbotlang['users']['Balance']['transactionExpired'], null, 'HTML');
         return;
     }
