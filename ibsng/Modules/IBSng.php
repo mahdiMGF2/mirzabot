@@ -424,7 +424,7 @@ class IBSng
          */
         $owner = 'system';
         $IBSng_uid = $this->cr8_uid($group_name, $credit);
-        $url = $this->hostname . '/IBSng/admin/plugins/edit.php?edit_user=1&user_id=' . $IBSng_uid . '&submit_form=1&add=1&count=1&credit=1&owner_name=' . $owner . '&group_name=' . $group_name . '&x=35&y=1&edit__normal_username=normal_username';
+        $url = $this->hostname . '/IBSng/admin/plugins/edit.php?edit_user=1&user_id=' . $IBSng_uid . '&submit_form=1&add=1&count=1&credit=' . $credit . '&owner_name=' . $owner . '&group_name=' . $group_name . '&x=35&y=1&edit__normal_username=normal_username';
         $post_data['target'] = 'user';
         $post_data['target_id'] = $IBSng_uid;
         $post_data['update'] = 1;

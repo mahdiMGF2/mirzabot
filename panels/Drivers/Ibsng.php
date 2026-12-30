@@ -16,7 +16,8 @@ class IbsngPanelDriver extends BasePanelDriver
         } elseif ($code_product == "usertest") {
             $name_group = "usertest";
         }
-        $data_Output = addUserIBsng($Get_Data_Panel['name_panel'], $usernameC, $password, $name_group);
+        $credit = $vars['data_limit'] > 0 ? max(0.01, round($vars['data_limit'] / pow(1024, 3), 2)) : 1;
+        $data_Output = addUserIBsng($Get_Data_Panel['name_panel'], $usernameC, $password, $name_group, $credit);
         if (empty($data_Output['status'])) {
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $data_Output['msg'];

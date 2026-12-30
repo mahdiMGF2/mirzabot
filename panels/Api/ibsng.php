@@ -39,7 +39,7 @@ return $status;
 }
 
 
-function addUserIBsng($name_panel,$username,$password,$group){
+function addUserIBsng($name_panel,$username,$password,$group,$credit){
     $panel = select("marzban_panel","*","name_panel",$name_panel,"select");
     try {
     $loginArray = [
@@ -52,7 +52,7 @@ function addUserIBsng($name_panel,$username,$password,$group){
 ];
     $request = new Modules\IBSng($loginArray);
     $result = $request->connect();
-    $result = $request->addUser($username, $password, $group, '1');
+    $result = $request->addUser($username, $password, $group, $credit);
     $request->disconnect();
     if(is_bool($result)){
     $status = [
