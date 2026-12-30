@@ -6014,9 +6014,148 @@ elseif ($text == $textbotlang['keyboard']['hidePanelForUser'] && $adminrulecheck
     }
     update("user", "Processing_value_one", $nameloc['id_invoice'], "id", $from_id);
     savedata("clear", "id_invoice", $nameloc['id_invoice']);
-    $textcustom = $textbotlang['Admin']['order']['askVolume'];
-    sendmessage($from_id, $textcustom, $backuser, 'html');
+    $owner = select("user", "*", "id", $nameloc['id_user'], "select");
+    if ($adminrulecheck['rule'] != "administrator" || !is_array($owner) || !empty($nameloc['bottype'])) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
+        step('gettimecustomvolomforextendadmin', $from_id);
+        return;
+    }
+    $planrows = array_slice(admin_extend_plans($nameloc, $owner), 0, 98);
+    $introtext = empty($planrows) ? $textbotlang['Admin']['order']['extAdminNoPlan'] : sprintf($textbotlang['Admin']['order']['extAdminPickPlan'], number_format($owner['Balance']));
+    $planrows[] = [['text' => $textbotlang['Admin']['order']['extAdminManualBtn'], 'callback_data' => 'extadminmanual-' . $nameloc['id_invoice']]];
+    $planrows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]];
+    step('home', $from_id);
+    sendmessage($from_id, $introtext, json_encode(['inline_keyboard' => $planrows]), 'HTML');
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminmanual-(\w+)$/', $datain, $dataget)) {
+    $userdate = json_decode((string) $user['Processing_value'], true);
+    if (($userdate['id_invoice'] ?? null) !== $dataget[1]) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    deletemessage($from_id, $message_id);
+    sendmessage($from_id, $textbotlang['Admin']['order']['askVolume'], $backuser, 'html');
     step('gettimecustomvolomforextendadmin', $from_id);
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadminplan-(\w+)-(.+)$/', $datain, $dataget)) {
+    $userdate = json_decode((string) $user['Processing_value'], true);
+    $nameloc = ($userdate['id_invoice'] ?? null) === $dataget[1] ? select("invoice", "*", "id_invoice", $dataget[1], "select") : false;
+    $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
+    if (!is_array($nameloc) || !is_array($owner)) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND code_product = :code AND one_buy_status = '0'");
+    $stmt->execute([':loc' => $nameloc['Service_location'], ':agent' => $owner['agent'], ':code' => $dataget[2]]);
+    $planproduct = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($planproduct == false) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    $quote = admin_extend_quote($owner, $planproduct);
+    savedata("save", "code_product", $planproduct['code_product']);
+    $planTime = intval($planproduct['Service_time']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Service_time'];
+    $planVolume = intval($planproduct['Volume_constraint']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Volume_constraint'];
+    $planconfirmtext = sprintf($textbotlang['Admin']['order']['extAdminConfirm'], $nameloc['username'], $planproduct['name_product'], $planTime, $planVolume, number_format($quote['price']), number_format($quote['cashback']), number_format($quote['charge']), number_format($owner['Balance']));
+    $planCallback = $nameloc['id_invoice'] . "-" . $planproduct['code_product'];
+    $planconfirmrows = [
+        [['text' => $textbotlang['Admin']['order']['extAdminConfirmBtn'], 'callback_data' => 'extadminpay-' . $planCallback]],
+        [['text' => $textbotlang['Admin']['order']['extAdminFreeBtn'], 'callback_data' => 'extadminfree-' . $planCallback]],
+        [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageinvoice_" . $nameloc['id_invoice']]]
+    ];
+    $planconfirmkeyboard = json_encode(['inline_keyboard' => $planconfirmrows]);
+    Editmessagetext($from_id, $message_id, $planconfirmtext, $planconfirmkeyboard);
+} elseif ($adminrulecheck['rule'] == "administrator" && preg_match('/^extadmin(pay|free)-(\w+)-(.+)$/', $datain, $dataget)) {
+    Editmessagetext($from_id, $message_id, $text_inline, json_encode(['inline_keyboard' => []]));
+    $paid = $dataget[1] == "pay";
+    $userdate = json_decode((string) $user['Processing_value'], true);
+    $nameloc = ($userdate['id_invoice'] ?? null) === $dataget[2] && ($userdate['code_product'] ?? null) === $dataget[3] ? select("invoice", "*", "id_invoice", $dataget[2], "select") : false;
+    $owner = is_array($nameloc) ? select("user", "*", "id", $nameloc['id_user'], "select") : false;
+    if (!is_array($nameloc) || !is_array($owner) || !in_array($nameloc['Status'], ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold'])) {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND code_product = :code AND one_buy_status = '0'");
+    $stmt->execute([':loc' => $nameloc['Service_location'], ':agent' => $owner['agent'], ':code' => $userdate['code_product']]);
+    $planproduct = $stmt->fetch(PDO::FETCH_ASSOC);
+    $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
+    if ($planproduct == false || $DataUserOut['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewError'], null, 'HTML');
+        return;
+    }
+    if ($paid && $DataUserOut['status'] == "on_hold") {
+        sendmessage($from_id, $textbotlang['Admin']['order']['extAdminOnHold'], null, 'HTML');
+        return;
+    }
+    $claim = $pdo->prepare("UPDATE user SET Processing_value = ? WHERE id = ? AND Processing_value = ?");
+    $claim->execute([json_encode(['id_invoice' => null]), $from_id, $user['Processing_value']]);
+    clearSelectCache('user');
+    if ($claim->rowCount() !== 1) {
+        return;
+    }
+    $quote = admin_extend_quote($owner, $planproduct);
+    $balanceBefore = $owner['Balance'];
+    if ($paid && !deductBalance($owner, $quote['charge'])) {
+        sendmessage($from_id, sprintf($textbotlang['Admin']['order']['extAdminLowBalance'], number_format($owner['Balance']), number_format($quote['charge'])), null, 'HTML');
+        return;
+    }
+    try {
+        $extend = $ManagePanel->extend($marzban_list_get['Methodextend'], $planproduct['Volume_constraint'], $planproduct['Service_time'], $nameloc['username'], $planproduct['code_product'], $marzban_list_get['code_panel']);
+    } catch (Throwable $e) {
+        $extend = ['status' => false, 'msg' => $e->getMessage()];
+    }
+    if ($extend['status'] == false) {
+        if ($paid) {
+            addBalance($owner['id'], $quote['charge']);
+        }
+        $extend['msg'] = json_encode($extend['msg']);
+        $textreports = sprintf($textbotlang['Admin']['reportgroup']['errorRenewServiceAdmin'], $marzban_list_get['name_panel'], $nameloc['username'], $extend['msg']);
+        sendmessage($from_id, $textbotlang['Admin']['order']['renewErrorSupport'], null, 'HTML');
+        if (strlen($setting['Channel_Report']) > 0) {
+            telegram('sendmessage', [
+                'chat_id' => $setting['Channel_Report'],
+                'message_thread_id' => $errorreport,
+                'text' => $textreports,
+                'parse_mode' => "HTML"
+            ]);
+        }
+        return;
+    }
+    $dateacc = date('Y/m/d H:i:s');
+    $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username, value, type, time, price, output, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->execute([$owner['id'], $nameloc['username'], json_encode([
+        "volumebuy" => $planproduct['Volume_constraint'],
+        "Service_time" => $planproduct['Service_time'],
+        "oldvolume" => $DataUserOut['data_limit'],
+        "oldtime" => $DataUserOut['expire'],
+        'code_product' => $planproduct['code_product'],
+        'id_order' => bin2hex(random_bytes(2))
+    ]), 'extend_user', $dateacc, $paid ? $planproduct['price_product'] : 0, json_encode($extend), 'paid']);
+    if ($nameloc['name_product'] == $textbotlang['common']['labels']['testService2']) {
+        update("invoice", "name_product", $planproduct['name_product'], "id_invoice", $nameloc['id_invoice']);
+        update("invoice", "price_product", $paid ? $planproduct['price_product'] : 0, "id_invoice", $nameloc['id_invoice']);
+    }
+    update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
+    if ($paid) {
+        $balanceAfter = select("user", "Balance", "id", $owner['id'], "select")['Balance'];
+        if ($quote['cashback'] > 0) {
+            sendmessage($owner['id'], sprintf($textbotlang['users']['extend']['giftCharged'], $quote['cashback']), null, 'HTML');
+        }
+        sendmessage($owner['id'], sprintf($textbotlang['Admin']['order']['extAdminUserNotice'], $nameloc['username'], $planproduct['name_product'], number_format($quote['charge'])), null, 'HTML');
+        sendmessage($from_id, sprintf($textbotlang['Admin']['order']['extAdminDonePaid'], $nameloc['username'], number_format($quote['charge']), number_format($balanceAfter)), null, 'HTML');
+        $text_report = sprintf($textbotlang['Admin']['reportgroup']['renewedByAdminPaid'], $from_id, $owner['id'], $planproduct['name_product'], $nameloc['username'], $nameloc['Service_location'], number_format($quote['charge']), number_format($balanceBefore), number_format($balanceAfter));
+    } else {
+        sendmessage($from_id, $textbotlang['users']['extend']['thanks'], null, 'HTML');
+        sendmessage($owner['id'], sprintf($textbotlang['users']['extend']['adminRenewNotice'], $nameloc['username'], intval($planproduct['Volume_constraint']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Volume_constraint'], intval($planproduct['Service_time']) == 0 ? $textbotlang['users']['status']['unlimited'] : $planproduct['Service_time']), null, 'HTML');
+        $text_report = sprintf($textbotlang['Admin']['reportgroup']['renewedByAdmin'], $from_id, $nameloc['id_user'], $planproduct['name_product'], $nameloc['username'], $nameloc['Service_location']);
+    }
+    if (strlen($setting['Channel_Report']) > 0) {
+        telegram('sendmessage', [
+            'chat_id' => $setting['Channel_Report'],
+            'message_thread_id' => $otherservice,
+            'text' => $text_report,
+            'parse_mode' => "HTML"
+        ]);
+    }
 } elseif ($user['step'] == "gettimecustomvolomforextendadmin") {
     if (!ctype_digit($text)) {
         sendmessage($from_id, $textbotlang['common']['invalidVolume'], $backuser, 'HTML');

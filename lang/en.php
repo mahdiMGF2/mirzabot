@@ -667,6 +667,9 @@ You can now use the bot ✔️',
                         'planNotAvailable' => '❌ Renewal with the current plan is not possible. Go through the steps from the beginning and select another plan.',
                         'restartError' => '❌ An error occurred. Perform the renewal steps from the beginning.',
                         'errorSupport' => '❌ An error occurred while renewing the service; contact support',
+                        'adminRenewNotice' => '📣 Your service %s was renewed by the admin.
+🔋 Volume: %s GB
+⏱ Duration: %s days',
                         'giftCharged' => 'Congratulations 🎉
 📌 As a renewal gift, an amount of %s Toman was credited to your account',
                         'giftChargedFn' => 'Congratulations 🎉
@@ -2303,6 +2306,30 @@ Number of remaining people :  %s',
                         'askVolume' => '📌 Send your requested volume.',
                         'askTime' => '⌛️ Select your service duration ',
                         'renewErrorSupport' => '❌ An error occurred while renewing the service; contact support',
+                        'extAdminPickPlan' => '📌 Select the renewal plan.
+
+💰 User wallet balance: %s Toman
+In the next step you choose whether the price is deducted from the user\'s wallet or the renewal is free.',
+                        'extAdminNoPlan' => '❌ No plan is defined for this service\'s panel and user type. You can use manual volume and days.',
+                        'extAdminOnHold' => '❌ The user has not connected to this service yet, so nothing was deducted. Renew it after the first connection, or renew it for free.',
+                        'extAdminLowBalance' => '❌ The wallet balance of the user (%s Toman) is not enough for this renewal (%s Toman).
+
+Top up the wallet first.',
+                        'extAdminManualBtn' => '✍️ Manual volume and days (no deduction)',
+                        'extAdminConfirm' => '📜 Renewal invoice for service %s
+
+🛍 Product name: %s
+⏱ Renewal duration: %s days
+🔋 Renewal volume: %s GB
+💸 Plan price (with the user\'s discount): %s Toman
+🎁 Renewal cashback: %s Toman
+💳 Amount to deduct from wallet: %s Toman
+💰 Current user balance: %s Toman',
+                        'extAdminConfirmBtn' => '✅ Renew and deduct from user\'s wallet',
+                        'extAdminFreeBtn' => '🆓 Renew for free (no deduction)',
+                        'extAdminDonePaid' => '✅ Service %s was renewed and %s Toman was deducted from the user\'s wallet.
+💰 New user balance: %s Toman',
+                        'extAdminUserNotice' => '📣 Your service %s was renewed by the admin to the plan %s and %s Toman was deducted from your wallet.',
                         'confirmDeleteFromDb' => '📌 By confirming the option below, this service will be completely deleted from the bot\'s database and will no longer count in account statistics ( this section does not delete the service from the panel and only deletes it from the bot\'s database )',
                         'deleted' => '✅ The service was deleted successfully.',
                         'detailRow' => '
@@ -2647,6 +2674,16 @@ Number created: %s',
 Panel name: %s
 Service username: %s
 Error reason: %s',
+                        'renewedByAdminPaid' => '⭕️ The admin renewed the user\'s service and the price was deducted from the user\'s wallet.
+
+🪪 Admin numeric ID: <code>%s</code>
+🪪 User numeric ID: <code>%s</code>
+🛍 Product name: %s
+👤 Customer username in the panel: %s
+📍 Service location: %s
+💳 Amount deducted: %s Toman
+💰 Balance before: %s Toman
+💰 Balance after: %s Toman',
                         'renewedByAdmin' => '⭕️ The admin renewed the user\'s service.
         
 User information: 
