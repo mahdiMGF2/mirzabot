@@ -845,6 +845,7 @@ function statsOverallText()
         'cart to cart' => $textbotlang['textbot']['cartToCart'],
         'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
         'zarinpal' => $textbotlang['textbot']['zarinPal'],
+        'dornapal' => $textbotlang['keyboard']['dornapalGateway'],
         'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
         'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
         'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
@@ -2251,55 +2252,6 @@ function activecron()
 
     addCronIfNotExists(mirza_cron_dispatcher_command($domainhosts));
 }
-function createInvoice($amount)
-{
-    $PaySetting = config_get('pay', "apiiranpay");
-    $walletaddress = config_get('pay', "walletaddress");
-
-    $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://pay.melorinabeauty.com/api/factor/create',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => array('amount' => $amount, 'address' => $walletaddress, 'base' => 'trx'),
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: Token ' . $PaySetting
-        ),
-    ));
-
-    $response = curl_exec($curl);
-    return json_decode($response, true);
-}
-function verifpay($id)
-{
-    $PaySetting = config_get('pay', "apiiranpay");
-    $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://pay.melorinabeauty.com/api/factor/status?id=' . $id,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'GET',
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: Token ' . $PaySetting
-        ),
-    ));
-
-    $response = curl_exec($curl);
-
-
-    return $response;
-}
 function createInvoiceiranpay1($amount, $id_invoice)
 {
     global $domainhosts;
@@ -3000,6 +2952,284 @@ function createPayVariza($price, $order_id)
     }
     return $decoded;
 }
+function dornapalEnabled(): bool
+{
+    return config_get('pay', 'dornapal_status') === 'ondornapal'
+        && !in_array(trim((string) config_get('pay', 'dornapal_merchant_key')), ['', '0'], true)
+        && !in_array(trim((string) config_get('pay', 'dornapal_webhook_secret')), ['', '0'], true);
+}
+
+function dornapalRequest(string $operation, array $data, ?string $idempotencyKey = null): array
+{
+    $merchantKey = trim((string) config_get('pay', 'dornapal_merchant_key'));
+
+    $headers = ['Content-Type: application/json', 'Accept: application/json'];
+    if ($idempotencyKey !== null) {
+        $headers[] = 'Idempotency-Key: ' . $idempotencyKey;
+    }
+
+    $curl = curl_init('https://api.dornapal.ir/api/v1/payments/' . $operation);
+    curl_setopt_array($curl, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode(['merchant_key' => $merchantKey] + $data, JSON_THROW_ON_ERROR),
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 8,
+    ]);
+
+    $response = curl_exec($curl);
+    $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    if ($idempotencyKey !== null && ($response === false || in_array($status, [429, 500, 503], true))) {
+        $response = curl_exec($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    }
+
+    $decoded = json_decode((string) $response, true);
+    if ($status !== 200 || !is_array($decoded['data'] ?? null)) {
+        error_log("Dornapal {$operation} failed (HTTP {$status})");
+        return ['error' => (string) ($decoded['code'] ?? "HTTP {$status}")];
+    }
+
+    return $decoded['data'];
+}
+
+function createPayDornapal(int $amount, string $orderId, string $idempotencyKey): ?array
+{
+    global $usernamebot;
+
+    $botUsername = ltrim(trim((string) $usernamebot), '@');
+    if (!preg_match('/\A[A-Za-z0-9_]{5,32}\z/', $botUsername)) {
+        error_log("Dornapal return link requires a valid bot username for order {$orderId}");
+        return null;
+    }
+
+    $data = dornapalRequest('request', [
+        'amount' => $amount,
+        'currency' => 'IRT',
+        'order_id' => $orderId,
+        'callback_url' => 'https://t.me/' . $botUsername . '?start=' . rawurlencode('dp_' . $orderId),
+    ], $idempotencyKey);
+    if (isset($data['error'])) {
+        throw new RuntimeException("Dornapal error {$data['error']}");
+    }
+
+    $url = $data['paymentUrl'] ?? null;
+    if (($data['code'] ?? null) !== 100
+        || !dornapalIdentifier($data['authority'] ?? null)
+        || !is_string($url)
+        || !filter_var($url, FILTER_VALIDATE_URL)
+        || parse_url($url, PHP_URL_SCHEME) !== 'https') {
+        error_log("Dornapal could not create order {$orderId}");
+        return null;
+    }
+
+    return $data;
+}
+
+function dornapalIdentifier($value): bool
+{
+    return is_string($value) && preg_match('/\A[\x21-\x7e]{1,255}\z/', $value) === 1;
+}
+
+function dornapalCardInvoice(string $authority, int $requestedToman): ?array
+{
+    global $textbotlang;
+
+    $curl = curl_init('https://api.dornapal.ir/api/v1/public/payments/' . rawurlencode($authority));
+    curl_setopt_array($curl, [
+        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 5,
+    ]);
+    $details = json_decode((string) curl_exec($curl), true);
+    $payment = $details['payment'] ?? [];
+    $method = $details['paymentMethod'] ?? [];
+    $payable = (int) ($method['payableAmount']['amount'] ?? 0);
+    $deadline = strtotime((string) ($payment['deadlineAt'] ?? ''));
+    if (($payment['authority'] ?? null) !== $authority
+        || ($payment['status'] ?? null) !== 'PENDING'
+        || (int) ($payment['requestedAmount']['amount'] ?? 0) !== $requestedToman * 10
+        || ($method['type'] ?? null) !== 'CARD_TO_CARD'
+        || ($method['payableAmount']['currency'] ?? null) !== 'IRR'
+        || $payable < 1
+        || count($method['transfers'] ?? []) !== 1
+        || $deadline <= time()) {
+        return null;
+    }
+
+    $lang = $textbotlang['users']['Balance'];
+    $cardLines = [];
+    $rows = [];
+    foreach ($method['destinations'] ?? [] as $card) {
+        $number = (string) ($card['cardNumber'] ?? '');
+        if (!preg_match('/\A[0-9]{16}\z/', $number)) {
+            continue;
+        }
+        $cardText = sprintf($lang['dornapalCardDetails'], $number);
+        if (!empty($card['bank']['name'])) {
+            $cardText .= "\n" . sprintf($lang['dornapalCardBank'], htmlspecialchars((string) $card['bank']['name'], ENT_QUOTES, 'UTF-8'));
+        }
+        if (!empty($card['holderName'])) {
+            $cardText .= "\n" . sprintf($lang['dornapalCardHolder'], htmlspecialchars((string) $card['holderName'], ENT_QUOTES, 'UTF-8'));
+        }
+        $cardLines[] = $cardText;
+        $rows[] = [[
+            'text' => $textbotlang['keyboard']['copyCardNumber'] . ' ' . $number,
+            'copy_text' => ['text' => $number],
+        ]];
+    }
+    if ($rows === []) {
+        return null;
+    }
+    $deadlineTime = (new DateTimeImmutable('@' . $deadline))->setTimezone(new DateTimeZone('Asia/Tehran'))->format('H:i:s');
+    $rows[] = [[
+        'text' => $textbotlang['keyboard']['dornapalCopyRial'],
+        'copy_text' => ['text' => (string) $payable],
+    ]];
+
+    return [
+        'text' => sprintf($lang['dornapalCardInvoice'], number_format($payable), $deadlineTime, implode("\n\n", $cardLines)),
+        'keyboard' => json_encode(['inline_keyboard' => $rows]),
+    ];
+}
+
+function dornapalWebhookEvent(string $raw, string $timestamp, string $signature, string $eventId, string $secret, int $now): ?array
+{
+    if ($secret === '' || $secret === '0'
+        || !preg_match('/\A[0-9]{1,12}\z/', $timestamp)
+        || abs($now - (int) $timestamp) > 900
+        || !preg_match('/\A[0-9a-f]{64}\z/', $signature)
+        || !hash_equals(hash_hmac('sha256', $timestamp . '.' . $raw, $secret), $signature)) {
+        return null;
+    }
+
+    $event = json_decode($raw, true);
+    if (!preg_match('/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/i', $eventId)
+        || ($event['eventId'] ?? null) !== $eventId
+        || ($event['type'] ?? null) !== 'PAYMENT_CONFIRMED'
+        || !dornapalIdentifier($event['payment']['authority'] ?? null)) {
+        return null;
+    }
+
+    return $event;
+}
+
+function dornapalVerificationMatches(array $verification, array $payment): bool
+{
+    $confirmed = $verification['payment'] ?? [];
+    $requested = $confirmed['amounts']['requested'] ?? [];
+
+    return in_array($verification['code'] ?? null, [100, 201], true)
+        && ($confirmed['status'] ?? null) === 'CONFIRMED'
+        && ($confirmed['authority'] ?? null) === $payment['dec_not_confirmed']
+        && ($confirmed['orderId'] ?? null) === $payment['id_order']
+        && ($requested['currency'] ?? null) === 'IRR'
+        && ($requested['amount'] ?? null) === (string) ((int) $payment['price'] * 10);
+}
+
+function dornapalReportError(string $message): void
+{
+    $channel = config_get('setting', 'Channel_Report');
+    if (!empty($channel)) {
+        telegram('sendmessage', [
+            'chat_id' => $channel,
+            'message_thread_id' => config_get('topic', 'errorreport'),
+            'text' => $message,
+            'parse_mode' => 'HTML',
+        ]);
+    }
+}
+
+function dornapalSettle(string $authority, bool $fromCron = false): string
+{
+    global $pdo, $textbotlang;
+
+    $stmt = $pdo->prepare("SELECT * FROM payment_report
+        WHERE Payment_Method = 'dornapal' AND BINARY dec_not_confirmed = ? LIMIT 1");
+    $stmt->execute([$authority]);
+    $payment = $stmt->fetch();
+    if (!$payment) {
+        return 'unknown';
+    }
+    if ($payment['payment_Status'] === 'paid') {
+        return 'done';
+    }
+
+    $verified = dornapalRequest('verify', ['authority' => $authority]);
+    $orderId = $payment['id_order'];
+    $trackingCode = $verified['payment']['trackingCode'] ?? null;
+    $report = sprintf($textbotlang['paymentGateway']['reportDornapal'], $payment['id_user'],
+        number_format((int) $payment['price']), $orderId,
+        dornapalIdentifier($trackingCode) ? htmlspecialchars($trackingCode, ENT_QUOTES, 'UTF-8') : '-');
+    if (isset($verified['error'])) {
+        if (!in_array($verified['error'], ['-200', '-206'], true)) {
+            return 'unavailable';
+        }
+        if (!$fromCron) {
+            dornapalReportError($textbotlang['paymentGateway']['dornapalInvalidKey'] . "\n" . $report);
+        }
+        return 'rejected';
+    }
+    if (($verified['payment']['status'] ?? null) !== 'CONFIRMED') {
+        return 'pending';
+    }
+    if (!dornapalVerificationMatches($verified, $payment)) {
+        error_log("Dornapal verification mismatch for order {$orderId}");
+        $pdo->prepare("UPDATE payment_report SET payment_Status = 'expire' WHERE id = ? AND payment_Status = 'Unpaid'")
+            ->execute([$payment['id']]);
+        dornapalReportError($textbotlang['paymentGateway']['dornapalMismatch'] . "\n" . $report);
+        return 'mismatch';
+    }
+    if (!claimPaymentPaid($orderId)) {
+        return 'done';
+    }
+
+    try {
+        dornapalDeliver($payment);
+    } catch (Throwable $error) {
+        error_log("Dornapal delivery needs review for order {$orderId}: " . $error->getMessage());
+        dornapalReportError($textbotlang['paymentGateway']['dornapalDeliveryError'] . "\n" . $report);
+        return 'review';
+    }
+
+    $channel = config_get('setting', 'Channel_Report');
+    if (!empty($channel)) {
+        telegram('sendmessage', [
+            'chat_id' => $channel,
+            'message_thread_id' => config_get('topic', 'paymentreport'),
+            'text' => $report,
+            'parse_mode' => 'HTML',
+        ]);
+    }
+    return 'done';
+}
+
+function dornapalDeliver(array $payment): void
+{
+    global $ManagePanel, $from_id, $textbotlang, $keyboard, $keyboardextendfnished, $Confirm_pay;
+
+    $oldFromId = $from_id;
+    $oldLanguage = $textbotlang;
+    $from_id = $payment['id_user'];
+    try {
+        $textbotlang = languagechange();
+        $ManagePanel ??= new ManagePanel();
+        DirectPayment($payment['id_order'], __DIR__ . '/images.jpg');
+
+        $cashback = (int) config_get('pay', 'chashbackdornapal', '0');
+        $reward = intdiv((int) $payment['price'] * $cashback, 100);
+        if ($reward > 0) {
+            addBalance($from_id, $reward);
+            sendmessage($from_id, sprintf($textbotlang['paymentGateway']['giftReport'], $reward), null, 'HTML');
+        }
+    } finally {
+        $from_id = $oldFromId;
+        $textbotlang = $oldLanguage;
+    }
+}
+
 function createPayaqayepardakht($price, $order_id)
 {
     global $domainhosts;

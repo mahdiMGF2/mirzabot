@@ -313,7 +313,6 @@ return [
 
 ⚠️  Минимальная сумма <b>%s</b>, максимальная <b>%s</b> туманов',
                         'giftDeposit' => '🎁 Уважаемый пользователь, сумма %s туман зачислена на ваш счёт в качестве подарка.',
-                        'giftDepositIranpay' => '🎁 Уважаемый пользователь, сумма %s туман зачислена на ваш счёт в качестве подарка.',
                         'invoiceCreated' => '✅ Счёт на оплату создан.
 
 🔢 Номер счёта : %s
@@ -382,6 +381,16 @@ return [
 ❌ Эта транзакция действительна один день; после этого оплата по ней невозможна.        
 
 ✅ Если у вас проблема, вы можете связаться с поддержкой',
+                        'dornapalCardInvoice' => '💰 Точная сумма перевода: <b>%s IRR</b>
+⏳ Действительно до <b>%s</b> по времени Тегерана
+
+%s
+
+⚠️ Переведите точную сумму на одну из указанных карт. Не округляйте сумму. После подтверждения банком платёж будет учтён автоматически.
+Не переводите деньги после указанного времени. Просроченный перевод может остаться неподтверждённым. Если срок истёк, начните новый платёж.',
+                        'dornapalCardDetails' => '💳 Номер карты: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 Владелец карты: %s',
+                        'dornapalCardBank' => '🏦 Банк: %s',
                         'abangatewayCardInvoice' => '✅ Ваша транзакция создана
 
 🛒 Код отслеживания: <code>%s</code>
@@ -1953,6 +1962,17 @@ nowpayments.io
                         'askAqayePardakhtMerchant' => '💳 Получите ваш код продавца от Aghaye Pardakht и введите его в этом разделе
         
 Ваш текущий код продавца: %s',
+                        'dornapalMissingKeys' => 'Укажите ключ шлюза и секрет вебхука',
+                        'dornapalDisplayCurrent' => 'Способ показа оплаты: %s',
+                        'dornapalDisplayPage' => 'Страница оплаты',
+                        'dornapalDisplayChat' => 'В боте',
+                        'askDornapalMerchantKey' => 'Введите ключ продавца из настроек Dornapal.',
+                        'askDornapalWebhookSecret' => 'Скопируйте этот адрес. В панели Dornapal откройте «Настройки шлюза → Вебхук», вставьте адрес в поле URL вебхука и сохраните.
+
+<code>%s</code>
+
+Затем скопируйте секрет вебхука с той же страницы и отправьте его в этот чат.',
+                        'dornapalWebhookSecretExpected' => 'Сохраните адрес в панели Dornapal. В этот чат отправьте секрет вебхука.',
                         'askVarizaApiToken' => '💳 Введите API-токен Variza из панели Variza (Профиль → API-ключ)
 
 Текущий ключ: <code>%s</code>',
@@ -1971,9 +1991,6 @@ nowpayments.io
                         'askTronWallet' => '💳 Отправьте адрес вашего кошелька Tron trc20
         
         Ваш текущий кошелёк: %s',
-                        'askApiCode' => '📌 Отправьте ваш код API.
-        
-        Ваш текущий продавец: %s',
                         'askApiCode2' => 'Отправьте полученный api в этом разделе
         
 Ваш текущий код продавца: %s',
@@ -3035,11 +3052,6 @@ ID пользователя : %s
 Баланс пользователя до покупки : %s
 
 ',
-                        'newPaymentIranpay' => '💵 Новый платёж
-- 👤 Имя пользователя : @%s
-- 🆔Числовой ID пользователя : %s
-- 💸 Сумма транзакции %s
-- 💳 Способ оплаты :  Третья риаловая валюта',
                         'membershipGiftPaid' => '🎁 Выплата подарка за членство
  -Числовой ID : %s
  - Имя пользователя : @%s
@@ -3879,6 +3891,7 @@ ID пользователя : %s
 🧑‍🦯 Вы можете получить способ подключения, нажав кнопку ниже и выбрав вашу операционную систему',
                 'wheelLuck' => '🎲 Колесо фортуны',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza (автоматический перевод с карты на карту)',
         ],
         'keyboard' => [
@@ -3934,7 +3947,6 @@ ID пользователя : %s
                 'allUserList' => 'Список всех пользователей',
                 'allUsers' => 'Все пользователи',
                 'alreadyReviewed' => 'Этот запрос уже рассмотрен другим администратором',
-                'apiIranPay' => 'api риалового валютного шлюза',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 Ссылка для скачивания приложения',
                 'appDownloadLinkAlt' => '🔗Ссылка для скачивания приложения',
@@ -3978,7 +3990,6 @@ ID пользователя : %s
                 'cashbackIranPay2' => '💰 Кэшбэк CubePay',
                 'feeStatusIranPay2' => '🧾 Комиссия CubePay (вкл/выкл)',
                 'feeAmountIranPay2' => '💵 Значение комиссии CubePay',
-                'cashbackIranPay3' => '💰 Кэшбэк третьей риаловой валюты',
                 'cashbackNowPayment' => '💰 Кэшбэк nowpayment',
                 'cashbackStar' => '💰 Кэшбэк Star',
                 'cashbackZarinPal' => '💰 Кэшбэк ZarinPal',
@@ -4054,7 +4065,6 @@ ID пользователя : %s
                 'deleteService' => '❌ Удалить сервис',
                 'deleteServiceFull' => '🗑 Полностью удалить сервис',
                 'deleteUserAffiliates' => '🔄 Удалить рефералов пользователя',
-                'diamondPayment' => '💎 Платёж',
                 'disableShowCard' => '💰  Деактивировать отображение номера карты',
                 'discountPercent' => '🎁 Процент скидки',
                 'discountPercentDesc' => '📌 Отправьте процент, который вы хотите, чтобы пользователь получил в качестве скидки, если он совершил какую-либо покупку.',
@@ -4109,7 +4119,6 @@ ID пользователя : %s
                 'infoUpdated' => 'Информация обновлена',
                 'iranPay1Label' => 'Первая риаловая валюта',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => 'Третья риаловая валюта',
                 'iranPay4Label' => 'AbanGateway',
                 'apiIranPay4' => '🔑 Ключ AbanGateway',
                 'endpointIranPay4' => '🔗 Адрес шлюза AbanGateway',
@@ -4139,7 +4148,6 @@ ID пользователя : %s
                 'maxAmountCryptoOffline' => '⬆️ Максимальная сумма офлайн-крипто',
                 'maxAmountIranPay1' => '⬆️ Максимальная сумма риаловой валюты',
                 'maxAmountIranPay2' => '⬆️ Максимальная сумма CubePay',
-                'maxAmountIranPay3' => '⬆️ Максимальная сумма третьей риаловой валюты',
                 'maxAmountNowPayment' => '⬆️ Максимальная сумма nowpayment',
                 'maxAmountStar' => '⬆️ Максимальная сумма Star',
                 'maxAmountZarinPal' => '⬆️ Максимальная сумма ZarinPal',
@@ -4153,7 +4161,6 @@ ID пользователя : %s
                 'minAmountCryptoOffline' => '⬇️ Минимальная сумма офлайн-крипто',
                 'minAmountIranPay1' => '⬇️ Минимальная сумма риаловой валюты',
                 'minAmountIranPay2' => '⬇️ Минимальная сумма CubePay',
-                'minAmountIranPay3' => '⬇️ Минимальная сумма третьей риаловой валюты',
                 'minAmountNowPayment' => '⬇️ Минимальная сумма nowpayment',
                 'minAmountStar' => '⬇️ Минимальная сумма Star',
                 'minAmountZarinPal' => '⬇️ Минимальная сумма ZarinPal',
@@ -4247,7 +4254,6 @@ ID пользователя : %s
                 'setEducationCryptoOffline' => '📚 Установить инструкцию офлайн-валюты ',
                 'setEducationIranPay1' => '📚 Установить инструкцию первой риаловой валюты',
                 'setEducationIranPay2' => '📚 Установить инструкцию CubePay',
-                'setEducationIranPay3' => '📚 Установить инструкцию третьей риаловой валюты',
                 'setEducationNowPayment' => '📚 Установить инструкцию nowpayment',
                 'setEducationStar' => '📚 Установить инструкцию Star',
                 'setEducationZarinPal' => '📚 Установить инструкцию ZarinPal',
@@ -4337,6 +4343,15 @@ ID пользователя : %s
                 'yes' => 'Да',
                 'yesterday' => '☀️ Вчера',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalDisplayMode' => 'Изменить способ показа оплаты',
+                'dornapalCopyRial' => 'Скопировать сумму в риалах',
+                'dornapalMerchantKey' => 'Ключ продавца Dornapal',
+                'dornapalWebhookSecret' => 'Секрет вебхука Dornapal',
+                'cashbackDornapal' => 'Кешбэк Dornapal',
+                'minAmountDornapal' => 'Минимальный платёж Dornapal',
+                'maxAmountDornapal' => 'Максимальный платёж Dornapal',
+                'setEducationDornapal' => 'Инструкция Dornapal',
                 'varizaGateway' => 'Variza',
                 'varizaApiToken' => 'API-токен Variza',
                 'varizaWebhookSecret' => 'Webhook-секрет Variza',
@@ -4580,6 +4595,7 @@ ID пользователя : %s
                 'paymentMethodRialGateway2' => 'Риаловый шлюз 2',
                 'paymentMethodRialGateway3' => 'Риаловый шлюз 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => 'Общее количество',
@@ -5010,6 +5026,16 @@ ID пользователя : %s
 - 💸 Сумма транзакции %s
 - 📥 Внесённая сумма Tron. : %s
 - 💳 Способ оплаты :  nowpayment',
+                'dornapalPending' => 'Ожидается подтверждение платежа',
+                'dornapalReview' => 'Платёж подтверждён. Обратитесь в поддержку для проверки заказа.',
+                'dornapalMismatch' => '⚠️ Dornapal подтвердил платёж, но данные не совпадают с заказом ниже. Проверьте сумму и номер заказа.',
+                'dornapalInvalidKey' => '⚠️ Dornapal отклонил проверку платежа. Ключ шлюза неверный или принадлежит другому шлюзу. Исправьте ключ и проверьте заказ ниже.',
+                'dornapalDeliveryError' => '⚠️ Оплата Dornapal подтверждена. Проверьте выполнение заказа и кешбэк.',
+                'reportDornapal' => '💵 Платёж Dornapal
+Пользователь <code>%s</code>
+Сумма (туман) %s
+Заказ <code>%s</code>
+Код отслеживания <code>%s</code>',
                 'reportVariza' => '💵 Новый платёж
 - 👤 Имя пользователя : @%s
 - 🆔 Числовой ID пользователя : %s

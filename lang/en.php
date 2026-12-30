@@ -313,7 +313,6 @@ Use the button below to pay👇🏻',
 
 ⚠️  The minimum amount is <b>%s</b> and the maximum is <b>%s</b> Toman',
                         'giftDeposit' => '🎁 Dear user, the amount of %s Toman has been deposited into your account as a gift.',
-                        'giftDepositIranpay' => '🎁 Dear user, the amount of %s Toman has been deposited into your account as a gift.',
                         'invoiceCreated' => '✅ Payment invoice was created.
 
 🔢 Invoice number : %s
@@ -382,6 +381,16 @@ Use the button below to pay👇🏻',
 ❌ This transaction is valid for one day; after that, payment for this transaction is not possible.        
 
 ✅ If you have a problem, you can contact support',
+                        'dornapalCardInvoice' => '💰 Exact transfer amount: <b>%s IRR</b>
+⏳ Valid until <b>%s</b> Tehran time
+
+%s
+
+⚠️ Transfer this exact amount to one of the cards above. Do not round it. The payment is recorded automatically after bank confirmation.
+Do not transfer after this time. Late transfers may go unconfirmed. If the deadline has passed, start a new payment.',
+                        'dornapalCardDetails' => '💳 Card number: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 Cardholder: %s',
+                        'dornapalCardBank' => '🏦 Bank: %s',
                         'abangatewayCardInvoice' => '✅ Your transaction was created
 
 🛒 Tracking code: <code>%s</code>
@@ -1956,6 +1965,17 @@ Your current merchant code: %s',
                         'askZarinpalMerchant' => '💳 Obtain your merchant code from ZarinPal and enter it in this section
          
 Your current merchant code: %s',
+                        'dornapalMissingKeys' => 'Enter the gateway key and webhook secret',
+                        'dornapalDisplayCurrent' => 'Payment display: %s',
+                        'dornapalDisplayPage' => 'Payment page',
+                        'dornapalDisplayChat' => 'In the bot',
+                        'askDornapalMerchantKey' => 'Enter the merchant key from your Dornapal gateway settings.',
+                        'askDornapalWebhookSecret' => 'Copy this URL. In the Dornapal dashboard, go to Gateway Settings → Webhook, paste it into the webhook URL field, and save.
+
+<code>%s</code>
+
+Then copy the webhook secret from the same page and send it in this chat.',
+                        'dornapalWebhookSecretExpected' => 'Save the URL in the Dornapal dashboard. Send the webhook secret in this chat.',
                         'askVarizaApiToken' => '💳 Enter your Variza API token from Variza panel (Profile → API key)
 
 Current key: <code>%s</code>',
@@ -1971,9 +1991,6 @@ Your current merchant code: %s',
                         'askTronWallet' => '💳 Send your Tron trc20 wallet address
         
         Your current wallet: %s',
-                        'askApiCode' => '📌 Send your API code.
-        
-        Your current merchant: %s',
                         'askApiCode2' => 'Send the received api in this section
         
 Your current merchant code: %s',
@@ -3035,11 +3052,6 @@ User information :
 User balance before purchase : %s
 
 ',
-                        'newPaymentIranpay' => '💵 New payment
-- 👤 User username : @%s
-- 🆔User numeric ID : %s
-- 💸 Transaction amount %s
-- 💳 Payment method :  Third Rial currency',
                         'membershipGiftPaid' => '🎁 Membership gift payment
  -Numeric ID : %s
  - Username : @%s
@@ -3879,6 +3891,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
 🧑‍🦯 You can get the connection method by pressing the button below and selecting your operating system',
                 'wheelLuck' => '🎲 Wheel of fortune',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza (auto card-to-card)',
         ],
         'keyboard' => [
@@ -3934,7 +3947,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'allUserList' => 'List of all users',
                 'allUsers' => 'All users',
                 'alreadyReviewed' => 'This request has been reviewed by another admin',
-                'apiIranPay' => 'Rial currency gateway api',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 App download link',
                 'appDownloadLinkAlt' => '🔗App download link',
@@ -3978,7 +3990,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'cashbackIranPay2' => '💰 CubePay cashback',
                 'feeStatusIranPay2' => '🧾 CubePay fee (on/off)',
                 'feeAmountIranPay2' => '💵 CubePay fee value',
-                'cashbackIranPay3' => '💰 Third Rial currency cashback',
                 'cashbackNowPayment' => '💰 nowpayment cashback',
                 'cashbackStar' => '💰 Star cashback',
                 'cashbackZarinPal' => '💰 ZarinPal cashback',
@@ -4054,7 +4065,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'deleteService' => '❌ Delete service',
                 'deleteServiceFull' => '🗑 Completely delete service',
                 'deleteUserAffiliates' => '🔄 Delete user\'s referrals',
-                'diamondPayment' => '💎 Payment',
                 'disableShowCard' => '💰  Deactivate card number display',
                 'discountPercent' => '🎁 Discount percentage',
                 'discountPercentDesc' => '📌 Send the percentage you want the user to receive as a discount if the user has made any purchase.',
@@ -4109,7 +4119,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'infoUpdated' => 'Information was updated',
                 'iranPay1Label' => 'First Rial currency',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => 'Third Rial currency',
                 'iranPay4Label' => 'AbanGateway',
                 'apiIranPay4' => '🔑 AbanGateway API key',
                 'endpointIranPay4' => '🔗 AbanGateway endpoint',
@@ -4139,7 +4148,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'maxAmountCryptoOffline' => '⬆️ Maximum offline crypto amount',
                 'maxAmountIranPay1' => '⬆️ Maximum Rial currency amount',
                 'maxAmountIranPay2' => '⬆️ Maximum CubePay amount',
-                'maxAmountIranPay3' => '⬆️ Maximum third Rial currency amount',
                 'maxAmountNowPayment' => '⬆️ Maximum nowpayment amount',
                 'maxAmountStar' => '⬆️ Maximum Star amount',
                 'maxAmountZarinPal' => '⬆️ Maximum ZarinPal amount',
@@ -4153,7 +4161,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'minAmountCryptoOffline' => '⬇️ Minimum offline crypto amount',
                 'minAmountIranPay1' => '⬇️ Minimum Rial currency amount',
                 'minAmountIranPay2' => '⬇️ Minimum CubePay amount',
-                'minAmountIranPay3' => '⬇️ Minimum third Rial currency amount',
                 'minAmountNowPayment' => '⬇️ Minimum nowpayment amount',
                 'minAmountStar' => '⬇️ Minimum Star amount',
                 'minAmountZarinPal' => '⬇️ Minimum ZarinPal amount',
@@ -4247,7 +4254,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'setEducationCryptoOffline' => '📚 Set offline currency tutorial ',
                 'setEducationIranPay1' => '📚 Set first Rial currency tutorial',
                 'setEducationIranPay2' => '📚 Set CubePay tutorial',
-                'setEducationIranPay3' => '📚 Set third Rial currency tutorial',
                 'setEducationNowPayment' => '📚 Set nowpayment tutorial',
                 'setEducationStar' => '📚 Set Star tutorial',
                 'setEducationZarinPal' => '📚 Set ZarinPal tutorial',
@@ -4337,6 +4343,15 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'yes' => 'Yes',
                 'yesterday' => '☀️ Yesterday',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalDisplayMode' => 'Change payment display',
+                'dornapalCopyRial' => 'Copy amount in rials',
+                'dornapalMerchantKey' => 'Dornapal merchant key',
+                'dornapalWebhookSecret' => 'Dornapal webhook secret',
+                'cashbackDornapal' => 'Dornapal cashback',
+                'minAmountDornapal' => 'Dornapal minimum payment',
+                'maxAmountDornapal' => 'Dornapal maximum payment',
+                'setEducationDornapal' => 'Dornapal instructions',
                 'varizaGateway' => 'Variza',
                 'zarinPalMerchant' => 'ZarinPal merchant',
                 'varizaApiToken' => 'Variza API token',
@@ -4580,6 +4595,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'paymentMethodRialGateway2' => 'Rial gateway 2',
                 'paymentMethodRialGateway3' => 'Rial gateway 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => 'Total count',
@@ -5010,6 +5026,16 @@ Payment method : First Rial currency',
 - 💸 Transaction amount %s
 - 📥 Deposited Tron amount. : %s
 - 💳 Payment method :  nowpayment',
+                'dornapalPending' => 'Awaiting payment confirmation',
+                'dornapalReview' => 'Payment confirmed. Contact support to check fulfillment.',
+                'dornapalMismatch' => '⚠️ Dornapal confirmed the payment, but the details do not match the order below. Check the amount and order ID.',
+                'dornapalInvalidKey' => '⚠️ Dornapal rejected the payment check. The merchant key is wrong or belongs to another gateway. Correct the key, then check the order below.',
+                'dornapalDeliveryError' => '⚠️ Dornapal payment confirmed. Check order fulfillment and cashback.',
+                'reportDornapal' => '💵 Dornapal payment
+User <code>%s</code>
+Amount (toman) %s
+Order <code>%s</code>
+Tracking code <code>%s</code>',
                 'reportVariza' => '💵 New payment
 - 👤 User username : @%s
 - 🆔 User numeric ID : %s

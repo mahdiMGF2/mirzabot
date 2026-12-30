@@ -97,6 +97,7 @@ The full manual is at **[mirzabot.com/docs](https://mirzabot.com/docs/)**: 61 pa
 | Gateway | Type |
 |---------|------|
 | Card-to-card | Manual (receipt + admin approval) |
+| Dornapal | Automated card-to-card |
 | Variza | Automated card-to-card |
 | AbanGateway | Automated card-to-card |
 | Zarinpal | Online gateway |
