@@ -322,6 +322,12 @@ function prod_set_inbounds(array $data, string $method): void
         $datainbound = $user_data['inboundId'];
     } elseif ($panel['type'] == "ibsng" || $panel['type'] == "mikrotik") {
         $datainbound = $data['input'];
+    } elseif ($panel['type'] == "ovira") {
+        $resp = getuser_ovira($data['input'], $panel['name_panel']);
+        if ($resp['user'] === null)
+            sendJsonResponse(false, !empty($resp['notFound']) ? "User Not Found" : ovira_error_msg($resp), [], 200);
+        $u = $resp['user'];
+        $datainbound = json_encode(array('groups' => array_map('intval', $u['groups'] ?? []), 'instances' => array_map('intval', $u['instances'] ?? [])));
     } else {
         sendJsonResponse(false, "panel_not_support_options", [], 200);
     }

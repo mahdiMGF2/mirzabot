@@ -193,6 +193,7 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                 'invalidVolume' => 'The volume is invalid',
         ],
         'users' => [
+            'sessionExpired' => '⏱ Your session expired due to inactivity. Please start again from the beginning.',
                 'Rules' => '✅ The rules have been accepted. You can now use the bot\'s services.',
                 'SendMessage' => '📩 Send message to user',
                 'back' => 'You have returned to the main page!',
@@ -226,23 +227,18 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         'errorLinkPayment' => '❌ An error occurred while creating the payment link. Please contact support to resolve it.',
                         'errorprice' => '❌ Error 
 💬 Please enter numbers only',
-                        'expired' => 'The payment link has expired and can no longer be processed',
-                        'finished' => 'Your payment has been successfully confirmed',
                         'insufficientbalance' => '❌ Your balance is not enough to purchase the service.
 💸 To top up your balance, enter the amount in Toman:
 ✅ Minimum amount %s Toman, maximum amount %s Toman',
                         'linkpayments' => 'Creating payment link...',
                         'notEnoughBalance' => '❌ Your balance is not enough for this. Please top up your account first.',
                         'maxpurchasereached' => '❌ You have reached your maximum purchase limit. Please first top up your account, then purchase a new service or renew an existing one',
-                        'nowpayments' => '❌ Error 
-    The minimum amount for payment via this gateway is 1 USD.',
                         'payments' => 'Payment',
                         'receiptimage' => '🖼 Submitted receipt image',
                         'rejectPay' => '❌ Reject payment',
                         'selectPayment' => '💵 Choose your payment method',
                         'sendReceipt' => '🚀 Your payment receipt has been sent. After approval by the administration, the amount will be deposited into your wallet',
                         'sendReceiptAndConfig' => '🚀 Your receipt has been sent, and after review the service details will be sent to you',
-                        'waiting' => 'Awaiting payment confirmation',
                         'zarinpal' => '❌ Error 
     The minimum amount for payment via this gateway is 5000 Toman.',
                         'variza' => '❌ Error 
@@ -260,11 +256,10 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         'deductedNotice2' => '❌ Dear user, an amount of %s Toman was deducted from your wallet balance.',
                         'addedNotice2' => '💎 Dear user, an amount of %s Toman was added to your wallet balance.',
                         'addedNotice3' => '💎 Dear user, an amount of %s Toman was added to your wallet balance.',
-                        'addedNotice4' => '💰Dear user, an amount of %s Toman was added to your balance.',
+                        'manualAddNote' => '📝 Note from the admin: %s',
                         'addedNotice5' => '💰Dear user, an amount of %s Toman was added to your balance.',
                         'confirmError' => '❌ An error occurred during confirmation. Please perform the payment steps again',
                         'depositRange' => '❌ The minimum deposit amount for this payment method must be {mainbalance} and the maximum {maxbalance} Toman',
-                        'depositRangePlisio' => '❌ The minimum deposit amount for this payment method must be {mainbalance} and the maximum {maxbalance} Toman',
                         'cardRetrieveError' => '❌ An internal error occurred while retrieving the bank card. Please try again later.',
                         'noActiveCard' => '❌ No active bank card was found for this payment method. Please try again later or contact support.',
                         'receiptCooldown' => '❗ You sent a receipt in the last 2 minutes. Please send a new receipt in 2 minutes.',
@@ -286,26 +281,6 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         'deducted' => '❌ Dear user, an amount of %s Toman was deducted from your wallet balance.',
                         'lessThanPrice' => 'The balance is less than the product price',
                         'cardInstruction' => 'To pay, deposit the amount to the card number below',
-                        'cryptoInstruction' => '
-<b>💲 To top up your wallet balance via cryptocurrency, click the payment button at the end of the message</b>
-
-⚠️ Note:  the payment time is 30 minutes; after 30 minutes the transaction will be canceled
-
-🌐 Some domestic sites for buying cryptocurrency 👇
-🔸 nikpardakht.com
-🔹 webpurse.org
-🔸 bitpin.ir
-🔹 sarmayex.com
-🔸 ok-ex.io
-🔹 nobitex.ir
-🔸 bitbarg.com
-🔹 cafearz.com
-🔸 pay98.app
-🔢 Invoice number : %s
-💰 Invoice amount : %s Toman
-📊 Dollar price: %s Toman as of now
-
-Use the button below to pay👇🏻',
                         'cryptoInstruction2' => '
 <b>💲 To top up your wallet balance via cryptocurrency, click the payment button at the end of the message</b>
 
@@ -361,11 +336,6 @@ Use the button below to pay👇🏻',
                         'queueBusy' => 'The number of people in the payment gateway queue is extremely high 📊
 
 ‼️Please use another payment method for now',
-                        'giftDepositPlisio' => '🎁 Dear user, the amount of %s Toman has been deposited into your account as a gift.',
-                        'plisioExpired' => '❌ The transaction below expired due to non-payment. Please do not pay any amount for this transaction
-
-🛒 Order code: %s
-💰 Amount:  %s Toman',
                         'refundCreateFailed' => '💎  Dear user, because the service was not created, an amount of %s Toman was added to your wallet.',
                         'refundRenewFailed' => '💎  Dear user, because the service was not renewed, an amount of %s Toman was added to your wallet.',
                         'transactionCreated' => '✅ Your transaction was created
@@ -697,7 +667,6 @@ You can now use the bot ✔️',
                         'planNotAvailable' => '❌ Renewal with the current plan is not possible. Go through the steps from the beginning and select another plan.',
                         'restartError' => '❌ An error occurred. Perform the renewal steps from the beginning.',
                         'errorSupport' => '❌ An error occurred while renewing the service; contact support',
-                        'genericError' => '❌ An error occurred during renewal. Contact support',
                         'giftCharged' => 'Congratulations 🎉
 📌 As a renewal gift, an amount of %s Toman was credited to your account',
                         'giftChargedFn' => 'Congratulations 🎉
@@ -1069,7 +1038,6 @@ Thank you for using our services.',
                         'deleteRequestRejected' => '❌ Dear user, your deletion request with username %s was not approved.
         
         Reason for non-approval: %s',
-                        'deleteRequestApproved' => '✅ Dear user, your deletion request with username %s was approved.',
                         'deleteRequestApproved2' => '✅ Dear user, your deletion request with username %s was approved.',
                         'servicesFound' => '🛍 {countservice} services found. To view and manage a service, click on one of the services',
                         'infoUnavailable' => '❌ Viewing account information is not possible at the moment',
@@ -1315,7 +1283,6 @@ If you want the user to purchase unlimited, send the number 0',
                         'askMaxDeposit' => '📌 Send the maximum deposit amount',
                         'maxDepositSaved' => '✅ The maximum deposit amount was set.',
                         'askChargeAmount' => '📌 Send the amount you want to charge the user\'s account.',
-                        'addedToUserNotice' => '❌ An amount of %s Toman was added to the user\'s balance.',
                         'resetToZero' => 'The user\'s balance of %s was reset to zero',
                 ],
                 'Channel' => [
@@ -1390,6 +1357,10 @@ Current group: %s',
                         'reasonRejecting' => 'Send the reason for rejecting the payment',
                         'rejected' => '⭕️ The payment was successfully rejected and a message was sent to the user',
                         'reviewedPayment' => '❌ This payment has already been reviewed by another admin',
+                        'askManualAddNote' => '📝 Write a note for the user explaining why this amount was added to their wallet (for example: the receipt amount differed from the invoice). Send a dash (-) for no note.',
+                        'manualAddLog' => 'Receipt amount: %s | manually credited to wallet: %s | note: %s',
+                        'manualAddLogNote' => 'Note from the admin: %s',
+                        'manualNoteDone' => '✅ Done.',
                         'reviewReceiptsFirst' => '⚠️ To approve user requests, first review and approve the purchase or subscription renewal receipts. Then approve the wallet top-up receipt. ',
                         'autoConfirmDesc' => '📌 By activating this feature, during the times when you are not online, the bot automatically approves all card-to-card transactions; then after you come online, you review the receipts, and if a fake receipt was sent, you cancel the transaction',
                         'noPending' => '❌ You have no unapproved payments.',
@@ -1412,6 +1383,31 @@ In this section you can view unapproved payments and approve or reject them.
                         'userExcludeRemoved' => '✅ The user was successfully removed from the list.',
                         'excludeListEmpty' => '❌ There is no user in the list',
                         'excludeListTitle' => 'List of people👇',
+                        'autoWlAdded' => '✅ The user was added to the card-to-card auto-approve whitelist. (The whitelist only matters in "Whitelist only" mode.)',
+                        'autoWlRemoved' => '↩️ The user was removed from the card-to-card auto-approve whitelist.',
+                        'autoModeInfo' => '📌 Current auto-confirm mode: <b>%s</b>
+
+🔹 Everyone except the blacklist: every user\'s receipt is confirmed automatically after the set delay, except blacklisted users.
+🔹 Whitelist only: only whitelisted users\' receipts are confirmed automatically.
+
+⏳ The delay is set in the auto-confirm time setting.
+⚠️ This only works while "confirm receipts without checking" is on.
+
+ℹ️ In whitelist mode, if the list is empty nobody is confirmed automatically.',
+                        'autoModeNameBlack' => 'Everyone except the blacklist',
+                        'autoModeNameWhite' => 'Whitelist only',
+                        'autoModeSwitchToWhite' => '🔁 Switch to: Whitelist only',
+                        'autoModeSwitchToBlack' => '🔁 Switch to: Everyone except the blacklist',
+                        'askWhiteUserId' => 'Send the numeric ID of the user to add to the whitelist.',
+                        'whiteAdded' => '✅ The user was added to the whitelist.',
+                        'whiteAlready' => '⚠️ This user is already on the whitelist.',
+                        'askRemoveWhiteId' => 'Send the numeric ID of the user to remove from the whitelist.',
+                        'whiteRemoved' => '✅ The user was removed from the whitelist.',
+                        'whiteNotIn' => '⚠️ This user is not on the whitelist.',
+                        'whiteListEmpty' => 'The whitelist is empty.',
+                        'whiteListTitle' => '📋 Whitelisted users:',
+                        'autoBlAdded' => '🚫 The user was added to the card-to-card auto-approve blacklist. Their receipts are not approved automatically.',
+                        'autoBlRemoved' => '↩️ The user was removed from the card-to-card auto-approve blacklist.',
                         'approvedByOther' => '✅. The payment was approved by another admin
 👤 User ID: <code>%s</code>
 🛒 Payment tracking code: %s
@@ -1468,6 +1464,11 @@ If you want the time to be unlimited, send the number 0',
                         'askNote2' => ' 🗒 Send the note for the product. This note is shown in the user\'s proforma invoice.',
                         'askNewPrice' => 'Send the new price',
                         'priceUpdated' => '✅ The product price was updated',
+                        'askDeviceLimit' => '👥 Send the user limit for this product: how many devices can connect at the same time. 0 means unlimited.',
+                        'invalidDeviceLimit' => '❌ Send a number from 0 to 1000 (0 = unlimited).',
+                        'deviceLimitUpdated' => '✅ The product user limit was updated. New services and renewals use it.',
+                        'deviceLimitLine' => '👥 User limit: %s',
+                        'deviceLimitUnlimited' => 'Unlimited',
                         'askNewNote' => 'Send the new note',
                         'noteUpdated' => '✅ The product note was updated',
                         'selectNewCategory' => 'Select the new category name',
@@ -1513,6 +1514,15 @@ Number of products sold: %s
                         'saveApi' => '✅ The changes were successfully saved',
                 ],
                 'Status' => [
+                        'sessionTimeoutAsk' => '⏱ Session timeout (minutes)
+
+If a user leaves in the middle of a step (for example a purchase) and comes back after this time, the step starts over. A step that waits for a payment, a receipt or a support message never expires.
+
+Current value: %s minutes
+
+Send the new number (1 to 1440), or 0 to turn the timeout off.',
+                        'sessionTimeoutSaved' => '✅ The session timeout was saved.',
+                        'sessionTimeoutInvalid' => '⭕️ The number must be between 0 and 1440 (0 turns the timeout off).',
                         'Authenticationiran' => '🇮🇷 Verify Iranian number',
                         'Authenticationphone' => '☎️ Phone number verification',
                         'activePanel' => '⭕️ In this section you can turn the panel off or on for sales',
@@ -1656,8 +1666,6 @@ Description:  %s ',
 Status: approved (%s)',
                 ],
                 'agentbot' => [
-                        'askToken' => '📌 Send the token',
-                        'limitReached' => '❌ Currently you are limited to creating only 15 bots for your agents.',
                         'alreadyInstalled' => '❌ This bot is already installed; it cannot be reinstalled.',
                         'intro' => '📌 Through this section you can create a sales bot for your agent so that the agent can sell with their own dedicated bot
 
@@ -1819,7 +1827,6 @@ trojan://xyz',
 Current time: ',
                         'setVolumeRemove' => '📌 Send the number of days after which accounts whose volume has run out should be deleted. The account time is calculated based on the user\'s last connection. This feature is for Marzban and 3x-ui panels
 Current time: ',
-                        'cannotDeleteUnlimited' => '❌ The service cannot be deleted because its volume and time are unlimited. ',
                         'askOnHoldDays' => 'In this section you must set, if the user has not connected to their config after a certain number of days and is in on_hold status, to send the user a message',
                         'askVolumeAlert' => '📌 In this section you can set that if the user\'s volume reaches x, a warning message is sent. Send the volume in GB.',
                         'askLowBalanceAlert' => '📌 When the wallet balance of a user reaches this amount or less, they receive a one-time warning.
@@ -1839,10 +1846,6 @@ Current value: %s Toman',
                         'deleted' => '📌 The selected section was deleted.',
                 ],
                 'gateway' => [
-                        'askMinAmount' => '💵 Send the minimum payable amount for this gateway in Toman.',
-                        'askMaxAmount' => '💵 Send the maximum payable amount for this gateway in Toman.',
-                        'askCashback' => '🎁 Send the cashback percentage for payments with this gateway. Send 0 to disable it.',
-                        'askEducation' => '📚 Send the tutorial text for this gateway.',
                         'detail' => "💳 Gateway: <b>%s</b>\n\nStatus: %s\n\n📌 Tap the buttons to change the status or settings.",
                         'cubepayFeeOn' => "✅ Passing the fee to the customer is <b>on</b>.\n\n💵 Current value: <b>%s</b>\nIt is added to the customer's invoice, while their balance is still topped up with the amount they requested.",
                         'cubepayFeeOff' => "❌ Passing the fee to the customer is <b>off</b>.",
@@ -1850,18 +1853,9 @@ Current value: %s Toman',
                         'cubepayFeeSavedPercent' => "✅ Saved — <b>%s%%</b> percentage fee\n\nExample: a 100,000 toman order becomes <b>%s</b> toman for the customer.",
                         'cubepayFeeSavedFixed' => "✅ Saved — <b>%s toman</b> fixed fee\n\nExample: a 100,000 toman order becomes <b>%s</b> toman for the customer.",
                         'askDailyLimit' => "⏳ Send the daily cap for <b>successful</b> AbanGateway payments.\n\n<b>0</b> means no cap.",
-                        'off' => 'Turned off',
-                        'on' => 'Turned on',
                         'intro' => '📌 From the list below you can manage the gateways.
 
 ⚠️ The Mirza team gives no guarantee for the gateways, and all use and responsibility is on you',
-                        'askPlisioApi' => '⚙️ Please send your Plisio API Key.
-
-🔑 To get your API key, visit the following site:
-plisio.net
-
-📌 Your current key:
-<code>%s</code>',
                         'askNowPaymentsApi' => '⚙️ Please send your NowPayments API Key.
 
 🔑 To get your API key, visit the following site:
@@ -2051,6 +2045,9 @@ The support access level has access to user services and support message reply s
     🔸 The end of the address must not have a /
     🔹 If you enter an IP, it must have http or https',
                         'addedPanel' => 'Congratulations, your panel was successfully added',
+                        'askPanelToken' => '🔑 Now send the API token of your panel.
+
+⚠️ The token is not the panel login password. Create it in the panel settings and send it here.',
                         'changedLimit' => 'The new limit was successfully set',
                         'changedNamePanel' => '✅ The panel name was successfully changed.',
                         'changedPasswordPanel' => '✅ The panel password was successfully changed.',
@@ -2178,6 +2175,9 @@ Copy a subscription link of an active user and send it again.',
                         'askProtocolSetup' => '📌 To set up the inbound and protocol, you must create a config in your panel, activate the protocols and inbounds you want to be active inside the panel, and send the config\'s username',
                         'groupNameSaved' => '✅ The group name was set successfully.',
                         'protocolSaved' => '✅ Your inbounds and protocols were set up successfully.',
+                        'protocolPanelOffline' => '❌ The bot cannot connect to this panel, so protocol and inbound cannot be set right now.
+
+Check and fix the panel address and the login details or token first, then try again.',
                         'askHideUserId' => '📌 Send the numeric ID of the user for this panel.',
                         'hiddenForUser' => '✅ The panel was successfully hidden for the user',
                         'hiddenListEmpty' => '❌ There is no user in the hidden list',
@@ -2401,7 +2401,6 @@ If you used /all when defining the product, you must send /all if you want this 
                         'askAgentVolume' => '📌 Set the minimum price you want the agent to pay per gigabyte of volume',
                         'saved' => '✅ The price was saved successfully.',
                         'askAgentTime' => '📌 Set the minimum price you want the agent to pay per day of time',
-                        'askPaymentCashback2' => '📌 In this section you can set what percentage is credited to the user\'s account as a gift after payment. ( To disable this feature, send zero )',
                         'customServiceIntro' => '📌 Before submitting the information, read the text below. 
 1 - This feature is for the custom service.
 2 - If all your panels have the same price, instead of setting each price individually you can use this feature to set the prices all at once.
@@ -2449,7 +2448,7 @@ Current amount: %s',
                         'aboutBot' => '💎 | Version Bot: %s
 📌 | Version Mini App: 0.1.1
 
-<blockquote>🔹 | This bot is completely free and is developed by the Mirza team</blockquote>
+<blockquote>🔹 | This bot is completely free and is developed by the MirzaBot team</blockquote>
 
 <blockquote>🔹 | Any sale or charging of money for this bot is considered a violation.</blockquote>
 
@@ -2523,6 +2522,9 @@ Node status : %s
                         'panelDown' => '🚨 Dear admin, the panel named <code>%s</code> is not connected.',
                 ],
                 'reportgroup' => [
+                    'xuiMissingInbound' => '⚠️ Deleted inbound on panel "%s"
+
+Inbound(s) %s no longer exist on the panel and were skipped when creating the account (the account is created on the remaining inbounds). Please fix the inbound ids in the panel or product settings.',
                         'newUser' => '🎉 A new user started the bot
  Name: %s
 Username: @%s
@@ -2610,14 +2612,6 @@ User numeric ID: %s
 User username: %s
 Transaction amount in invoice:  %s
 Transaction amount deposited by admin: %s',
-                        'deleteRequestApproved' => '⭕️ An admin approved the user\'s service that had a deletion request
-        
-Information of the approving user: 
-
-🪪 Numeric ID: <code>%s</code>
-💰 Refunded amount: %s Toman
-👤 Username: %s
-        Numeric ID of the cancellation requester: %s',
                         'deleteRequestApproved2' => '⭕️ An admin approved the user\'s service that had a deletion request
         
 Information of the approving user: 
@@ -2811,12 +2805,6 @@ Error creating config from the admin panel
 %s
 Admin ID: %s
 Panel name: %s',
-                        'errorCryptoLink' => '
-                        ⭕️ A user intended to pay with the currency gateway, but creating the payment link encountered an error and no link was given to the user
-✍️ Error reason : %s
-            
-User ID : %s
-User username : @%s',
                         'errorCryptoLink2' => '
                         ⭕️ A user intended to pay with the currency gateway, but creating the payment link encountered an error and no link was given to the user
 ✍️ Error reason : %s
@@ -3168,14 +3156,6 @@ User username : @%s',
 User ID : %s
 Payment method : %s
 User username : @%s',
-                        'newPaymentPlisio' => '💵 New payment
-- 👤 User username : @%s
-- 🆔User numeric ID : %s
-- 💸 Transaction amount %s
-- 🔗 <a href = "%s">Payment link </a>
-- 🔗 <a href = "%s">plisio payment link </a>
-- 📥 Deposited Tron amount. : %s
-- 💳 Payment method :  plisio',
                         'renewed' => '📣 Account renewal details were registered in your bot .
     
 ▫️User numeric ID : <code>%s</code>
@@ -3720,7 +3700,6 @@ After joining, click the check membership button',
  Service information :
 {config}
 🧑‍🦯 You can get the connection method by pressing the button below and selecting your operating system',
-                'nowPayment' => '💰 Crypto Payment with Plisio',
                 'nowPaymentTron' => '💵 Tron crypto deposit',
                 'paymentNotVerify' => 'Rial gateway',
                 'preInvoice' => '📇 Your pro forma invoice:
@@ -3774,6 +3753,12 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'accountCreateLimit' => '🚨 Account creation limit',
                 'activateAccount' => '💡 Turn on account',
                 'activateCard' => '💳 Activate card number',
+                'addAutoWhitelist' => '✅ Add to card-to-card auto-approve whitelist',
+                'autoConfirmModeBtn' => '🔀 Auto-confirm mode',
+                'addWhiteUser' => '✅ Add user to whitelist',
+                'removeWhiteUser' => '❌ Remove user from whitelist',
+                'showWhiteList' => '👁 Show whitelist',
+                'addAutoBlacklist' => '🚫 Add to card-to-card auto-approve blacklist',
                 'activateSalesBot' => '🤖 Activate sales bot',
                 'activateWebPanel' => '✅ Activate web panel',
                 'activeCardUserList' => 'List of users with active card number.',
@@ -3815,7 +3800,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'allUsers' => 'All users',
                 'alreadyReviewed' => 'This request has been reviewed by another admin',
                 'apiIranPay' => 'Rial currency gateway api',
-                'apiPlisio' => '🧩 api plisio',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 App download link',
                 'appDownloadLinkAlt' => '🔗App download link',
@@ -3861,7 +3845,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'feeAmountIranPay2' => '💵 CubePay fee value',
                 'cashbackIranPay3' => '💰 Third Rial currency cashback',
                 'cashbackNowPayment' => '💰 nowpayment cashback',
-                'cashbackPlisio' => '💰 plisio cashback',
                 'cashbackStar' => '💰 Star cashback',
                 'cashbackZarinPal' => '💰 ZarinPal cashback',
                 'category' => 'Category',
@@ -3933,7 +3916,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'deleteProduct' => '❌ Delete product',
                 'deleteSalesBot' => '❌ Delete sales bot',
                 'deleteService' => '❌ Delete service',
-                'deleteServiceAlt' => '❌Delete service',
                 'deleteServiceFull' => '🗑 Completely delete service',
                 'deleteUserAffiliates' => '🔄 Delete user\'s referrals',
                 'diamondPayment' => '💎 Payment',
@@ -3956,7 +3938,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'educationCategory' => '📗Tutorial category',
                 'educationSection' => '📚 Tutorial section',
                 'enableShowCard' => '💰 Activate card number display',
-                'excludeUser' => '➕ Exempt user',
+                'excludeUser' => '➕ Add user to blacklist',
                 'excludeUserAutoConfirm' => '💳 Exempt user from automatic approval',
                 'exclusiveSubLink' => '💎 Dedicated subscription link',
                 'exportActiveCardUsers' => '📄 Export users with active card number',
@@ -4023,7 +4005,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'maxAmountIranPay2' => '⬆️ Maximum CubePay amount',
                 'maxAmountIranPay3' => '⬆️ Maximum third Rial currency amount',
                 'maxAmountNowPayment' => '⬆️ Maximum nowpayment amount',
-                'maxAmountPlisio' => '⬆️ Maximum plisio amount',
                 'maxAmountStar' => '⬆️ Maximum Star amount',
                 'maxAmountZarinPal' => '⬆️ Maximum ZarinPal amount',
                 'maxChargeBalance' => '⬆️ Maximum balance top-up',
@@ -4038,7 +4019,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'minAmountIranPay2' => '⬇️ Minimum CubePay amount',
                 'minAmountIranPay3' => '⬇️ Minimum third Rial currency amount',
                 'minAmountNowPayment' => '⬇️ Minimum nowpayment amount',
-                'minAmountPlisio' => '⬇️ Minimum plisio amount',
                 'minAmountStar' => '⬇️ Minimum Star amount',
                 'minAmountZarinPal' => '⬇️ Minimum ZarinPal amount',
                 'minBulkBalance' => '⬇️ Minimum balance for bulk purchase',
@@ -4057,6 +4037,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'offlineGatewayPv' => '💳 Offline gateway in PV',
                 'operation' => 'Operation',
                 'optimizeBot' => '🗑 Optimize bot',
+                'sessionTimeoutBtn' => '⏱ Session timeout',
                 'paidSendReceipt' => '✅ I have paid | Send receipt.',
                 'panelFeatureStatus' => '⚙️ Panel feature status',
                 'panelName' => '✍️ Panel name',
@@ -4067,6 +4048,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'pendingReceipts' => '💵 Unapproved receipts',
                 'percentage' => 'Percentage',
                 'price' => 'Price',
+                'deviceLimit' => '👥 User limit',
                 'productLocation' => 'Product location',
                 'productName' => 'Product name',
                 'purchase' => 'Purchase',
@@ -4090,7 +4072,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'rejoin' => '📌 Re-membership',
                 'removeFromAffiliate' => '🔄 Remove from referrals',
                 'removeFromHiddenList' => '❌  Remove user from hidden list',
-                'removeUserFromList' => '❌ Remove user from list',
+                'removeUserFromList' => '❌ Remove user from blacklist',
                 'renameNode' => '🗂 Rename node',
                 'renew' => 'Renew',
                 'renewCurrentPlan' => '♻️ Renew current plan',
@@ -4131,7 +4113,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'setEducationIranPay2' => '📚 Set CubePay tutorial',
                 'setEducationIranPay3' => '📚 Set third Rial currency tutorial',
                 'setEducationNowPayment' => '📚 Set nowpayment tutorial',
-                'setEducationPlisio' => '📚 Set plisio tutorial',
                 'setEducationStar' => '📚 Set Star tutorial',
                 'setEducationZarinPal' => '📚 Set ZarinPal tutorial',
                 'setFirstPrize' => '1️⃣ Set first place prize',
@@ -4142,7 +4123,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'setSupportId' => '👤 Set support ID',
                 'setTestAccountLimitAll' => '➕ Test account creation limit for everyone',
                 'setThirdPrize' => '3️⃣ Set third place prize',
-                'settings' => '⚙️ Settings',
                 'settleDebt' => '💎 Settle debt',
                 'lowBalanceAlert' => '💰 Low balance',
                 'shareLink' => '🔗 Share link',
@@ -4157,7 +4137,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'showPanel' => '🖥 Show panel',
                 'showProductPrice' => '💰 Show product price',
                 'showTestAccount' => '🎁 Show test',
-                'showUserList' => '👁 Show people list',
+                'showUserList' => '👁 Show blacklist',
                 'start' => 'Start',
                 'startBtn' => 'Start button',
                 'startGift' => '🎁 Start gift',
@@ -4345,10 +4325,11 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'invoiceAllStatuses' => 'All statuses',
                 'invoiceClearBtn' => 'Clear',
                 'invoiceColDate' => 'Status',
-                'invoiceColPanel' => 'From',
                 'invoiceColPrice' => 'Price',
                 'invoiceColProduct' => 'Product',
-                'invoiceColService' => 'records · page',
+                'pagerRecords' => 'records · page',
+                'pagerUsers' => 'users · page',
+                'pagerOf' => 'of',
                 'invoiceColStatus' => 'Date',
                 'invoiceColTrackingCode' => 'T',
                 'invoiceColUser' => 'User',
@@ -4439,7 +4420,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'paymentAllMethods' => 'Since the start of activity',
                 'paymentAllStatuses' => 'Toman',
                 'paymentClearBtn' => 'Transaction record',
-                'paymentCloseBtn' => 'From',
                 'paymentColAmount' => 'New transaction today',
                 'paymentColAuthority' => 'User',
                 'paymentColDate' => 'Clear',
@@ -4450,7 +4430,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'paymentColUser' => 'Today',
                 'paymentDbErrorTransactions' => 'Database error while reading transactions: ',
                 'paymentDetailAmount' => 'Date',
-                'paymentDetailDate' => 'records · page',
                 'paymentDetailMethod' => 'Status',
                 'paymentDetailStatus' => 'No transaction found',
                 'paymentDetailTrackingCode' => 'T',
@@ -4537,14 +4516,46 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'productThirtyValue' => '۳۰',
                 'productTomanUnit' => 'Cancel',
                 'productUnlimitedLabel' => 'Description',
-                'productLimitIp' => 'Simultaneous IP limit (0 = unlimited; x-ui services)',
+                'productLimitIp' => 'Simultaneous IP/user limit (0 = unlimited; x-ui and Ovira services)',
                 'productVolumeGbSuffix' => 'Volume (GB)',
                 'productZeroValue' => '۰',
                 'productsHeading' => 'Registered product',
                 'productsSubtitle' => 'List of products available for sale and managing them.',
+                'filterPanel' => 'Panel',
+                'filterCategory' => 'Category',
+                'filterAgent' => 'User type',
+                'filterStatus' => 'Status',
+                'filterAll' => 'All',
+                'filterReset' => 'Clear filters',
+                'filterShown' => 'Showing',
+                'bulkSelectedSuffix' => 'products selected',
+                'bulkActionLabel' => 'What do you want to change?',
+                'bulkApplyBtn' => 'Apply to selected products',
+                'bulkClearBtn' => 'Clear selection',
+                'bulkOpPrice' => 'Change price (percent)',
+                'bulkOpCategory' => 'Category',
+                'bulkOpAgent' => 'User type',
+                'bulkOpLocation' => 'Panel',
+                'bulkOpStatus' => 'Sales status',
+                'bulkOpDelete' => 'Delete products',
+                'bulkHintPrice' => 'A positive number raises the price and a negative one lowers it; for example 10 means +10% and -5 means -5%.',
+                'bulkHintDelete' => '⚠️ The selected products will be deleted permanently.',
+                'bulkAllPanels' => 'All panels',
+                'bulkNoCategory' => 'No category',
+                'bulkStatusActive' => 'Active',
+                'bulkStatusDisable' => 'Disabled',
+                'bulkPlaceholderPercent' => 'Percent, e.g. 10 or -5',
+                'bulkErrNone' => 'No product is selected.',
+                'bulkErrAgent' => 'Invalid user type.',
+                'bulkErrPercent' => 'Invalid percent (e.g. 10 or -5).',
+                'bulkErrOp' => 'Invalid action.',
+                'bulkErrPrefix' => 'Error: ',
+                'bulkDone' => 'The action was applied to %d products.',
+                'bulkConfirmApply' => 'Apply this change to {n} products?',
+                'bulkConfirmDelete' => 'Permanently delete {n} products?',
+                'bulkSelectAll' => 'Select all',
                 'productsTitle' => 'Products',
                 'serviceChangeLocationLabel' => 'Change location',
-                'serviceCloseBtn' => 'From',
                 'serviceColAmount' => 'Username',
                 'serviceColDate' => 'Search',
                 'serviceColPanel' => 'Clear',
@@ -4554,7 +4565,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'serviceColType' => 'Done',
                 'serviceColUser' => 'All statuses',
                 'serviceDetailDate' => 'T',
-                'serviceDetailPanel' => 'records · page',
                 'serviceDetailService' => 'Date',
                 'serviceDetailStatus' => 'Status',
                 'serviceDetailTitle' => 'Type',
@@ -4749,7 +4759,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'usersBlockBtn' => 'Block',
                 'usersClearBtn' => 'Username',
                 'usersColActions' => 'All groups',
-                'usersColAffiliateCount' => 'From',
                 'usersColBalance' => 'All statuses',
                 'usersColCustomName' => 'Advanced agent',
                 'usersColGroup' => 'Active',
@@ -4757,7 +4766,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'usersColJoinDate' => 'Regular user',
                 'usersColName' => 'Agent',
                 'usersColPhone' => 'Agent',
-                'usersColReferrer' => 'user · page',
                 'usersColStatus' => 'Blocked',
                 'usersColUsername' => 'Advanced agent',
                 'usersConfirmBlockUser' => 'Block user <?= htmlspecialchars(%s ?: %s) ?>?',
@@ -4791,6 +4799,9 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'resultExpiredText' => "Please create a new order from inside the bot.",
                 'resultNotFoundTitle' => "Transaction not found",
                 'resultNotFoundText' => "The order id is not valid, or it does not belong to this bot.",
+                'resultDeliveryErrorTitle' => "Payment received, service delivery failed",
+                'resultDeliveryErrorText' => "Your payment was received, but the service could not be delivered. Please contact support.",
+                'resultNotConfiguredText' => "The payment gateway is not configured.",
                 'resultOrderLabel' => "Order id",
                 'resultAmountLabel' => "Amount",
                 'resultBackToBot' => "Back to the bot",

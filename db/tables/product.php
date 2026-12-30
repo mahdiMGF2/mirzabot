@@ -7,7 +7,7 @@ return [
         name_product varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
         price_product varchar(2000) NULL,
         Volume_constraint varchar(2000) NULL,
-        Location varchar(200) NULL,
+        Location varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
         Service_time varchar(200) NULL,
         agent varchar(100) NULL,
         note TEXT NULL,
@@ -18,7 +18,8 @@ return [
         category varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
         hide_panel TEXT NOT NULL,
         status_product varchar(20) NOT NULL DEFAULT 'active',
-        display_order INT NOT NULL DEFAULT 0
+        display_order INT NOT NULL DEFAULT 0,
+        limit_ip INT NOT NULL DEFAULT 0
         SQL,
     'columns' => [
         ['code_product', null, 'varchar(50)'],

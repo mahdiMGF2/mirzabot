@@ -193,6 +193,7 @@ return [
                 'invalidVolume' => '流量无效',
         ],
         'users' => [
+            'sessionExpired' => '⏱ 由于长时间未操作，会话已过期。请重新开始。',
                 'Rules' => '✅ 规则已接受。您现在可以使用机器人的服务了。',
                 'SendMessage' => '📩 向用户发送消息',
                 'back' => '您已返回主页！',
@@ -226,23 +227,18 @@ return [
                         'errorLinkPayment' => '❌ 创建支付链接时出错，请联系客服解决。',
                         'errorprice' => '❌ 错误 
 💬 请仅输入数字',
-                        'expired' => '支付链接已过期，无法再处理',
-                        'finished' => '您的支付已成功确认',
                         'insufficientbalance' => '❌ 您的余额不足以购买该服务。
 💸 如需充值，请输入金额（托曼）：
 ✅ 最低金额 %s 托曼，最高金额 %s 托曼',
                         'linkpayments' => '正在创建支付链接……',
                         'notEnoughBalance' => '❌ 您的余额不足，请先充值。',
                         'maxpurchasereached' => '❌ 您已达到购买上限。请先为账户充值，然后再购买新服务或续费现有服务',
-                        'nowpayments' => '❌ 错误 
-    通过此网关支付的最低金额为 1 美元。',
                         'payments' => '支付',
                         'receiptimage' => '🖼 已提交的收据图片',
                         'rejectPay' => '❌ 拒绝支付',
                         'selectPayment' => '💵 请选择您的支付方式',
                         'sendReceipt' => '🚀 您的支付收据已发送。经管理员审核通过后，金额将存入您的钱包',
                         'sendReceiptAndConfig' => '🚀 您的收据已发送，审核后将向您发送服务详情',
-                        'waiting' => '等待支付确认',
                         'zarinpal' => '❌ 错误 
     通过此网关支付的最低金额为 5000 托曼。',
                         'variza' => '❌ 错误 
@@ -260,11 +256,10 @@ return [
                         'deductedNotice2' => '❌ 尊敬的用户，已从您的钱包余额中扣除 %s 托曼。',
                         'addedNotice2' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
                         'addedNotice3' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
-                        'addedNotice4' => '💰尊敬的用户，已向您的余额添加 %s 托曼。',
+                        'manualAddNote' => '📝 管理员备注：%s',
                         'addedNotice5' => '💰尊敬的用户，已向您的余额添加 %s 托曼。',
                         'confirmError' => '❌ 确认过程中发生错误。请重新执行付款步骤',
                         'depositRange' => '❌ 此支付方式的最低存款金额必须为 {mainbalance}，最高为 {maxbalance} 托曼',
-                        'depositRangePlisio' => '❌ 此支付方式的最低存款金额必须为 {mainbalance}，最高为 {maxbalance} 托曼',
                         'cardRetrieveError' => '❌ 检索银行卡时发生内部错误。请稍后再试。',
                         'noActiveCard' => '❌ 未找到此支付方式的有效银行卡。请稍后再试或联系客服。',
                         'receiptCooldown' => '❗ 您在过去 2 分钟内已发送收据。请 2 分钟后再发送新收据。',
@@ -286,26 +281,6 @@ return [
                         'deducted' => '❌ 尊敬的用户，已从您的钱包余额中扣除 %s 托曼。',
                         'lessThanPrice' => '余额少于产品价格',
                         'cardInstruction' => '如需付款，请将金额存入下方卡号',
-                        'cryptoInstruction' => '
-<b>💲 要通过加密货币充值您的钱包余额，请点击消息末尾的付款按钮</b>
-
-⚠️ 注意：付款时间为 30 分钟；30 分钟后交易将被取消
-
-🌐 一些购买加密货币的国内网站 👇
-🔸 nikpardakht.com
-🔹 webpurse.org
-🔸 bitpin.ir
-🔹 sarmayex.com
-🔸 ok-ex.io
-🔹 nobitex.ir
-🔸 bitbarg.com
-🔹 cafearz.com
-🔸 pay98.app
-🔢 发票编号：%s
-💰 发票金额：%s 托曼
-📊 美元价格：截至此刻 %s 托曼
-
-请使用下方按钮付款👇🏻',
                         'cryptoInstruction2' => '
 <b>💲 要通过加密货币充值您的钱包余额，请点击消息末尾的付款按钮</b>
 
@@ -361,11 +336,6 @@ return [
                         'queueBusy' => '支付网关队列中的人数极多 📊
 
 ‼️目前请使用其他支付方式',
-                        'giftDepositPlisio' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
-                        'plisioExpired' => '❌ 以下交易因未付款而过期。请不要为此交易支付任何金额
-
-🛒 订单代码：%s
-💰 金额：%s 托曼',
                         'refundCreateFailed' => '💎  尊敬的用户，由于服务未创建，金额 %s 托曼已添加到您的钱包。',
                         'refundRenewFailed' => '💎  尊敬的用户，由于服务未续费，金额 %s 托曼已添加到您的钱包。',
                         'transactionCreated' => '✅ 您的交易已创建
@@ -697,7 +667,6 @@ https://t.me/%s?start=%s',
                         'planNotAvailable' => '❌ 无法使用当前套餐续费。请从头执行各步骤并选择其他套餐。',
                         'restartError' => '❌ 发生了错误。请从头执行续费步骤。',
                         'errorSupport' => '❌ 续费服务时发生错误；请联系客服',
-                        'genericError' => '❌ 续费过程中发生错误。请联系客服',
                         'giftCharged' => '恭喜 🎉
 📌 作为续费礼品，金额 %s 托曼已充值到您的账户',
                         'giftChargedFn' => '恭喜 🎉
@@ -1069,7 +1038,6 @@ https://t.me/%s?start=%s',
                         'deleteRequestRejected' => '❌ 尊敬的用户，您使用用户名 %s 的删除请求未获批准。
         
         未批准原因：%s',
-                        'deleteRequestApproved' => '✅ 尊敬的用户，您使用用户名 %s 的删除请求已获批准。',
                         'deleteRequestApproved2' => '✅ 尊敬的用户，您使用用户名 %s 的删除请求已获批准。',
                         'servicesFound' => '🛍 找到 {countservice} 个服务。要查看和管理服务，请点击其中一个服务',
                         'infoUnavailable' => '❌ 目前无法查看账户信息',
@@ -1315,7 +1283,6 @@ n2',
                         'askMaxDeposit' => '📌 请发送最高充值金额',
                         'maxDepositSaved' => '✅ 最高充值金额已设置。',
                         'askChargeAmount' => '📌 请发送您要为用户账户充值的金额。',
-                        'addedToUserNotice' => '❌ 已向用户余额添加 %s 托曼。',
                         'resetToZero' => '用户 %s 的余额已重置为零',
                 ],
                 'Channel' => [
@@ -1390,6 +1357,10 @@ n2',
                         'reasonRejecting' => '请发送拒绝该支付的原因',
                         'rejected' => '⭕️ 支付已成功拒绝，并已向用户发送消息',
                         'reviewedPayment' => '❌ 该支付已被其他管理员审核过',
+                        'askManualAddNote' => '📝 请为用户写一条备注，说明为何向其钱包充入这笔金额（例如：收据金额与账单不符）。无需备注请发送短横线（-）。',
+                        'manualAddLog' => '收据金额：%s | 手动充入钱包：%s | 备注：%s',
+                        'manualAddLogNote' => '管理员备注：%s',
+                        'manualNoteDone' => '✅ 已完成。',
                         'reviewReceiptsFirst' => '⚠️ 如需批准用户请求，请先审核并批准购买或续费收据。然后批准钱包充值收据。 ',
                         'autoConfirmDesc' => '📌 激活此功能后，在您不在线的时段，机器人会自动批准所有卡对卡交易；待您上线后，您再审核收据，如果发送的是虚假收据，则取消该交易',
                         'noPending' => '❌ 您没有未批准的付款。',
@@ -1412,6 +1383,31 @@ n2',
                         'userExcludeRemoved' => '✅ 该用户已成功从列表中移除。',
                         'excludeListEmpty' => '❌ 列表中没有用户',
                         'excludeListTitle' => '人员列表👇',
+                        'autoWlAdded' => '✅ 已将用户加入自动确认白名单。（白名单仅在“仅白名单”模式下生效。）',
+                        'autoWlRemoved' => '↩️ 已将用户移出自动确认白名单。',
+                        'autoModeInfo' => '📌 当前自动确认模式：<b>%s</b>
+
+🔹 除黑名单外所有人：所有用户的回执在设定时间后自动确认，黑名单用户除外。
+🔹 仅白名单：只有白名单用户的回执会自动确认。
+
+⏳ 等待时间在自动确认时间设置中配置。
+⚠️ 仅在开启“无需检查直接确认回执”时有效。
+
+ℹ️ 在白名单模式下，如果名单为空，则不会自动确认任何人。',
+                        'autoModeNameBlack' => '除黑名单外所有人',
+                        'autoModeNameWhite' => '仅白名单',
+                        'autoModeSwitchToWhite' => '🔁 切换为：仅白名单',
+                        'autoModeSwitchToBlack' => '🔁 切换为：除黑名单外所有人',
+                        'askWhiteUserId' => '请发送要加入白名单的用户数字ID。',
+                        'whiteAdded' => '✅ 已将用户加入白名单。',
+                        'whiteAlready' => '⚠️ 该用户已在白名单中。',
+                        'askRemoveWhiteId' => '请发送要移出白名单的用户数字ID。',
+                        'whiteRemoved' => '✅ 已将用户移出白名单。',
+                        'whiteNotIn' => '⚠️ 该用户不在白名单中。',
+                        'whiteListEmpty' => '白名单为空。',
+                        'whiteListTitle' => '📋 白名单用户：',
+                        'autoBlAdded' => '🚫 已将用户加入自动确认黑名单，其收据不会自动确认。',
+                        'autoBlRemoved' => '↩️ 已将用户移出自动确认黑名单。',
                         'approvedByOther' => '✅. 该付款已由另一位管理员批准
 👤 用户 ID：<code>%s</code>
 🛒 付款跟踪码：%s
@@ -1468,6 +1464,11 @@ n2',
                         'askNote2' => ' 🗒 请发送该产品的备注。此备注将显示在用户的预开账单中。',
                         'askNewPrice' => '请发送新价格',
                         'priceUpdated' => '✅ 产品价格已更新',
+                        'askDeviceLimit' => '👥 请发送此产品的用户限制：可同时连接的设备数量。0 表示不限。',
+                        'invalidDeviceLimit' => '❌ 请发送 0 到 1000 之间的数字（0 = 不限）。',
+                        'deviceLimitUpdated' => '✅ 产品用户限制已更新。新服务和续费将使用此限制。',
+                        'deviceLimitLine' => '👥 用户限制：%s',
+                        'deviceLimitUnlimited' => '不限',
                         'askNewNote' => '请发送新的备注',
                         'noteUpdated' => '✅ 产品备注已更新',
                         'selectNewCategory' => '请选择新的分类名称',
@@ -1513,6 +1514,15 @@ n2',
                         'saveApi' => '✅ 更改已成功保存',
                 ],
                 'Status' => [
+                        'sessionTimeoutAsk' => '⏱ 会话超时（分钟）
+
+如果用户在某个步骤（例如购买）中途离开并在此时间后返回，该步骤将重新开始。等待付款、收据或支持消息的步骤永远不会过期。
+
+当前值：%s 分钟
+
+请发送新的数字（1 到 1440），或发送 0 关闭超时。',
+                        'sessionTimeoutSaved' => '✅ 会话超时已保存。',
+                        'sessionTimeoutInvalid' => '⭕️ 数字必须在 0 到 1440 之间（0 表示关闭超时）。',
                         'Authenticationiran' => '🇮🇷 验证伊朗号码',
                         'Authenticationphone' => '☎️ 电话号码身份验证',
                         'activePanel' => '⭕️ 在此部分，您可以开启或关闭面板的销售功能',
@@ -1656,8 +1666,6 @@ n2',
 状态：已批准 (%s)',
                 ],
                 'agentbot' => [
-                        'askToken' => '📌 请发送令牌（token）',
-                        'limitReached' => '❌ 目前您仅限为您的代理创建 15 个机器人。',
                         'alreadyInstalled' => '❌ 此机器人已安装；无法重新安装。',
                         'intro' => '📌 通过此部分，您可以为您的代理创建一个销售机器人，使代理能够使用自己的专属机器人进行销售
 
@@ -1819,7 +1827,6 @@ trojan://xyz',
 当前时间： ',
                         'setVolumeRemove' => '📌 请发送在流量用尽后多少天删除账户。账户时间根据用户最后一次连接计算。此功能适用于 Marzban 和 3x-ui 面板
 当前时间： ',
-                        'cannotDeleteUnlimited' => '❌ 由于流量和时间均为无限，无法删除该服务。',
                         'askOnHoldDays' => '在此部分，您必须设置：如果用户在若干天后仍未连接到其配置且处于 on_hold 状态，则向用户发送消息',
                         'askVolumeAlert' => '📌 在此部分，您可以设置：当用户的流量达到 x 时发送警告消息。请以 GB 为单位发送流量。',
                         'askLowBalanceAlert' => '📌 当用户钱包余额达到或低于此金额时，将向其发送一次提醒。
@@ -1839,10 +1846,6 @@ trojan://xyz',
                         'deleted' => '📌 所选部分已删除。',
                 ],
                 'gateway' => [
-                        'askMinAmount' => '💵 请发送此网关的最低支付金额（单位：托曼）。',
-                        'askMaxAmount' => '💵 请发送此网关的最高支付金额（单位：托曼）。',
-                        'askCashback' => '🎁 请发送通过此网关支付后的返现百分比。发送 0 以关闭。',
-                        'askEducation' => '📚 请发送此网关的教程文本。',
                         'detail' => "💳 网关：<b>%s</b>\n\n状态：%s\n\n📌 点击按钮以更改状态或设置。",
                         'cubepayFeeOn' => "✅ 已<b>开启</b>向客户收取手续费。\n\n💵 当前数值：<b>%s</b>\n该数值会加到客户的账单上，但用户余额仍按其请求的金额充值。",
                         'cubepayFeeOff' => "❌ 已<b>关闭</b>向客户收取手续费。",
@@ -1850,18 +1853,9 @@ trojan://xyz',
                         'cubepayFeeSavedPercent' => "✅ 已保存 — <b>%s%%</b> 百分比手续费\n\n示例：100,000 土曼的订单，客户需支付 <b>%s</b> 土曼。",
                         'cubepayFeeSavedFixed' => "✅ 已保存 — <b>%s 土曼</b> 固定手续费\n\n示例：100,000 土曼的订单，客户需支付 <b>%s</b> 土曼。",
                         'askDailyLimit' => "⏳ 请发送 AbanGateway <b>成功</b>支付的每日上限。\n\n<b>0</b> 表示无上限。",
-                        'off' => '已关闭',
-                        'on' => '已开启',
                         'intro' => '📌 在下方列表中，您可以管理网关。
 
 ⚠️ Mirza 团队不对网关提供任何保证，所有使用和责任由您承担',
-                        'askPlisioApi' => '⚙️ 请发送您的 Plisio API 密钥。
-
-🔑 要获取 API 密钥，请访问以下网站：
-plisio.net
-
-📌 您当前的密钥：
-<code>%s</code>',
                         'askNowPaymentsApi' => '⚙️ 请发送您的 NowPayments API 密钥。
 
 🔑 要获取 API 密钥，请访问以下网站：
@@ -2051,6 +2045,9 @@ support 权限级别可访问用户服务和客服消息回复部分',
     🔸 地址末尾不能有 /
     🔹 如果输入 IP，必须带有 http 或 https',
                         'addedPanel' => '恭喜，您的面板已成功添加',
+                        'askPanelToken' => '🔑 现在请发送您面板的 API 令牌（token）。
+
+⚠️ 令牌不是面板的登录密码。请在面板设置中创建令牌并发送到这里。',
                         'changedLimit' => '新限制已成功设置',
                         'changedNamePanel' => '✅ 面板名称已成功更改。',
                         'changedPasswordPanel' => '✅ 面板密码已成功更改。',
@@ -2178,6 +2175,9 @@ support 权限级别可访问用户服务和客服消息回复部分',
                         'askProtocolSetup' => '📌 要设置入站和协议，您必须在面板中创建一个配置，在面板内激活您希望启用的协议和入站，然后发送该配置的用户名',
                         'groupNameSaved' => '✅ 群组名称设置成功。',
                         'protocolSaved' => '✅ 您的入站和协议设置成功。',
+                        'protocolPanelOffline' => '❌ 无法连接到该面板，因此目前无法设置协议和入站。
+
+请先检查并修正面板地址以及登录信息或令牌，然后再试一次。',
                         'askHideUserId' => '📌 请发送此面板用户的数字 ID。',
                         'hiddenForUser' => '✅ 该面板已成功对用户隐藏',
                         'hiddenListEmpty' => '❌ 隐藏列表中没有用户',
@@ -2401,7 +2401,6 @@ f,n.n2',
                         'askAgentVolume' => '📌 请设置您希望代理为每 GB 流量支付的最低价格',
                         'saved' => '✅ 价格保存成功。',
                         'askAgentTime' => '📌 请设置您希望代理为每天时间支付的最低价格',
-                        'askPaymentCashback2' => '📌 在此部分，您可以设置付款后作为礼品充值到用户账户的百分比。（要禁用此功能，请发送零）',
                         'customServiceIntro' => '📌 提交信息前，请阅读以下文本。 
 1 - 此功能用于自定义服务。
 2 - 如果您所有面板价格相同，则无需逐个设置价格，可以使用此功能一次性设置所有价格。
@@ -2449,7 +2448,7 @@ f,n.n2',
                         'aboutBot' => '💎 | Version Bot: %s
 📌 | Version Mini App: 0.1.1
 
-<blockquote>🔹 | 此机器人完全免费，由 Mirza 团队开发</blockquote>
+<blockquote>🔹 | 此机器人完全免费，由 MirzaBot 团队开发</blockquote>
 
 <blockquote>🔹 | 任何对此机器人的出售或收费均视为违规。</blockquote>
 
@@ -2523,6 +2522,9 @@ f,n.n2',
                         'panelDown' => '🚨 尊敬的管理员，名为 <code>%s</code> 的面板未连接。',
                 ],
                 'reportgroup' => [
+                    'xuiMissingInbound' => '⚠️ 面板“%s”上的入站已被删除
+
+入站 %s 在面板上已不存在，创建账户时已跳过（账户将创建在其余入站上）。请在面板或套餐设置中修正入站 ID。',
                         'newUser' => '🎉 一名新用户启动了机器人
  姓名：%s
 用户名：@%s
@@ -2610,14 +2612,6 @@ f,n.n2',
 用户用户名：%s
 发票中的交易金额：%s
 管理员存入的交易金额：%s',
-                        'deleteRequestApproved' => '⭕️ 一位管理员批准了用户提出删除请求的服务
-        
-批准用户的信息： 
-
-🪪 数字 ID：<code>%s</code>
-💰 退款金额：%s 托曼
-👤 用户名：%s
-        取消请求者的数字 ID：%s',
                         'deleteRequestApproved2' => '⭕️ 一位管理员批准了用户提出删除请求的服务
         
 批准用户的信息： 
@@ -2811,12 +2805,6 @@ f,n.n2',
 %s
 管理员 ID：%s
 面板名称：%s',
-                        'errorCryptoLink' => '
-                        ⭕️ 一位用户打算使用货币网关付款，但创建付款链接遇到错误，未向用户提供链接
-✍️ 错误原因：%s
-            
-用户 ID：%s
-用户用户名：@%s',
                         'errorCryptoLink2' => '
                         ⭕️ 一位用户打算使用货币网关付款，但创建付款链接遇到错误，未向用户提供链接
 ✍️ 错误原因：%s
@@ -3168,14 +3156,6 @@ f,n.n2',
 用户 ID：%s
 支付方式：%s
 用户用户名：@%s',
-                        'newPaymentPlisio' => '💵 新付款
-- 👤 用户用户名：@%s
-- 🆔用户数字 ID：%s
-- 💸 交易金额 %s
-- 🔗 <a href = "%s">付款链接 </a>
-- 🔗 <a href = "%s">plisio 付款链接 </a>
-- 📥 已存入的 Tron 金额：%s
-- 💳 支付方式：plisio',
                         'renewed' => '📣 账户续费详情已记录在您的机器人中。
     
 ▫️用户数字 ID：<code>%s</code>
@@ -3720,7 +3700,6 @@ f,n.n2',
  服务信息：
 {config}
 🧑‍🦯 您可以通过按下方按钮并选择您的操作系统来获取连接方法',
-                'nowPayment' => '💰 使用 Plisio 支付加密货币',
                 'nowPaymentTron' => '💵 Tron 加密货币充值',
                 'paymentNotVerify' => '里亚尔网关',
                 'preInvoice' => '📇 您的预开发票：
@@ -3774,6 +3753,12 @@ f,n.n2',
                 'accountCreateLimit' => '🚨 账户创建限制',
                 'activateAccount' => '💡 开启账户',
                 'activateCard' => '💳 激活卡号',
+                'addAutoWhitelist' => '✅ 加入自动确认白名单（银行卡转账）',
+                'autoConfirmModeBtn' => '🔀 自动确认模式',
+                'addWhiteUser' => '✅ 将用户加入白名单',
+                'removeWhiteUser' => '❌ 将用户移出白名单',
+                'showWhiteList' => '👁 查看白名单',
+                'addAutoBlacklist' => '🚫 加入自动确认黑名单（银行卡转账）',
                 'activateSalesBot' => '🤖 激活销售机器人',
                 'activateWebPanel' => '✅ 激活网页面板',
                 'activeCardUserList' => '卡号已激活的用户列表。',
@@ -3815,7 +3800,6 @@ f,n.n2',
                 'allUsers' => '所有用户',
                 'alreadyReviewed' => '此请求已由另一位管理员审核',
                 'apiIranPay' => '里亚尔货币网关 api',
-                'apiPlisio' => '🧩 api plisio',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 应用下载链接',
                 'appDownloadLinkAlt' => '🔗应用下载链接',
@@ -3861,7 +3845,6 @@ f,n.n2',
                 'feeAmountIranPay2' => '💵 CubePay 手续费数值',
                 'cashbackIranPay3' => '💰 第三里亚尔货币返现',
                 'cashbackNowPayment' => '💰 nowpayment 返现',
-                'cashbackPlisio' => '💰 plisio 返现',
                 'cashbackStar' => '💰 Star 返现',
                 'cashbackZarinPal' => '💰 ZarinPal 返现',
                 'category' => '分类',
@@ -3933,7 +3916,6 @@ f,n.n2',
                 'deleteProduct' => '❌ 删除产品',
                 'deleteSalesBot' => '❌ 删除销售机器人',
                 'deleteService' => '❌ 删除服务',
-                'deleteServiceAlt' => '❌删除服务',
                 'deleteServiceFull' => '🗑 彻底删除服务',
                 'deleteUserAffiliates' => '🔄 删除用户的下线',
                 'diamondPayment' => '💎 付款',
@@ -3956,7 +3938,7 @@ f,n.n2',
                 'educationCategory' => '📗教程分类',
                 'educationSection' => '📚 教程部分',
                 'enableShowCard' => '💰 激活卡号显示',
-                'excludeUser' => '➕ 例外用户',
+                'excludeUser' => '➕ 将用户加入黑名单',
                 'excludeUserAutoConfirm' => '💳 将用户从自动批准中排除',
                 'exclusiveSubLink' => '💎 专属订阅链接',
                 'exportActiveCardUsers' => '📄 导出卡号已激活的用户',
@@ -4023,7 +4005,6 @@ f,n.n2',
                 'maxAmountIranPay2' => '⬆️ CubePay 最高金额',
                 'maxAmountIranPay3' => '⬆️ 第三里亚尔货币最高金额',
                 'maxAmountNowPayment' => '⬆️ nowpayment 最高金额',
-                'maxAmountPlisio' => '⬆️ plisio 最高金额',
                 'maxAmountStar' => '⬆️ Star 最高金额',
                 'maxAmountZarinPal' => '⬆️ ZarinPal 最高金额',
                 'maxChargeBalance' => '⬆️ 最高余额充值',
@@ -4038,7 +4019,6 @@ f,n.n2',
                 'minAmountIranPay2' => '⬇️ CubePay 最低金额',
                 'minAmountIranPay3' => '⬇️ 第三里亚尔货币最低金额',
                 'minAmountNowPayment' => '⬇️ nowpayment 最低金额',
-                'minAmountPlisio' => '⬇️ plisio 最低金额',
                 'minAmountStar' => '⬇️ Star 最低金额',
                 'minAmountZarinPal' => '⬇️ ZarinPal 最低金额',
                 'minBulkBalance' => '⬇️ 批量购买最低余额',
@@ -4057,6 +4037,7 @@ f,n.n2',
                 'offlineGatewayPv' => '💳 私聊中的离线网关',
                 'operation' => '操作',
                 'optimizeBot' => '🗑 优化机器人',
+                'sessionTimeoutBtn' => '⏱ 会话超时',
                 'paidSendReceipt' => '✅ 我已付款 | 发送收据。',
                 'panelFeatureStatus' => '⚙️ 面板功能状态',
                 'panelName' => '✍️ 面板名称',
@@ -4067,6 +4048,7 @@ f,n.n2',
                 'pendingReceipts' => '💵 未批准的收据',
                 'percentage' => '百分比',
                 'price' => '价格',
+                'deviceLimit' => '👥 用户限制',
                 'productLocation' => '产品位置',
                 'productName' => '产品名称',
                 'purchase' => '购买',
@@ -4090,7 +4072,7 @@ f,n.n2',
                 'rejoin' => '📌 重新加入',
                 'removeFromAffiliate' => '🔄 从下线中移除',
                 'removeFromHiddenList' => '❌  从隐藏列表中移除用户',
-                'removeUserFromList' => '❌ 从列表中移除用户',
+                'removeUserFromList' => '❌ 将用户移出黑名单',
                 'renameNode' => '🗂 重命名节点',
                 'renew' => '续费',
                 'renewCurrentPlan' => '♻️ 续费当前套餐',
@@ -4131,7 +4113,6 @@ f,n.n2',
                 'setEducationIranPay2' => '📚 设置 CubePay 教程',
                 'setEducationIranPay3' => '📚 设置第三里亚尔货币教程',
                 'setEducationNowPayment' => '📚 设置 nowpayment 教程',
-                'setEducationPlisio' => '📚 设置 plisio 教程',
                 'setEducationStar' => '📚 设置 Star 教程',
                 'setEducationZarinPal' => '📚 设置 ZarinPal 教程',
                 'setFirstPrize' => '1️⃣ 设置第一名奖品',
@@ -4142,7 +4123,6 @@ f,n.n2',
                 'setSupportId' => '👤 设置客服 ID',
                 'setTestAccountLimitAll' => '➕ 所有人的测试账户创建限制',
                 'setThirdPrize' => '3️⃣ 设置第三名奖品',
-                'settings' => '⚙️ 设置',
                 'settleDebt' => '💎 结清欠款',
                 'lowBalanceAlert' => '💰 余额提醒',
                 'shareLink' => '🔗 分享链接',
@@ -4157,7 +4137,7 @@ f,n.n2',
                 'showPanel' => '🖥 显示面板',
                 'showProductPrice' => '💰 显示产品价格',
                 'showTestAccount' => '🎁 显示测试',
-                'showUserList' => '👁 显示人员列表',
+                'showUserList' => '👁 查看黑名单',
                 'start' => '开始',
                 'startBtn' => '开始按钮',
                 'startGift' => '🎁 启动礼品',
@@ -4345,10 +4325,11 @@ f,n.n2',
                 'invoiceAllStatuses' => '所有状态',
                 'invoiceClearBtn' => '清除',
                 'invoiceColDate' => '状态',
-                'invoiceColPanel' => '从',
                 'invoiceColPrice' => '价格',
                 'invoiceColProduct' => '产品',
-                'invoiceColService' => '记录 · 页',
+                'pagerRecords' => '记录 · 页',
+                'pagerUsers' => '用户 · 页',
+                'pagerOf' => '/',
                 'invoiceColStatus' => '日期',
                 'invoiceColTrackingCode' => '托',
                 'invoiceColUser' => '用户',
@@ -4439,7 +4420,6 @@ f,n.n2',
                 'paymentAllMethods' => '自活动开始以来',
                 'paymentAllStatuses' => '托曼',
                 'paymentClearBtn' => '交易记录',
-                'paymentCloseBtn' => '从',
                 'paymentColAmount' => '今日新交易',
                 'paymentColAuthority' => '用户',
                 'paymentColDate' => '清除',
@@ -4450,7 +4430,6 @@ f,n.n2',
                 'paymentColUser' => '今天',
                 'paymentDbErrorTransactions' => '读取交易时数据库错误：',
                 'paymentDetailAmount' => '日期',
-                'paymentDetailDate' => '记录 · 页',
                 'paymentDetailMethod' => '状态',
                 'paymentDetailStatus' => '未找到交易',
                 'paymentDetailTrackingCode' => '托',
@@ -4537,14 +4516,46 @@ f,n.n2',
                 'productThirtyValue' => '۳۰',
                 'productTomanUnit' => '取消',
                 'productUnlimitedLabel' => '说明',
-                'productLimitIp' => '同时在线 IP 限制（0 = 不限；x-ui 服务）',
+                'productLimitIp' => '同时在线 IP/用户限制（0 = 不限；x-ui 和 Ovira 服务）',
                 'productVolumeGbSuffix' => '流量 (GB)',
                 'productZeroValue' => '۰',
                 'productsHeading' => '已登记产品',
                 'productsSubtitle' => '可销售产品及其管理的列表。',
+                'filterPanel' => '面板',
+                'filterCategory' => '分类',
+                'filterAgent' => '用户类型',
+                'filterStatus' => '状态',
+                'filterAll' => '全部',
+                'filterReset' => '清除筛选',
+                'filterShown' => '显示',
+                'bulkSelectedSuffix' => '个产品已选择',
+                'bulkActionLabel' => '您想更改什么？',
+                'bulkApplyBtn' => '应用到所选产品',
+                'bulkClearBtn' => '清除选择',
+                'bulkOpPrice' => '修改价格（百分比）',
+                'bulkOpCategory' => '分类',
+                'bulkOpAgent' => '用户类型',
+                'bulkOpLocation' => '面板',
+                'bulkOpStatus' => '销售状态',
+                'bulkOpDelete' => '删除产品',
+                'bulkHintPrice' => '正数表示涨价，负数表示降价；例如 10 表示 +10%，-5 表示 -5%。',
+                'bulkHintDelete' => '⚠️ 所选产品将被永久删除。',
+                'bulkAllPanels' => '所有面板',
+                'bulkNoCategory' => '无分类',
+                'bulkStatusActive' => '启用',
+                'bulkStatusDisable' => '已禁用',
+                'bulkPlaceholderPercent' => '百分比，例如 10 或 -5',
+                'bulkErrNone' => '未选择任何产品。',
+                'bulkErrAgent' => '用户类型无效。',
+                'bulkErrPercent' => '百分比无效（例如 10 或 -5）。',
+                'bulkErrOp' => '操作无效。',
+                'bulkErrPrefix' => '错误：',
+                'bulkDone' => '已对 %d 个产品执行该操作。',
+                'bulkConfirmApply' => '要将此更改应用到 {n} 个产品吗？',
+                'bulkConfirmDelete' => '要永久删除 {n} 个产品吗？',
+                'bulkSelectAll' => '全选',
                 'productsTitle' => '产品',
                 'serviceChangeLocationLabel' => '更改位置',
-                'serviceCloseBtn' => '从',
                 'serviceColAmount' => '用户名',
                 'serviceColDate' => '搜索',
                 'serviceColPanel' => '清除',
@@ -4554,7 +4565,6 @@ f,n.n2',
                 'serviceColType' => '已完成',
                 'serviceColUser' => '所有状态',
                 'serviceDetailDate' => '托',
-                'serviceDetailPanel' => '记录 · 页',
                 'serviceDetailService' => '日期',
                 'serviceDetailStatus' => '状态',
                 'serviceDetailTitle' => '类型',
@@ -4749,7 +4759,6 @@ f,n.n2',
                 'usersBlockBtn' => '封禁',
                 'usersClearBtn' => '用户名',
                 'usersColActions' => '所有组',
-                'usersColAffiliateCount' => '从',
                 'usersColBalance' => '所有状态',
                 'usersColCustomName' => '高级代理',
                 'usersColGroup' => '活跃',
@@ -4757,7 +4766,6 @@ f,n.n2',
                 'usersColJoinDate' => '普通用户',
                 'usersColName' => '代理',
                 'usersColPhone' => '代理',
-                'usersColReferrer' => '用户 · 页',
                 'usersColStatus' => '已封禁',
                 'usersColUsername' => '高级代理',
                 'usersConfirmBlockUser' => '封禁用户 <?= htmlspecialchars(%s ?: %s) ?>？',
@@ -4791,6 +4799,9 @@ f,n.n2',
                 'resultExpiredText' => "请在机器人中重新创建订单。",
                 'resultNotFoundTitle' => "未找到该交易",
                 'resultNotFoundText' => "订单编号无效，或不属于此机器人。",
+                'resultDeliveryErrorTitle' => "已收到付款，但服务交付失败",
+                'resultDeliveryErrorText' => "已收到您的付款，但无法交付服务。请联系客服。",
+                'resultNotConfiguredText' => "支付网关尚未配置。",
                 'resultOrderLabel' => "订单编号",
                 'resultAmountLabel' => "金额",
                 'resultBackToBot' => "返回机器人",

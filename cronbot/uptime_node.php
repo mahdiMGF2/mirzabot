@@ -15,7 +15,6 @@ $setting = config_all('setting');
 $status_cron = json_decode($setting['cron_status'],true);
 if(!$status_cron['uptime_node'])return;
 $marzbanlist = select("marzban_panel", "*","type" ,"marzban" ,"fetchAll");
-$inbounds = [];
 foreach ($marzbanlist as $location) {
     $Getdnodes = Get_Nodes($location['name_panel']);
     if (!empty($Getdnodes['error']))

@@ -1591,16 +1591,17 @@ function show_menu() {
         _cols 22 " ${C_KEY}[1]${CR} Install" 26 "${C_KEY}[4]${CR} Update PHP${m4}" 32 "${C_KEY}[7]${CR} Migrate Free → Pro ${C_DIM}(Beta)${CR}"
         _cols 22 " ${C_KEY}[2]${CR} Update${m2}" 26 "${C_KEY}[5]${CR} Renew SSL${m5}" 32 "${C_KEY}[8]${CR} Help & parameters"
         _cols 22 " ${C_KEY}[3]${CR} Remove" 26 "${C_KEY}[6]${CR} Backup database" 32 "${C_KEY}[9]${CR} Import database ${C_DIM}(Beta)${CR}"
-        _cols 22 "" 26 "" 32 "${C_KEY}[0]${CR} Exit"
+        _cols 22 "" 26 "${C_KEY}[L]${CR} Live error log" 32 "${C_KEY}[0]${CR} Exit"
     else
         _cols 20 " ${C_KEY}[1]${CR} Install" 20 "${C_KEY}[6]${CR} Backup"
         _cols 20 " ${C_KEY}[2]${CR} Update${m2}" 20 "${C_KEY}[7]${CR} Migrate"
         _cols 20 " ${C_KEY}[3]${CR} Remove" 20 "${C_KEY}[8]${CR} Help"
         _cols 20 " ${C_KEY}[4]${CR} PHP${m4}" 20 "${C_KEY}[9]${CR} Import"
         _cols 20 " ${C_KEY}[5]${CR} SSL${m5}" 20 "${C_KEY}[0]${CR} Exit"
+        _cols 20 " ${C_KEY}[L]${CR} Logs" 20 ""
     fi
     _rule
-    printf " ${C_PROMPT}❯${CR} Select ${C_DIM}[0-9]${CR}: "
+    printf " ${C_PROMPT}❯${CR} Select ${C_DIM}[0-9, L]${CR}: "
     read -r option || exit 0
     case $option in
         1) install_bot ;;
@@ -1612,10 +1613,33 @@ function show_menu() {
         7) migrate_to_pro ;;
         8) show_help_screen ;;
         9) import_bot ;;
+        l|L) show_live_logs ;;
         0) echo -e "\n${C_OK}Exiting...${CR}"; exit 0 ;;
         *) echo -e "\n${C_BAD}Invalid option. Please try again.${CR}"; sleep 1; continue ;;
     esac
     done
+}
+
+function show_live_logs() {
+    clear
+    banner "Live error log" "${C_DIM}mirza logs${CR}"
+    local files=()
+    if [ -d "$BOT_DIR_DEFAULT" ]; then
+        mapfile -t files < <(find "$BOT_DIR_DEFAULT" -type f -name error_log -not -path "*/vendor/*" 2>/dev/null)
+    fi
+    [ -f /var/log/apache2/error.log ] && files+=(/var/log/apache2/error.log)
+    if [ ${#files[@]} -eq 0 ]; then
+        printf " ${C_WARN}●${CR} No error log found in %s\n" "$BOT_DIR_DEFAULT"
+    else
+        printf " ${C_DIM}Watching %d file(s). Press Ctrl+C to stop.${CR}\n\n" "${#files[@]}"
+        trap ':' INT
+        tail -n 20 -F "${files[@]}"
+        trap - INT
+    fi
+    echo ""
+    printf " ${C_PROMPT}❯${CR} Press Enter to return to the menu... "
+    read -r _
+    show_menu
 }
 
 function update_php() {
@@ -1641,6 +1665,7 @@ function show_help_screen() {
     _kv "renew" "${C_DIM}Renew the bot domain SSL certificate${CR}"
     _kv "backup" "${C_DIM}Backup database & send to Telegram${CR}"
     _kv "import" "${C_DIM}Import database from SQL file (Beta)${CR}"
+    _kv "logs" "${C_DIM}Show the bot error log live (Ctrl+C to stop)${CR}"
     _kv "update-php" "${C_DIM}Upgrade PHP to ${PHP_MIN_VERSION}+ and reconfigure Apache${CR}"
     _kv "menu" "${C_DIM}Open this interactive panel (default)${CR}"
 
@@ -3275,6 +3300,7 @@ print_usage() {
     renew              Renew the bot domain SSL certificate
     backup             Backup database & send to Telegram
     import             Import database from SQL file (Beta)
+    logs               Show the bot error log live (Ctrl+C to stop)
     update-php         Upgrade PHP to the required version (${PHP_MIN_VERSION}+)
     menu               Show interactive menu (default)
 
@@ -3301,7 +3327,7 @@ process_arguments() {
     local cmd="menu"
     # First non-flag token is the command
     case "$1" in
-        install|update|remove|migrate|renew|backup|import|update-php|menu) cmd="$1"; shift ;;
+        install|update|remove|migrate|renew|backup|import|update-php|logs|menu) cmd="$1"; shift ;;
         -h|--help) print_usage; exit 0 ;;
         "") cmd="menu" ;;
         --*) cmd="menu" ;;            # only flags given -> menu, but still parse flags
@@ -3332,6 +3358,7 @@ process_arguments() {
         backup)  backup_bot ;;
         import)  import_bot ;;
         update-php) update_php ;;
+        logs)    show_live_logs ;;
         menu|*)  show_menu ;;
     esac
 }
