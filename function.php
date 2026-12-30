@@ -3178,9 +3178,11 @@ function idle_notice_due(string $key, int $usedBytes, ?int $idleSinceTs = null):
         $start = $idleSinceTs ? min($idleSinceTs, $now) : $now;
         $pdo->prepare("INSERT INTO idle_notice_state (item_key,last_bytes,changed_at) VALUES (?,?,?)")->execute([$key, $usedBytes, $start]);
         $row = ['last_bytes' => $usedBytes, 'changed_at' => $start, 'notice_at' => 0, 'notice_count' => 0];
-    } elseif ($usedBytes != (int) $row['last_bytes']) {
+    } elseif ($usedBytes > 0 && $usedBytes != (int) $row['last_bytes']) {
         $pdo->prepare("UPDATE idle_notice_state SET last_bytes = ?, changed_at = ?, notice_at = 0, notice_count = 0 WHERE item_key = ?")->execute([$usedBytes, $now, $key]);
         return null;
+    } elseif ($usedBytes != (int) $row['last_bytes']) {
+        $pdo->prepare("UPDATE idle_notice_state SET last_bytes = ? WHERE item_key = ?")->execute([$usedBytes, $key]);
     }
     $changedAt = $idleSinceTs !== null ? max((int) $row['changed_at'], min($idleSinceTs, $now)) : (int) $row['changed_at'];
     if ((int) $row['notice_count'] > 0 && $changedAt > (int) $row['notice_at']) {
@@ -3205,13 +3207,19 @@ function idle_notice_mark_sent(string $key): void
     $pdo->prepare("UPDATE idle_notice_state SET notice_at = ?, notice_count = notice_count + 1 WHERE item_key = ?")->execute([time(), $key]);
 }
 
-function idle_notice_text(array $lang, string $serviceName, int $idleDays): string
+function idle_notice_restart(string $key, int $usedBytes): void
+{
+    global $pdo;
+    $pdo->prepare("REPLACE INTO idle_notice_state (item_key,last_bytes,changed_at) VALUES (?,?,?)")->execute([$key, $usedBytes, time()]);
+}
+
+function idle_notice_text(array $lang, string $serviceName, int $idleDays, bool $withSupport): string
 {
     $setting = config_all('setting');
     $n = $lang['users']['notify'];
     $text = sprintf($n['idleNotice'], $serviceName, $idleDays);
     $support = trim((string) ($setting['id_support'] ?? ''));
-    if ($support !== '') {
+    if ($withSupport && $support !== '') {
         $text .= sprintf($n['idleNoticeSupport'], '@' . ltrim($support, '@'));
     }
     return $text . $n['idleNoticeNote'];

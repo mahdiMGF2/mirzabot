@@ -274,9 +274,15 @@ class ServiceMonitor
 
     private function checkIdle($invoice, $user, $userData, $username)
     {
-        if (($userData['status'] ?? '') != 'active')
+        if (intval($user['status_cron'] ?? 1) == 0)
             return;
         $key = 'inv:' . $invoice['id_invoice'];
+        if (($userData['status'] ?? '') != 'active' || (!empty($userData['expire']) && $userData['expire'] < time())) {
+            idle_notice_restart($key, (int) ($userData['used_traffic'] ?? 0));
+            return;
+        }
+        if (!isset($userData['used_traffic']))
+            return;
         $online = $userData['online_at'] ?? null;
         $onlineTs = null;
         if ($online === 'online') {
@@ -285,12 +291,16 @@ class ServiceMonitor
             $parsed = strtotime(str_replace('/', '-', $online));
             $onlineTs = $parsed !== false ? min($parsed, time()) : null;
         }
-        $idleDays = idle_notice_due($key, (int) ($userData['used_traffic'] ?? 0), $onlineTs);
+        $idleDays = idle_notice_due($key, (int) $userData['used_traffic'], $onlineTs);
         if ($idleDays === null || $this->idleSent >= self::IDLE_MAX_PER_RUN)
             return;
-        $message = idle_notice_text($this->textBotLang, $username, $idleDays);
-        $this->send_notifactions($invoice, $user, $message, false, $invoice['bottype']);
-        idle_notice_mark_sent($key);
+        $message = idle_notice_text($this->textBotLang, $username, $idleDays, empty($invoice['bottype']));
+        $result = $this->send_notifactions($invoice, $user, $message, false, $invoice['bottype']);
+        $delivered = !empty($result['ok']);
+        if ($delivered || in_array($result['error_code'] ?? 0, [400, 403]))
+            idle_notice_mark_sent($key);
+        if (!$delivered)
+            return;
         $this->idleSent++;
         $who = !empty($user['username']) && $user['username'] != 'none' ? '@' . $user['username'] : '';
         $this->idleLines[] = '• <code>' . htmlspecialchars((string) $username) . '</code> | ' . ($user['id'] ?? '') . ($who !== '' ? ' ' . htmlspecialchars($who) : '') . ' | ' . $idleDays . 'd';
@@ -305,7 +315,7 @@ class ServiceMonitor
             return;
         $keyboard = $this->createExtendServiceKeyboard($invoice['id_invoice']);
         $keyboard = $keyboard_active ? $keyboard : null;
-        sendmessage($invoice['id_user'], $message, $keyboard, 'HTML', $bot_token);
+        return sendmessage($invoice['id_user'], $message, $keyboard, 'HTML', $bot_token);
     }
 
     public function createExtendServiceKeyboard($invoiceId)
