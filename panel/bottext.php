@@ -137,7 +137,7 @@ include __DIR__ . '/inc/layout_head.php';
                                 <span class="tag tag-warn"><?= $textbotlang['panel']['bottextChangedLabel'] ?></span>
                             <?php endif; ?>
                         </label>
-                        <textarea name="texts[<?= htmlspecialchars($key) ?>]" class="textarea" dir="auto" rows="<?= min(8, substr_count($current, "\n") + 1) ?>">
+                        <textarea name="texts[<?= htmlspecialchars($key) ?>]" class="textarea" dir="<?= $lang === 'fa' ? 'rtl' : 'ltr' ?>" rows="<?= min(8, substr_count($current, "\n") + 1) ?>">
 <?= htmlspecialchars($current) ?></textarea>
                         <?php if (isset($overrides[$key])): ?>
                             <div class="field-hint" style="display:flex;align-items:flex-start;gap:8px">

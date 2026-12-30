@@ -1479,7 +1479,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         ]
     ]);
     $dataoutput = $ManagePanel->Change_status($nameloc['username'], $nameloc['Service_location']);
-    if ($dataoutput['status'] == "Unsuccessful") {
+    if (!is_array($dataoutput) || $dataoutput['status'] == "Unsuccessful") {
         Editmessagetext($from_id, $message_id, $textbotlang['users']['status']['notchanged'], $bakinfos);
         return;
     }
@@ -2019,12 +2019,13 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         "oldvolume" => $DataUserOut['data_limit'],
         "oldtime" => $DataUserOut['expire'],
         'code_product' => $prodcut['code_product'],
-        'id_order' => $randomString
+        'id_order' => $randomString,
+        'discount_code' => $discountApplied
     ));
     $type = "extend_user";
     $status = "paid";
     $extend_json = json_encode($extend);
-    $stmt->execute([$from_id, $nameloc['username'], $value, $type, $dateacc, $prodcut['price_product'], $extend_json, $status]);
+    $stmt->execute([$from_id, $nameloc['username'], $value, $type, $dateacc, $pricelastextend + $cashbackextend, $extend_json, $status]);
     update("invoice", "Status", "active", "id_invoice", $id_invoice);
     if (intval($setting['scorestatus']) == 1 and !in_array($from_id, $admin_ids)) {
         sendmessage($from_id, $textbotlang['users']['affiliates']['pointsEarned2Alt'], null, 'html');

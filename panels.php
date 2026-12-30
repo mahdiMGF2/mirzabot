@@ -156,7 +156,7 @@ class ManagePanel
             return $result;
         }
 
-        return $Output;
+        return null;
     }
     function ResetUserDataUsage($username, $name_panel)
     {
@@ -267,14 +267,10 @@ class ManagePanel
         if ($driver !== null && ($result = $driver->extendService(get_defined_vars())) !== BasePanelDriver::UNSUPPORTED) {
             return $result;
         }
-        $extend = $this->Modifyuser($username, $panel['name_panel'], $data);
-        if ($extend['status'] == false) {
-            return array(
-                'status' => false,
-                'msg' => $extend['msg']
-            );
-        }
-        return $extend;
+        return array(
+            'status' => false,
+            'msg' => 'not supported by this panel'
+        );
     }
     function extra_volume($username_account, $code_panel, $limit_volume_new)
     {
@@ -312,14 +308,10 @@ class ManagePanel
         if ($driver !== null && ($result = $driver->extraVolume(get_defined_vars())) !== BasePanelDriver::UNSUPPORTED) {
             return $result;
         }
-        $extra_volume = $this->Modifyuser($username_account, $panel['name_panel'], $data);
-        if ($extra_volume['status'] == false) {
-            return array(
-                'status' => false,
-                'msg' => $extra_volume['msg']
-            );
-        }
-        return $extra_volume;
+        return array(
+            'status' => false,
+            'msg' => 'not supported by this panel'
+        );
     }
     function extra_time($username_account, $code_panel, $limit_time_new)
     {
@@ -358,13 +350,9 @@ class ManagePanel
         if ($driver !== null && ($result = $driver->extraTime(get_defined_vars())) !== BasePanelDriver::UNSUPPORTED) {
             return $result;
         }
-        $extra_time = $this->Modifyuser($username_account, $panel['name_panel'], $data);
-        if ($extra_time['status'] == false) {
-            return array(
-                'status' => false,
-                'msg' => $extra_time['msg']
-            );
-        }
-        return $extra_time;
+        return array(
+            'status' => false,
+            'msg' => 'not supported by this panel'
+        );
     }
 }
