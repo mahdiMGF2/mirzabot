@@ -2283,6 +2283,16 @@ function createInvoiceiranpay1($amount, $id_invoice)
     $response = curl_exec($curl);
     return json_decode($response, true);
 }
+function telegram_user_display_name(array $user): string
+{
+    $username = (string) ($user['username'] ?? '');
+    if (!in_array($username, ['', 'none', 'NOT_USERNAME'], true)) {
+        return '@' . $username;
+    }
+    $name = trim((string) ($user['first_name'] ?? ''));
+    return $name !== '' ? $name : (string) $user['id'];
+}
+
 function sanitizeUserName($userName)
 {
     $forbiddenCharacters = [
