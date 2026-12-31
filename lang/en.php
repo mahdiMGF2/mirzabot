@@ -1693,6 +1693,13 @@ Send the new number (1 to 1440), or 0 to turn the timeout off.',
                         'invalidCount' => '❌ You can send a minimum of 1 and a maximum of 10.',
                         'askVolume' => '📌 Send the account\'s data volume. The volume is in gigabytes.',
                         'askTime' => '📌 Send the service duration; the time is in days.',
+                        'manualModeBtn' => '✍️ Manual username, volume and duration (no charge)',
+                        'pickPlan' => '📌 Select a plan to create the service.
+
+💰 User wallet balance: %s Toman
+You can charge the user’s wallet or create the service without a charge.',
+                        'noPlan' => 'No active plan is available on this panel for the user. Wallet balance: %s Toman',
+                        'planChanged' => '❌ The plan details or price changed. Select the plan again.',
                         'customPlan' => 'Custom plan',
                         'selectPanel' => '📌 Select from the list below which panel the order should be created on',
                         'panelSelected' => '✅ Panel selected successfully',

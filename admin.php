@@ -1898,7 +1898,7 @@ elseif ($datain == "systemsms") {
             [['text' => $textbotlang['keyboard']['addAutoBlacklist'], 'callback_data' => "autobl_" . $id_user]],
             [['text' => $textbotlang['keyboard']['authenticateUser'], 'callback_data' => "verify_" . $id_user], ['text' => $textbotlang['keyboard']['unauthUser'], 'callback_data' => "unverify-" . $id_user]],
             [['text' => $textbotlang['keyboard']['deactivateCard'], 'callback_data' => "carduserhide-" . $id_user]],
-            [['text' => $textbotlang['keyboard']['addOrder'], 'callback_data' => "addordermanualـ" . $id_user], ['text' => $textbotlang['keyboard']['testAccountLimit'], 'callback_data' => "limitusertest_" . $id_user]],
+            [['text' => $textbotlang['keyboard']['addOrder'], 'callback_data' => "admincreate_" . $id_user], ['text' => $textbotlang['keyboard']['testAccountLimit'], 'callback_data' => "limitusertest_" . $id_user]],
             [['text' => $textbotlang['Admin']['manageUser']['viewPaymentUser'], 'callback_data' => "viewpaymentuser_" . $id_user], ['text' => $textbotlang['keyboard']['transferAccount'], 'callback_data' => "transferaccount_" . $id_user]],
             [['text' => $textbotlang['keyboard']['deactivateAccount'], 'callback_data' => "disableconfig-" . $id_user], ['text' => $textbotlang['keyboard']['activateAccount'], 'callback_data' => "activeconfig-" . $id_user]],
             [['text' => $textbotlang['keyboard']['verifyChannelMembership'], 'callback_data' => "confirmchannel-" . $id_user], ['text' => $textbotlang['keyboard']['zeroBalance'], 'callback_data' => "zerobalance-" . $id_user]],
@@ -4151,139 +4151,240 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     update("admin", "username", $from_id, "id_admin", $from_id);
     update("admin", "password", password_hash($randomString, PASSWORD_BCRYPT, ['cost' => 12]), "id_admin", $from_id);
     sendmessage($from_id, sprintf($textbotlang['Admin']['webpanel']['activated'], $domainhosts, $from_id, $randomString), null, 'HTML');
-} elseif (preg_match('/addordermanualـ(\w+)/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
+} elseif (preg_match('/^admincreate_(\d+)$/', $datain, $dataget) && $adminrulecheck['rule'] === "administrator") {
     $iduser = $dataget[1];
+    if (!rowExists("user", "id", $iduser)) {
+        sendmessage($from_id, $textbotlang['Admin']['notUser'], null, 'HTML');
+        return;
+    }
+    $token = bin2hex(random_bytes(6));
     update("user", "Processing_value", $iduser, "id", $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepTwo'], $backadmin, 'HTML');
-    step('getusernameconfig', $from_id);
-} elseif ($user['step'] == "getusernameconfig") {
-    $text = strtolower($text);
-    if (!preg_match('/^\w{3,32}$/', $text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidUsername'], $backuser, 'html');
+    update("user", "Processing_value_four", $token, "id", $from_id);
+    step('admincreate_panel', $from_id);
+    $rows = [];
+    foreach ($pdo->query("SELECT id, name_panel FROM marzban_panel ORDER BY display_order, id LIMIT 99") as $panel) {
+        $rows[] = [['text' => $panel['name_panel'], 'callback_data' => "acpanel_{$token}_{$panel['id']}"]];
+    }
+    $rows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "manageuser_" . $iduser]];
+    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepThree'], json_encode(['inline_keyboard' => $rows]), 'HTML');
+} elseif ($adminrulecheck['rule'] === "administrator" && $user['step'] === 'admincreate_panel' && preg_match('/^acpanel_([a-f0-9]{12})_(\d+)$/', $datain, $dataget) && $dataget[1] === $user['Processing_value_four']) {
+    $panel = select("marzban_panel", "*", "id", $dataget[2], "select");
+    $owner = select("user", "*", "id", $user['Processing_value'], "select");
+    if (!is_array($panel) || !is_array($owner)) {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'HTML');
         return;
     }
-    $stmtDup = $pdo->prepare("SELECT 1 FROM invoice WHERE BINARY username = ? LIMIT 1");
-    $stmtDup->execute([$text]);
-    if ($stmtDup->fetchColumn() !== false) {
-        sendmessage($from_id, $textbotlang['Admin']['addorder']['usernameExists'], null, 'HTML');
-        return;
-    }
-    update("user", "Processing_value_one", $text, "id", $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepThree'], $json_list_marzban_panel, 'HTML');
-    step('getnamepanelconfig', $from_id);
-} elseif ($user['step'] == "getnamepanelconfig") {
-    if (!is_array(select("marzban_panel", "*", "name_panel", $text, "select"))) {
-        sendmessage($from_id, $textbotlang['users']['status']['error'], $json_list_marzban_panel, 'HTML');
-        return;
-    }
-    update("user", "Processing_value_tow", $text, "id", $from_id);
-    $stmtPanelProducts = $pdo->prepare("SELECT name_product, hide_panel FROM product WHERE (Location = :location OR Location = '/all') AND status_product != 'disable' ORDER BY display_order, id");
-    $stmtPanelProducts->execute([':location' => $text]);
-    $panelProductKeyboard = ['keyboard' => [[['text' => $textbotlang['Admin']['backAdminBtn']]]], 'resize_keyboard' => true];
-    $offeredProducts = [];
-    foreach ($stmtPanelProducts->fetchAll(PDO::FETCH_ASSOC) as $panelProductRow) {
-        $hiddenOn = json_decode((string) $panelProductRow['hide_panel'], true);
-        if (is_array($hiddenOn) && in_array($text, $hiddenOn)) {
+    $token = $dataget[1];
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :location OR Location = '/all') AND agent = :agent AND status_product != 'disable' ORDER BY display_order, id");
+    $stmt->execute([':location' => $panel['name_panel'], ':agent' => $owner['agent']]);
+    $rows = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $product) {
+        $hiddenOn = json_decode((string) $product['hide_panel'], true);
+        if (is_array($hiddenOn) && in_array($panel['name_panel'], $hiddenOn, true)) {
             continue;
         }
-        if (!isset($offeredProducts[$panelProductRow['name_product']])) {
-            $offeredProducts[$panelProductRow['name_product']] = true;
-            $panelProductKeyboard['keyboard'][] = [['text' => $panelProductRow['name_product']]];
-        }
+        $label = $product['name_product'] . ' - ' . number_format(admin_order_price($owner, $product)) . $textbotlang['common']['labels']['tomanUnit'];
+        $rows[] = [['text' => $label, 'callback_data' => "acplan_{$token}_{$product['id']}"]];
     }
-    if (empty($offeredProducts)) {
-        sendmessage($from_id, $textbotlang['Admin']['addorder']['noProductForPanel'], $json_list_marzban_panel, 'HTML');
+    $rows = array_slice($rows, 0, 98);
+    $intro = sprintf($textbotlang['Admin']['addorder'][$rows ? 'pickPlan' : 'noPlan'], number_format($owner['Balance']));
+    $rows[] = [['text' => $textbotlang['Admin']['addorder']['manualModeBtn'], 'callback_data' => 'acmanual_' . $token]];
+    $rows[] = [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => "admincreate_" . $owner['id']]];
+    update("user", "Processing_value_tow", $panel['name_panel'], "id", $from_id);
+    step('admincreate_plan', $from_id);
+    Editmessagetext($from_id, $message_id, $intro, json_encode(['inline_keyboard' => $rows]));
+} elseif ($adminrulecheck['rule'] === "administrator" && $user['step'] === 'admincreate_plan' && $datain === 'acmanual_' . $user['Processing_value_four']) {
+    step('admincreate_username', $from_id);
+    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepTwo'], $backadmin, 'HTML');
+} elseif ($adminrulecheck['rule'] === "administrator" && $user['step'] === 'admincreate_username' && empty($datain)) {
+    $name = strtolower(trim($text));
+    if (!preg_match('/^\w{3,32}$/', $name)) {
+        sendmessage($from_id, $textbotlang['common']['invalidUsername'], $backadmin, 'HTML');
         return;
     }
-    sendmessage($from_id, $textbotlang['Admin']['addorder']['stepFour'], json_encode($panelProductKeyboard), 'HTML');
-    step('stependforaddorder', $from_id);
-} elseif ($user['step'] == "stependforaddorder") {
-    $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') AND status_product != 'disable' LIMIT 1");
-    $stmt->execute([':name_product' => $text, ':location' => $user['Processing_value_tow']]);
-    $info_product = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($info_product != false && in_array($user['Processing_value_tow'], json_decode((string) $info_product['hide_panel'], true) ?: [])) {
-        $info_product = false;
+    if (admin_order_username_taken($ManagePanel, $user['Processing_value_tow'], $name)) {
+        sendmessage($from_id, $textbotlang['Admin']['addorder']['usernameExists'], $backadmin, 'HTML');
+        return;
     }
-    $marzban_list_get = select("marzban_panel", "*", "name_panel", $user['Processing_value_tow'], "select");
+    update("user", "Processing_value_one", $name, "id", $from_id);
+    step('admincreate_manual_volume', $from_id);
+    sendmessage($from_id, $textbotlang['Admin']['addorder']['askVolume'], $backadmin, 'HTML');
+} elseif ($adminrulecheck['rule'] === "administrator" && $user['step'] === "admincreate_manual_volume" && empty($datain)) {
+    if (!ctype_digit($text) || (int) $text > intdiv(PHP_INT_MAX, 1024 ** 3)) {
+        sendmessage($from_id, $textbotlang['common']['invalidVolume'], $backadmin, 'HTML');
+        return;
+    }
+    update("user", "Processing_value_four", $text, "id", $from_id);
+    sendmessage($from_id, $textbotlang['Admin']['addorder']['askTime'], $backadmin, 'HTML');
+    step('admincreate_manual_time', $from_id);
+} elseif ($adminrulecheck['rule'] === "administrator" && $user['step'] === "admincreate_manual_time" && empty($datain)) {
+    if (!ctype_digit($text) || (int) $text > intdiv(PHP_INT_MAX - time(), 86400)) {
+        sendmessage($from_id, $textbotlang['common']['invalidTime'], $backadmin, 'HTML');
+        return;
+    }
     $owner = select("user", "*", "id", $user['Processing_value'], "select");
-    if ($marzban_list_get == false || !is_array($owner)) {
+    $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value_tow'], "select");
+    if (!is_array($owner) || !is_array($panel)) {
         sendmessage($from_id, $textbotlang['users']['status']['error'], $keyboardadmin, 'HTML');
-        step("home", $from_id);
+        step('home', $from_id);
         return;
     }
-    if ($info_product == false) {
-        $productElsewhere = $pdo->prepare("SELECT 1 FROM product WHERE name_product = ? LIMIT 1");
-        $productElsewhere->execute([$text]);
-        sendmessage($from_id, $textbotlang['Admin']['addorder'][$productElsewhere->fetchColumn() !== false ? 'productNotForPanel' : 'productNotFound'], null, 'HTML');
+    $payload = [
+        'mode' => 'manual',
+        'code_product' => 'customvolume',
+        'name_product' => $textbotlang['Admin']['addorder']['customPlan'],
+        'token' => bin2hex(random_bytes(6)),
+        'Volume_constraint' => (int) $user['Processing_value_four'],
+        'Service_time' => (int) $text,
+        'price_product' => 0,
+    ];
+    update("user", "Processing_value_four", json_encode($payload, JSON_UNESCAPED_UNICODE), "id", $from_id);
+    $orderDays = $payload['Service_time'] === 0 ? $textbotlang['users']['status']['unlimited'] : $payload['Service_time'];
+    $orderGb = $payload['Volume_constraint'] === 0 ? $textbotlang['users']['status']['unlimited'] : $payload['Volume_constraint'];
+    $confirmText = sprintf($textbotlang['Admin']['addorder']['orderConfirm'], $owner['id'], htmlspecialchars($user['Processing_value_one']), htmlspecialchars($panel['name_panel']), htmlspecialchars($payload['name_product']), $orderDays, $orderGb, number_format(0), number_format($owner['Balance']));
+    sendmessage($from_id, $confirmText, json_encode([
+        'inline_keyboard' => [
+            [['text' => $textbotlang['Admin']['addorder']['orderFreeBtn'], 'callback_data' => 'addorderfree_' . $payload['token']]],
+            [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => 'admincreate_' . $owner['id']]],
+        ]
+    ], JSON_UNESCAPED_UNICODE), 'HTML');
+    step('confirmaddorder', $from_id);
+} elseif ($adminrulecheck['rule'] === "administrator" && $user['step'] === 'admincreate_plan' && preg_match('/^acplan_([a-f0-9]{12})_(\d+)$/', $datain, $dataget) && $dataget[1] === $user['Processing_value_four']) {
+    $owner = select("user", "*", "id", $user['Processing_value'], "select");
+    $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value_tow'], "select");
+    if (!is_array($owner) || !is_array($panel)) {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'HTML');
         return;
     }
-    update("user", "Processing_value_four", $info_product['name_product'], "id", $from_id);
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE id = :id AND (Location = :location OR Location = '/all') AND agent = :agent AND status_product != 'disable'");
+    $stmt->execute([':id' => $dataget[2], ':location' => $panel['name_panel'], ':agent' => $owner['agent']]);
+    $info_product = $stmt->fetch(PDO::FETCH_ASSOC);
+    $hiddenOn = json_decode((string) ($info_product['hide_panel'] ?? ''), true);
+    if (!$info_product || (is_array($hiddenOn) && in_array($panel['name_panel'], $hiddenOn, true))) {
+        sendmessage($from_id, $textbotlang['Admin']['addorder']['productNotForPanel'], null, 'HTML');
+        return;
+    }
+    $seed = bin2hex(random_bytes(4));
+    $base = in_array($owner['username'], ['none', 'NOT_USERNAME', '', null], true) ? (string) $owner['id'] : $owner['username'];
+    $name = generateUsername($owner['id'], $panel['MethodUsername'], $base, $seed, $base . '_' . $seed, $panel['namecustom'], $owner['namecustom']);
+    $name = strtolower($name);
+    if (!preg_match('/^\w{3,32}$/', $name) || admin_order_username_taken($ManagePanel, $panel['name_panel'], $name)) {
+        $name = $owner['id'] . '_' . $seed;
+    }
+    $orderPayload = [
+        'mode' => 'auto',
+        'product_id' => $info_product['id'],
+        'token' => bin2hex(random_bytes(6)),
+        'price' => admin_order_price($owner, $info_product),
+        'volume' => (int) $info_product['Volume_constraint'],
+        'days' => (int) $info_product['Service_time'],
+    ];
+    update("user", "Processing_value_one", $name, "id", $from_id);
+    update("user", "Processing_value_four", json_encode($orderPayload), "id", $from_id);
     $orderDays = intval($info_product['Service_time']) == 0 ? $textbotlang['users']['status']['unlimited'] : $info_product['Service_time'];
     $orderGb = intval($info_product['Volume_constraint']) == 0 ? $textbotlang['users']['status']['unlimited'] : $info_product['Volume_constraint'];
-    $orderConfirmText = sprintf($textbotlang['Admin']['addorder']['orderConfirm'], $user['Processing_value'], $user['Processing_value_one'], $marzban_list_get['name_panel'], $info_product['name_product'], $orderDays, $orderGb, number_format(admin_order_price($owner, $info_product)), number_format($owner['Balance']));
+    $orderConfirmText = sprintf($textbotlang['Admin']['addorder']['orderConfirm'], $owner['id'], htmlspecialchars($name), htmlspecialchars($panel['name_panel']), htmlspecialchars($info_product['name_product']), $orderDays, $orderGb, number_format(admin_order_price($owner, $info_product)), number_format($owner['Balance']));
     sendmessage($from_id, $orderConfirmText, json_encode([
         'inline_keyboard' => [
-            [['text' => $textbotlang['Admin']['addorder']['orderPayBtn'], 'callback_data' => 'addorderpay']],
-            [['text' => $textbotlang['Admin']['addorder']['orderFreeBtn'], 'callback_data' => 'addorderfree']],
+            [['text' => $textbotlang['Admin']['addorder']['orderPayBtn'], 'callback_data' => 'addorderpay_' . $orderPayload['token']]],
+            [['text' => $textbotlang['Admin']['addorder']['orderFreeBtn'], 'callback_data' => 'addorderfree_' . $orderPayload['token']]],
+            [['text' => $textbotlang['users']['status']['backinfo'], 'callback_data' => 'admincreate_' . $owner['id']]],
         ]
     ]), 'HTML');
     step('confirmaddorder', $from_id);
-} elseif (($datain == "addorderpay" || $datain == "addorderfree") && $user['step'] == "confirmaddorder") {
-    step('home', $from_id);
+} elseif ($adminrulecheck['rule'] === "administrator" && $user['step'] === "confirmaddorder" && preg_match('/^addorder(pay|free)_([a-f0-9]{12})$/', $datain, $dataget)) {
+    $orderPayload = json_decode((string) $user['Processing_value_four'], true);
+    $paid = $dataget[1] === 'pay';
+    if (($orderPayload['token'] ?? null) !== $dataget[2] || ($paid && $orderPayload['mode'] !== 'auto')) {
+        return;
+    }
+    $claim = $pdo->prepare("UPDATE user SET step = 'home' WHERE id = ? AND step = 'confirmaddorder' AND Processing_value_four = ?");
+    $claim->execute([$from_id, $user['Processing_value_four']]);
+    if ($claim->rowCount() !== 1) {
+        return;
+    }
+    clearSelectCache('user');
     Editmessagetext($from_id, $message_id, $text_inline, json_encode(['inline_keyboard' => []]));
-    $paid = $datain == "addorderpay";
-    $text = $user['Processing_value_four'];
-    $stmt = $pdo->prepare("SELECT * FROM product  WHERE name_product = :name_product AND (Location = :location OR Location = '/all') LIMIT 1");
-    $stmt->execute([':name_product' => $text, ':location' => $user['Processing_value_tow']]);
-    $info_product = $stmt->fetch(PDO::FETCH_ASSOC);
     $marzban_list_get = select("marzban_panel", "*", "name_panel", $user['Processing_value_tow'], "select");
     $owner = select("user", "*", "id", $user['Processing_value'], "select");
+    if (is_array($orderPayload) && ($orderPayload['mode'] ?? '') === 'manual') {
+        $info_product = [
+            'code_product' => 'customvolume',
+            'name_product' => (string) $orderPayload['name_product'],
+            'Volume_constraint' => (int) $orderPayload['Volume_constraint'],
+            'Service_time' => (int) $orderPayload['Service_time'],
+            'price_product' => 0,
+        ];
+    } elseif (is_array($orderPayload) && ($orderPayload['mode'] ?? '') === 'auto' && is_array($owner)) {
+        $stmt = $pdo->prepare("SELECT * FROM product WHERE id = :id AND (Location = :location OR Location = '/all') AND agent = :agent AND status_product != 'disable' LIMIT 1");
+        $stmt->execute([':id' => $orderPayload['product_id'], ':location' => $user['Processing_value_tow'], ':agent' => $owner['agent']]);
+        $info_product = $stmt->fetch(PDO::FETCH_ASSOC);
+    } else {
+        $info_product = false;
+    }
     if ($info_product == false || $marzban_list_get == false || !is_array($owner)) {
         sendmessage($from_id, $textbotlang['users']['status']['error'], $keyboardadmin, 'HTML');
         return;
     }
+    if ($orderPayload['mode'] === 'auto') {
+        $hiddenOn = json_decode((string) $info_product['hide_panel'], true);
+        if ((is_array($hiddenOn) && in_array($marzban_list_get['name_panel'], $hiddenOn, true))
+            || $orderPayload['price'] !== admin_order_price($owner, $info_product)
+            || $orderPayload['volume'] !== (int) $info_product['Volume_constraint']
+            || $orderPayload['days'] !== (int) $info_product['Service_time']) {
+            sendmessage($from_id, $textbotlang['Admin']['addorder']['planChanged'], $keyboardadmin, 'HTML');
+            return;
+        }
+    }
     $orderPrice = admin_order_price($owner, $info_product);
-    $DataUserOut = $ManagePanel->DataUser($user['Processing_value_tow'], $user['Processing_value_one']);
-    if ($DataUserOut['status'] == "Unsuccessful") {
-        $datetimestep = strtotime("+" . $info_product['Service_time'] . "days");
-        if ($info_product['Service_time'] == 0) {
-            $datetimestep = 0;
-        } else {
-            $datetimestep = strtotime(date("Y-m-d H:i:s", $datetimestep));
-        }
-        $datac = array(
-            'expire' => $datetimestep,
-            'data_limit' => $info_product['Volume_constraint'] * pow(1024, 3),
-            'from_id' => $user['Processing_value'],
-            'username' => "",
-            'type' => 'buy'
-        );
-        if ($paid && !deductBalance($owner, $orderPrice)) {
-            sendmessage($from_id, $textbotlang['users']['Balance']['notEnoughBalance'], $keyboardadmin, 'HTML');
-            return;
-        }
-        $DataUserOut = $ManagePanel->createUser($user['Processing_value_tow'], $info_product['code_product'], $user['Processing_value_one'], $datac);
-        if ($DataUserOut['username'] == null) {
-            if ($paid) {
-                addBalance($owner['id'], $orderPrice);
-            }
-            sendmessage($from_id, $textbotlang['Admin']['reportgroup']['checkReportGroup'], null, 'HTML');
-            $DataUserOut['msg'] = json_encode($DataUserOut['msg']);
-            $texterros = sprintf($textbotlang['Admin']['reportgroup']['errorConfigCreateAdmin'], $DataUserOut['msg'], $from_id, $marzban_list_get['name_panel']);
-            if (strlen($setting['Channel_Report']) > 0) {
-                telegram('sendmessage', [
-                    'chat_id' => $setting['Channel_Report'],
-                    'message_thread_id' => $errorreport,
-                    'text' => $texterros,
-                    'parse_mode' => "HTML"
-                ]);
-            }
-            step("home", $from_id);
-            return;
-        }
+    if (admin_order_username_taken($ManagePanel, $marzban_list_get['name_panel'], $user['Processing_value_one'])) {
+        sendmessage($from_id, $textbotlang['Admin']['addorder']['usernameExists'], $keyboardadmin, 'HTML');
+        return;
+    }
+    $datetimestep = strtotime("+" . $info_product['Service_time'] . "days");
+    if ($info_product['Service_time'] == 0) {
+        $datetimestep = 0;
     } else {
-        $DataUserOut['configs'] = $DataUserOut['links'];
-        $paid = false;
+        $datetimestep = strtotime(date("Y-m-d H:i:s", $datetimestep));
+    }
+    $datac = array(
+        'expire' => $datetimestep,
+        'data_limit' => $info_product['Volume_constraint'] * pow(1024, 3),
+        'from_id' => $user['Processing_value'],
+        'username' => "",
+        'type' => 'buy'
+    );
+    if ($paid && !deductBalance($owner, $orderPrice)) {
+        sendmessage($from_id, $textbotlang['Admin']['addorder']['orderLowBalance'], $keyboardadmin, 'HTML');
+        return;
+    }
+    try {
+        $DataUserOut = $ManagePanel->createUser($user['Processing_value_tow'], $info_product['code_product'], $user['Processing_value_one'], $datac);
+    } catch (Throwable $e) {
+        $DataUserOut = ['msg' => $e->getMessage()];
+    }
+    if (($DataUserOut['status'] ?? '') === 'Unsuccessful' || empty($DataUserOut['username'])) {
+        if ($paid) {
+            addBalance($owner['id'], $orderPrice);
+        }
+        sendmessage($from_id, $textbotlang['Admin']['reportgroup']['checkReportGroup'], null, 'HTML');
+        $DataUserOut['msg'] = json_encode($DataUserOut['msg'] ?? 'Unknown error');
+        $texterros = sprintf($textbotlang['Admin']['reportgroup']['errorConfigCreateAdmin'], $DataUserOut['msg'], $from_id, $marzban_list_get['name_panel']);
+        if (strlen($setting['Channel_Report']) > 0) {
+            telegram('sendmessage', [
+                'chat_id' => $setting['Channel_Report'],
+                'message_thread_id' => $errorreport,
+                'text' => $texterros,
+                'parse_mode' => "HTML"
+            ]);
+        }
+        return;
+    }
+    if (($orderPayload['mode'] ?? '') === 'auto' && in_array(usernameMethodKey($marzban_list_get['MethodUsername']), ['customTextSequential', 'usernameSequential', 'numericIdSequential', 'agentCustomTextSequential'], true)) {
+        update("user", "number_username", (int) $owner['number_username'] + 1, "id", $owner['id']);
+        if (in_array(usernameMethodKey($marzban_list_get['MethodUsername']), ['customTextSequential', 'agentCustomTextSequential'], true)) {
+            config_set("setting", "numbercount", (int) $setting['numbercount'] + 1);
+        }
     }
     $invoicePrice = $paid ? $orderPrice : 0;
     $date = time();
@@ -4347,6 +4448,9 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     if (!is_array($doneResult) || empty($doneResult['ok'])) {
         error_log('admin add-order: confirmation to admin ' . $from_id . ' was not delivered: ' . json_encode($doneResult));
     }
+    if ($paid) {
+        admin_order_commission($owner, $orderPrice);
+    }
     if (strlen($setting['Channel_Report']) > 0) {
         $orderOwnerName = !empty($owner['username']) && $owner['username'] != 'none' ? '@' . htmlspecialchars($owner['username']) : '';
         telegram('sendmessage', [
@@ -4356,7 +4460,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
             'parse_mode' => "HTML",
         ]);
     }
-    update("user", "Processing_value_four", "none", "id", $from_id);
 } elseif ($text == $textbotlang['keyboard']['minBulkBalance'] && $adminrulecheck['rule'] == "administrator") {
     $PaySetting = config_get('shop', "minbalancebuybulk");
     $textmin = sprintf($textbotlang['Admin']['price']['askBulkMin'], $PaySetting);
