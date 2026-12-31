@@ -1562,14 +1562,14 @@ function userListKeyboard($type, $page)
             ['text' => $textbotlang['keyboard']['userId'], 'callback_data' => "iduser"]
         ]
     ];
-    foreach ($pdo->query("SELECT id, username FROM user WHERE $where ORDER BY id LIMIT $offset, $perPage") as $row) {
+    foreach ($pdo->query("SELECT id, username, first_name FROM user WHERE $where ORDER BY id LIMIT $offset, $perPage") as $row) {
         $rows[] = [
             [
                 'text' => $textbotlang['Admin']['manageUser']['manageUserBtn'],
                 'callback_data' => "manageuser_" . $row['id']
             ],
             [
-                'text' => $row['username'],
+                'text' => telegram_user_display_name($row),
                 'callback_data' => "username"
             ],
             [

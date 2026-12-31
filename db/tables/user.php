@@ -6,6 +6,7 @@ return [
         limit_usertest INT(100) NOT NULL,
         roll_Status BOOL NOT NULL,
         username VARCHAR(500) NOT NULL,
+        first_name VARCHAR(255) NULL,
         Processing_value TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
         Processing_value_one TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
         Processing_value_tow TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -42,6 +43,7 @@ return [
         SQL,
     'columns' => [
         ['username', 'none'],
+        ['first_name', null, 'VARCHAR(255)'],
         ['Processing_value', 'none'],
         ['Processing_value_four', ''],
         ['number', 'none'],

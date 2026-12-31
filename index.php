@@ -54,6 +54,7 @@ if (!in_array($Chat_type, ["private", "supergroup"]))
     return;
 if (isset($chat_member))
     return;
+$telegramFirstName = mb_substr(trim((string) $first_name), 0, 255);
 $first_name = sanitizeUserName($first_name);
 $setting = config_all('setting');
 $ManagePanel = new ManagePanel();
@@ -132,7 +133,9 @@ if ($setting['statusnewuser'] == "onnewuser" && !rowExists("user", "id", $from_i
             ],
         ]
     ]);
-    $newuser = sprintf($textbotlang['Admin']['reportgroup']['newUser'], $first_name, $username, "<a href = \"tg://user?id=$from_id\">$from_id</a>");
+    $userLabel = telegram_user_display_name(['id' => $from_id, 'username' => $username, 'first_name' => $telegramFirstName]);
+    $userLabel = htmlspecialchars($userLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $newuser = sprintf($textbotlang['Admin']['reportgroup']['newUser'], $first_name, $userLabel, "<a href=\"tg://user?id=$from_id\">$from_id</a>");
     if (strlen($setting['Channel_Report']) > 0) {
         telegram('sendmessage', [
             'chat_id' => $setting['Channel_Report'],
@@ -216,6 +219,9 @@ if ($setting['statusnoteforf'] == "0" && $user['agent'] == "f")
     $statusnote = false;
 if ($user['username'] == "none" || $user['username'] == null || $user['username'] != $username) {
     update("user", "username", $username, "id", $from_id);
+}
+if ($telegramFirstName !== '' && $telegramFirstName !== ($user['first_name'] ?? null)) {
+    update("user", "first_name", $telegramFirstName, "id", $from_id);
 }
 $lang_array = ['fa', 'en', 'ru', 'zh'];
 if (!in_array($user['lang'], $lang_array)) {

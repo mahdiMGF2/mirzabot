@@ -2086,7 +2086,7 @@ Error reason : %s',
 🔗 User account information
 
 ⭕️ User status: %s
-⭕️ User username: @%s
+⭕️ User username: %s
 ⭕️ User numeric ID:  <a href = "tg://user?id=%s">%s</a>
 ⭕️ User referral code: %s
 ⭕️ User join time: %s
@@ -2659,7 +2659,7 @@ Node status : %s
 Inbound(s) %s no longer exist on the panel and were skipped when creating the account (the account is created on the remaining inbounds). Please fix the inbound ids in the panel or product settings.',
                         'newUser' => '🎉 A new user started the bot
  Name: %s
-Username: @%s
+Username: %s
 Numeric ID: %s',
                         'adminAdded' => '👨‍💼 A user with the following details added an admin.
 
