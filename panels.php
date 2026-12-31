@@ -156,7 +156,7 @@ class ManagePanel
             return $result;
         }
 
-        return $Output;
+        return null;
     }
     function ResetUserDataUsage($username, $name_panel)
     {
@@ -222,6 +222,9 @@ class ManagePanel
             $alreadyExpired = intval($time_old_raw) > 0 && intval($time_old_raw) < time();
             $Method_extend = $alreadyExpired ? "resetVolumeTime" : "addTimeConvertVolume";
         }
+        if (renewal_type_changed(isset($data_user['data_limit']) ? $data_user['data_limit'] : null, $new_limit, isset($data_user['expire']) ? $time_old_raw : null, $time_day, (!empty($data_user['on_hold']) || ($data_user['status'] ?? '') === 'on_hold'))) {
+            $Method_extend = "resetVolumeTime";
+        }
         if ($Method_extend == "resetVolumeTime") {
             $reset = $this->ResetUserDataUsage($username, $panel['name_panel']);
             if ($reset['status'] == false) {
@@ -244,7 +247,7 @@ class ManagePanel
                 );
             }
             $time_new = $time_new_add;
-        } elseif ($Method_extend == "addTimeConvertVolume") {
+        } elseif (in_array($Method_extend, ["addTimeConvertVolume", "resetTimeConvertVolume"], true)) {
             $reset = $this->ResetUserDataUsage($username, $panel['name_panel']);
             if ($reset['status'] == false) {
                 return array(
@@ -252,7 +255,9 @@ class ManagePanel
                     'msg' => 'error reset : ' . $reset['msg']
                 );
             }
-            $time_new = $time_new_add;
+            if ($Method_extend == "addTimeConvertVolume") {
+                $time_new = $time_new_add;
+            }
             $data_limit_last = $data_user['data_limit'] - $data_user['used_traffic'];
             $data_limit_last = $data_limit_last < 0 ? 0 : $data_limit_last;
             // an unlimited plan (0) must stay unlimited, so the leftover volume is only carried over for limited plans
@@ -264,14 +269,10 @@ class ManagePanel
         if ($driver !== null && ($result = $driver->extendService(get_defined_vars())) !== BasePanelDriver::UNSUPPORTED) {
             return $result;
         }
-        $extend = $this->Modifyuser($username, $panel['name_panel'], $data);
-        if ($extend['status'] == false) {
-            return array(
-                'status' => false,
-                'msg' => $extend['msg']
-            );
-        }
-        return $extend;
+        return array(
+            'status' => false,
+            'msg' => 'not supported by this panel'
+        );
     }
     function extra_volume($username_account, $code_panel, $limit_volume_new)
     {
@@ -309,14 +310,10 @@ class ManagePanel
         if ($driver !== null && ($result = $driver->extraVolume(get_defined_vars())) !== BasePanelDriver::UNSUPPORTED) {
             return $result;
         }
-        $extra_volume = $this->Modifyuser($username_account, $panel['name_panel'], $data);
-        if ($extra_volume['status'] == false) {
-            return array(
-                'status' => false,
-                'msg' => $extra_volume['msg']
-            );
-        }
-        return $extra_volume;
+        return array(
+            'status' => false,
+            'msg' => 'not supported by this panel'
+        );
     }
     function extra_time($username_account, $code_panel, $limit_time_new)
     {
@@ -355,13 +352,9 @@ class ManagePanel
         if ($driver !== null && ($result = $driver->extraTime(get_defined_vars())) !== BasePanelDriver::UNSUPPORTED) {
             return $result;
         }
-        $extra_time = $this->Modifyuser($username_account, $panel['name_panel'], $data);
-        if ($extra_time['status'] == false) {
-            return array(
-                'status' => false,
-                'msg' => $extra_time['msg']
-            );
-        }
-        return $extra_time;
+        return array(
+            'status' => false,
+            'msg' => 'not supported by this panel'
+        );
     }
 }

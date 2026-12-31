@@ -81,11 +81,11 @@ class HiddifyPanelDriver extends BasePanelDriver
             );
         } else {
             $startDate = $UsernameData['start_date'] ?? null;
-            if ($startDate === null) {
+            $package_days = isset($UsernameData['package_days']) ? intval($UsernameData['package_days']) : 0;
+            if ($startDate === null || $package_days == 111111) {
                 $date = 0;
             } else {
                 $start_date = strtotime($startDate);
-                $package_days = isset($UsernameData['package_days']) ? intval($UsernameData['package_days']) : 0;
                 $end_date = $start_date + ($package_days * 86400);
                 $date = strtotime(date("Y-m-d H:i:s", $end_date));
             }
@@ -217,7 +217,7 @@ class HiddifyPanelDriver extends BasePanelDriver
             "usage_limit_GB" => $data_limit_new / pow(1024, 3),
             "start_date" => null
         );
-        if (in_array($Method_extend, ["resetVolumeTime", "resetVolumeAddTime", "addTimeConvertVolume"], true)) {
+        if (in_array($Method_extend, ["resetVolumeTime", "resetVolumeAddTime", "addTimeConvertVolume", "resetTimeConvertVolume"], true)) {
             $data['current_usage_GB'] = "0";
         }
         return $this->applyModify($username, $panel['name_panel'], $data);

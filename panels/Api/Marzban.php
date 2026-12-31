@@ -217,6 +217,7 @@ function adduser($location, $data_limit, $username_ac, $timestamp, $note = '', $
         return $Check_token;
     }
     $url = $marzban_list_get['url_panel'] . "/api/user";
+    $product = false;
     if ($marzban_list_get['inbounds'] != null and $marzban_list_get['inbounds'] != "null") {
         if ($name_product != false and $name_product != "usertest") {
             $stmt = $GLOBALS['pdo']->prepare("SELECT * FROM product WHERE name_product = ? AND (Location = ? OR Location = '/all') ORDER BY Location = '/all' LIMIT 1");
@@ -243,6 +244,9 @@ function adduser($location, $data_limit, $username_ac, $timestamp, $note = '', $
             "note" => $note,
             "data_limit_reset_strategy" => $data_limit_reset
         );
+        if (!empty($product['limit_ip'])) {
+            $data['hwid_limit'] = (int) $product['limit_ip'];
+        }
         if (isset($inbounds)) {
             $data['group_ids'] = $inbounds;
         }

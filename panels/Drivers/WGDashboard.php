@@ -39,13 +39,21 @@ class WGDashboardPanelDriver extends BasePanelDriver
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = $response['message'] ?? '';
         } else {
+            $job = array('status' => true);
             if ($data_limit != 0) {
-                setjob($Get_Data_Panel['name_panel'], "total_data", $data_limit, $data_Output['public_key']);
+                $job = setjob($Get_Data_Panel['name_panel'], "total_data", $data_limit, $data_Output['public_key']);
             }
-            if ($expire != 0) {
-                setjob($Get_Data_Panel['name_panel'], "date", date('Y-m-d H:i:s', $expire), $data_Output['public_key']);
+            if ($job['status'] && $expire != 0) {
+                $job = setjob($Get_Data_Panel['name_panel'], "date", date('Y-m-d H:i:s', $expire), $data_Output['public_key']);
             }
             update("invoice", "user_info", json_encode($data_Output), "username", $usernameC);
+            if (!$job['status']) {
+                remove_userwg($Get_Data_Panel['name_panel'], $usernameC);
+                return array(
+                    'status' => 'Unsuccessful',
+                    'msg' => $job['msg']
+                );
+            }
             $download_config = downloadconfig($Get_Data_Panel['name_panel'], $data_Output['public_key']);
             if (!empty($download_config['status']) && $download_config['status'] != 200) {
                 return array(
@@ -74,7 +82,6 @@ class WGDashboardPanelDriver extends BasePanelDriver
         $Get_Data_Panel = $vars['Get_Data_Panel'];
         $Output = $vars['Output'];
         $UsernameData = get_userwg($username, $Get_Data_Panel['name_panel']);
-        $invoiceinfo = select("invoice", "*", "username", $username, "select");
         if (!isset($UsernameData['id'])) {
             $Output = array(
                 'status' => 'Unsuccessful',
@@ -90,15 +97,8 @@ class WGDashboardPanelDriver extends BasePanelDriver
                     $jobtime = $job;
                 }
             }
-            if (intval($invoiceinfo['Service_time']) == 0) {
-                $expire = 0;
-            } else {
-                if (isset($jobtime['Value'])) {
-                    $expire = strtotime($jobtime['Value']);
-                } else {
-                    $expire = 0;
-                }
-            }
+            $missingJobValue = $UsernameData['configuration']['Status'] ? 0 : null;
+            $expire = isset($jobtime['Value']) ? strtotime($jobtime['Value']) : $missingJobValue;
             $status = "active";
             if (!$UsernameData['configuration']['Status'])
                 $status = "disabled";
@@ -126,7 +126,7 @@ class WGDashboardPanelDriver extends BasePanelDriver
             $Output = array(
                 'status' => $status,
                 'username' => $UsernameData['name'],
-                'data_limit' => $jobvolume['Value'] * pow(1024, 3),
+                'data_limit' => isset($jobvolume['Value']) ? $jobvolume['Value'] * pow(1024, 3) : $missingJobValue,
                 'expire' => $expire,
                 'online_at' => null,
                 'used_traffic' => $data_useage,
@@ -226,14 +226,13 @@ class WGDashboardPanelDriver extends BasePanelDriver
     public function extendService(array $vars)
     {
         $data_user = $vars['data_user'];
-        $reset = $vars['reset'];
         $username = $vars['username'];
         $panel = $vars['panel'];
         $time_new = $vars['time_new'];
         $time_day = $vars['time_day'];
         $new_limit = $vars['new_limit'];
         $data_limit_new = $vars['data_limit_new'];
-        if ($data_user['status'] == "limited" || $data_user['status'] == "expired") {
+        if ($data_user['status'] == "limited" || $data_user['status'] == "expired" || $data_user['data_limit'] === null) {
             $reset = $this->ResetUserDataUsage($username, $panel['name_panel']);
             if ($reset['status'] == false) {
                 return array(
@@ -244,42 +243,11 @@ class WGDashboardPanelDriver extends BasePanelDriver
         }
         allowAccessPeers($panel['name_panel'], $username);
         $datauser = get_userwg($username, $panel['name_panel']);
-        $count = 0;
-        foreach ($datauser['jobs'] as $jobsvolume) {
-            if ($jobsvolume['Field'] == "date") {
-                break;
-            }
-            $count += 1;
+        $result = $this->replaceJob($panel['name_panel'], $datauser, "date", $time_day != 0 ? date("Y-m-d H:i:s", $time_new) : null);
+        if ($result['status']) {
+            $result = $this->replaceJob($panel['name_panel'], $datauser, "total_data", $new_limit != 0 ? $data_limit_new / pow(1024, 3) : null);
         }
-        if (isset($datauser['jobs'][$count])) {
-            $datam = array(
-                "Job" => $datauser['jobs'][$count],
-            );
-            deletejob($panel['name_panel'], $datam);
-        }
-        $count = 0;
-        foreach ($datauser['jobs'] as $jobsvolume) {
-            if ($jobsvolume['Field'] == "total_data") {
-                break;
-            }
-            $count += 1;
-        }
-        if (isset($datauser['jobs'][$count])) {
-            $datam = array(
-                "Job" => $datauser['jobs'][$count],
-            );
-            deletejob($panel['name_panel'], $datam);
-        }
-        $time_new = date("Y-m-d H:i:s", $time_new);
-        if ($time_day != 0) {
-            setjob($panel['name_panel'], "date", $time_new, $datauser['id']);
-        }
-        if ($new_limit != 0) {
-            setjob($panel['name_panel'], "total_data", $data_limit_new / pow(1024, 3), $datauser['id']);
-        }
-        return array(
-            'status' => true
-        );
+        return $result;
     }
 
     public function extraVolume(array $vars)
@@ -289,26 +257,10 @@ class WGDashboardPanelDriver extends BasePanelDriver
         $new_limit = $vars['new_limit'];
         allowAccessPeers($panel['name_panel'], $username_account);
         $datauser = get_userwg($username_account, $panel['name_panel']);
-        $count = 0;
-        foreach ($datauser['jobs'] as $jobsvolume) {
-            if ($jobsvolume['Field'] == "total_data") {
-                break;
-            }
-            $count += 1;
-        }
-        if (isset($datauser['jobs'][$count])) {
-            $datam = array(
-                "Job" => $datauser['jobs'][$count],
-            );
-            deletejob($panel['name_panel'], $datam);
-        } else {
+        if (!in_array("total_data", array_column($datauser['jobs'] ?? [], 'Field'))) {
             $this->ResetUserDataUsage($username_account, $panel['name_panel']);
         }
-        $log = setjob($panel['name_panel'], "total_data", $new_limit / pow(1024, 3), $datauser['id']);
-        return array(
-            'status' => true,
-            'data' => $log
-        );
+        return $this->replaceJob($panel['name_panel'], $datauser, "total_data", $new_limit / pow(1024, 3));
     }
 
     public function extraTime(array $vars)
@@ -318,23 +270,17 @@ class WGDashboardPanelDriver extends BasePanelDriver
         $new_limit = $vars['new_limit'];
         allowAccessPeers($panel['name_panel'], $username_account);
         $datauser = get_userwg($username_account, $panel['name_panel']);
-        $count = 0;
-        foreach ($datauser['jobs'] as $jobsvolume) {
-            if ($jobsvolume['Field'] == "date") {
-                break;
+        return $this->replaceJob($panel['name_panel'], $datauser, "date", date('Y-m-d H:i:s', $new_limit));
+    }
+
+    private function replaceJob($namepanel, $datauser, $field, $value)
+    {
+        $result = $value === null ? array('status' => true) : setjob($namepanel, $field, $value, $datauser['id'] ?? null);
+        foreach ($datauser['jobs'] ?? [] as $job) {
+            if ($result['status'] && $job['Field'] == $field) {
+                $result = deletejob($namepanel, $job);
             }
-            $count += 1;
         }
-        if (isset($datauser['jobs'][$count])) {
-            $datam = array(
-                "Job" => $datauser['jobs'][$count],
-            );
-            deletejob($panel['name_panel'], $datam);
-        }
-        $log = setjob($panel['name_panel'], "date", date('Y-m-d H:i:s', $new_limit), $datauser['id']);
-        return array(
-            'status' => true,
-            'data' => $log
-        );
+        return $result;
     }
 }

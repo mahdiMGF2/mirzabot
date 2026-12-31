@@ -131,8 +131,8 @@ class MarzbanPanelDriver extends BasePanelDriver
             $Output = array(
                 'status' => $UsernameData['status'] ?? 'Unknown',
                 'username' => $UsernameData['username'] ?? $username,
-                'data_limit' => $UsernameData['data_limit'] ?? null,
-                'expire' => $UsernameData['expire'] ?? null,
+                'data_limit' => $UsernameData['data_limit'] ?? 0,
+                'expire' => $UsernameData['expire'] ?? 0,
                 'online_at' => $UsernameData['online_at'] ?? null,
                 'used_traffic' => $UsernameData['used_traffic'] ?? null,
                 'links' => $UsernameData['links'] ?? [],
@@ -212,6 +212,9 @@ class MarzbanPanelDriver extends BasePanelDriver
             $result = getuser($username, $name_panel);
             $result = json_decode($result['body'], true);
             $config['proxy_settings'] = $result['proxy_settings'];
+            if (isset($config['hwid_limit']) && (empty($result['hwid_limit']) || $result['hwid_limit'] >= $config['hwid_limit'])) {
+                unset($config['hwid_limit']);
+            }
         }
         $modify = Modifyuser($name_panel, $username, $config);
         if (!empty($modify['error'])) {
@@ -301,6 +304,9 @@ class MarzbanPanelDriver extends BasePanelDriver
         );
         if ($invoice != false && $invoice['uuid'] != null) {
             $data['proxies'] = json_decode($invoice['uuid'], true);
+        }
+        if ($panel['version_panel'] == "1" && !empty($vars['product']['limit_ip'])) {
+            $data['hwid_limit'] = (int) $vars['product']['limit_ip'];
         }
         return $this->applyModify($username, $panel['name_panel'], $data);
     }

@@ -1563,13 +1563,8 @@ function import_bot() {
         "mysql -h '$dbhost' -u '$dbuser' -p'$dbpass' '$dbname' < '$sql_file'" \
         || { show_step_error; echo -e "\n ${C_BAD}●${CR} ${C_BAD}Import failed. See details above.${CR}"; echo ""; printf " ${C_PROMPT}❯${CR} Press Enter to return to the menu... "; read -r _; show_menu; return 1; }
 
-    local DOMAIN_NAME=""
-    if [ -f "$CONFIG_PATH" ]; then
-        DOMAIN_NAME=$(grep '^\$domainhosts' "$CONFIG_PATH" | cut -d"'" -f2 | cut -d'/' -f1)
-    fi
-    if [ -n "$DOMAIN_NAME" ]; then
-        run_step "Updating database tables" "curl -s 'https://${DOMAIN_NAME}/table.php' > /dev/null" || true
-    fi
+    run_step "Updating database tables" "set -o pipefail; cd '$(dirname "$CONFIG_PATH")' && sudo -u www-data php table.php | { ! grep 'error:'; }" \
+        || show_step_error
 
     echo ""
     printf " ${C_OK}✔${CR} ${C_OK}Database imported successfully from:${CR} ${C_KEY}${sql_file}${CR}\n"
@@ -2691,7 +2686,7 @@ EOF
         run_step "Starting Apache" "systemctl start apache2" \
             || { show_step_error; install_pause "Starting Apache"; }
         sleep 5
-        run_step "Initializing database tables" "cd '$BOT_DIR' && php${PHP_VER} table.php" \
+        run_step "Initializing database tables" "set -o pipefail; cd '$BOT_DIR' && sudo -u www-data php${PHP_VER} table.php | { ! grep 'error:'; }" \
             || { show_step_error; install_pause "Initializing database tables"; }
         mark_phase WEBHOOK
     fi
@@ -2931,11 +2926,8 @@ EOF
         fi
     fi
     if [ -f "$CONFIG_PATH" ]; then
-        URL_PATH=$(grep "^\$domainhosts" "$CONFIG_PATH" | cut -d"'" -f2)
-        if [ -n "$URL_PATH" ]; then
-            run_step "Updating database tables" "curl -s 'https://$URL_PATH/table.php' > /dev/null" \
-                || echo -e "\e[91mSetup script execution failed! Check logs.\033[0m"
-        fi
+        run_step "Updating database tables" "set -o pipefail; cd '$BOT_DIR' && sudo -u www-data php table.php | { ! grep 'error:'; }" \
+            || { show_step_error; echo -e "\e[91mDatabase update failed! Fix the error above, then run: cd $BOT_DIR && sudo -u www-data php table.php\033[0m"; }
         run_step "Setting vpnbot webhooks" "set_vpnbot_webhooks '$CONFIG_PATH'" \
             || echo -e "\e[93mWarning: vpnbot webhook update failed.\033[0m"
     fi
@@ -3261,7 +3253,7 @@ EOF
     curl -F "url=https://${DOMAIN_NAME}/index.php" \
          "https://api.telegram.org/bot${OLD_API_KEY}/setWebhook"
     sleep 2
-    curl -k "https://${DOMAIN_NAME}/table.php" > /dev/null 2>&1
+    (cd "$NEW_BOT_DIR" && sudo -u www-data php table.php) || echo -e "\033[31mDatabase update failed! Run: cd $NEW_BOT_DIR && sudo -u www-data php table.php\033[0m"
     ensure_cron || echo -e "\033[33mWarning: cron is not installed or not running.\033[0m"
     sed -i 's/\r$//' /root/install.sh
     chmod +x /root/install.sh

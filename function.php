@@ -959,7 +959,7 @@ function statsOverallText()
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE name_product = ?");
     $stmt->execute([$testName]);
     $count_usertest = (int) $stmt->fetchColumn();
-    $extendsum = (float) $pdo->query("SELECT SUM(price) FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed')")->fetchColumn();
+    $extendsum = (float) $pdo->query("SELECT SUM(price) FROM service_other WHERE type = 'extend_user' AND COALESCE(status, '') NOT IN ('unpaid', 'failed', 'reversed')")->fetchColumn();
     $invoicesum = (float) ($active['sum'] ?? 0);
     $invoicesumall = (float) ($sold['sum'] ?? 0);
     $statistics = (int) $users['total'];
@@ -972,6 +972,7 @@ function statsOverallText()
         'cart to cart' => $textbotlang['textbot']['cartToCart'],
         'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
         'zarinpal' => $textbotlang['textbot']['zarinPal'],
+        'dornapal' => $textbotlang['keyboard']['dornapalGateway'],
         'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
         'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
         'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
@@ -998,7 +999,7 @@ function statsRangeText($textKey, $start_time, $end_time)
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE time_sell BETWEEN ? AND ? AND name_product = ?");
     $stmt->execute([...$range, $testName]);
     $count_test = (int) $stmt->fetchColumn();
-    $stmt = $pdo->prepare("SELECT type, COUNT(*) AS count, SUM(price) AS sum FROM service_other WHERE time BETWEEN ? AND ? AND type IN ('extend_user', 'extra_user', 'extra_time_user', 'change_location') AND (type = 'change_location' OR COALESCE(status, '') NOT IN ('unpaid', 'failed')) GROUP BY type");
+    $stmt = $pdo->prepare("SELECT type, COUNT(*) AS count, SUM(price) AS sum FROM service_other WHERE time BETWEEN ? AND ? AND type IN ('extend_user', 'extra_user', 'extra_time_user', 'change_location') AND (type = 'change_location' OR COALESCE(status, '') NOT IN ('unpaid', 'failed', 'reversed')) GROUP BY type");
     $stmt->execute([$start_time, $end_time]);
     $services = $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE register BETWEEN ? AND ? AND register != 'none'");
@@ -1335,6 +1336,40 @@ function admin_order_price(array $owner, array $product): int
     }
     return (int) max(0, round($price));
 }
+function admin_extend_quote(array $owner, array $product): array
+{
+    $price = floatval($product['price_product']);
+    if (intval($owner['pricediscount'] ?? 0) != 0) {
+        $price = $price - ($price * $owner['pricediscount']) / 100;
+    }
+    $price = max(0, round($price));
+    if ($owner['agent'] == "f") {
+        $percent = config_get('shop', "chashbackextend") ?? 0;
+    } else {
+        $percent = (json_decode((string) config_get('shop', "chashbackextend_agent"), true) ?: [])[$owner['agent']] ?? 0;
+    }
+    $cashback = 0;
+    if (intval($percent) != 0 && $price != 0) {
+        $cashback = round(($price * $percent) / 100);
+    }
+    return ['price' => $price, 'cashback' => $cashback, 'charge' => max($price - $cashback, 0)];
+}
+function admin_extend_plans(array $invoice, array $owner): array
+{
+    global $pdo, $textbotlang;
+    $stmt = $pdo->prepare("SELECT * FROM product WHERE (Location = :loc OR Location = '/all') AND agent = :agent AND one_buy_status = '0' ORDER BY display_order, id");
+    $stmt->execute([':loc' => $invoice['Service_location'], ':agent' => $owner['agent']]);
+    $rows = [];
+    while ($product = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $hide = json_decode((string) $product['hide_panel'], true);
+        if (is_array($hide) && in_array($invoice['Service_location'], $hide)) {
+            continue;
+        }
+        $quote = admin_extend_quote($owner, $product);
+        $rows[] = [['text' => $product['name_product'] . " - " . number_format($quote['price']) . $textbotlang['common']['labels']['tomanUnit'], 'callback_data' => "extadminplan-" . $invoice['id_invoice'] . "-" . $product['code_product']]];
+    }
+    return $rows;
+}
 function cancelPendingGatewayOrders($id_user): void
 {
     global $pdo;
@@ -1380,11 +1415,96 @@ function paymentOrder($order_id): array
 function claimPaymentPaid($order_id)
 {
     global $pdo;
-    $stmt = $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = :id_order AND payment_Status <> 'paid'");
+    $stmt = $pdo->prepare("UPDATE payment_report SET payment_Status = 'paid' WHERE id_order = :id_order AND payment_Status NOT IN ('paid', 'reversed')");
     $stmt->bindValue(':id_order', $order_id);
     $stmt->execute();
     clearSelectCache('payment_report');
     return $stmt->rowCount() >= 1;
+}
+
+function payment_fix_context($order_id)
+{
+    global $pdo;
+    $pay = select("payment_report", "*", "id_order", $order_id, "select");
+    if (!$pay || $pay['payment_Status'] !== 'paid' || !empty($pay['bottype']) || ($pay['Payment_Method'] ?? null) === 'low balance by admin') {
+        return null;
+    }
+    $linked = paymentOrder($order_id);
+    $paid = intval($pay['price']);
+    $ctx = ['payment' => $pay, 'type' => 'topup', 'invoice' => null, 'service_row' => null, 'order_price' => 0, 'order_failed' => false, 'service_live' => false, 'wallet_change' => $paid, 'wallet_cancel' => 0];
+    $deadStates = ['removebyadmin', 'removeTime', 'removevolume', 'removebyuser', 'unpaid', 'Unpaid', 'Unsuccessful'];
+    if ($linked['invoice']) {
+        $ctx['type'] = 'buy';
+        $ctx['invoice'] = $linked['invoice'];
+        $ctx['order_price'] = intval($linked['invoice']['price_product']);
+        $ctx['order_failed'] = in_array($linked['invoice']['Status'], ['unpaid', 'Unpaid', 'Unsuccessful'], true);
+    } elseif ($linked['service'] && in_array($linked['service']['type'], ['extend_user', 'extra_user', 'extra_time_user'], true)) {
+        $ctx['type'] = $linked['service']['type'];
+        $ctx['service_row'] = $linked['service'];
+        $ctx['order_price'] = intval($linked['service']['price']);
+        $ctx['invoice'] = select("invoice", "*", "username", $linked['service']['username'], "select") ?: null;
+        $ctx['order_failed'] = in_array($linked['service']['status'], ['unpaid', 'failed'], true);
+    }
+    if ($ctx['type'] !== 'topup') {
+        $ctx['service_live'] = !$ctx['order_failed'] && $ctx['invoice'] && !in_array($ctx['invoice']['Status'], $deadStates, true);
+        if (!$ctx['order_failed']) {
+            $ctx['wallet_change'] = $paid - $ctx['order_price'];
+            if ($ctx['type'] === 'buy') {
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM service_other WHERE username = ? AND type = 'extend_user_by_admin'");
+                $stmt->execute([$ctx['invoice']['username']]);
+                if ($stmt->fetchColumn() > 0) {
+                    $ctx['wallet_change'] = null;
+                }
+            }
+        }
+    }
+    if (($pay['wallet_change'] ?? null) !== null) {
+        $ctx['wallet_change'] = intval($pay['wallet_change']);
+    }
+    if ($ctx['type'] === 'topup' || $ctx['order_failed'] || $ctx['service_live']) {
+        $ctx['wallet_cancel'] = -intval($ctx['wallet_change']);
+    }
+    return $ctx;
+}
+
+function payment_fix_plan_lines($ctx)
+{
+    global $textbotlang;
+    $t = $textbotlang['Admin']['Payment'];
+    $lines = [$t['fixPlanStatus']];
+    if ($ctx['type'] !== 'topup') {
+        if ($ctx['order_failed']) {
+            $lines[] = $t['fixPlanOrderFailed'];
+        } elseif ($ctx['service_live']) {
+            $lines[] = sprintf($ctx['type'] === 'buy' ? $t['fixPlanDelete'] : $t['fixPlanDisable'], $ctx['invoice']['username']);
+        } else {
+            $lines[] = $t['fixPlanNoService'];
+        }
+    }
+    if ($ctx['service_live'] && $ctx['wallet_change'] === null) {
+        $lines[] = $t['fixPlanWalletUnknown'];
+    }
+    if ($ctx['wallet_cancel'] > 0) {
+        $lines[] = sprintf($t['fixPlanWalletAdd'], number_format($ctx['wallet_cancel']));
+    } elseif ($ctx['wallet_cancel'] < 0) {
+        $lines[] = sprintf($t['fixPlanWalletDeduct'], number_format(-$ctx['wallet_cancel']));
+    }
+    $lines[] = $t['fixNoteCashback'];
+    return implode("\n", $lines);
+}
+
+function payment_wallet_move($userId, $delta)
+{
+    $delta = intval($delta);
+    if ($delta === 0) {
+        return 'none';
+    }
+    if ($delta > 0) {
+        addBalance($userId, $delta);
+        return 'ok';
+    }
+    $u = select("user", "*", "id", $userId, "select");
+    return $u && deductBalance($u, -$delta) ? 'ok' : 'low';
 }
 
 function DirectPayment($order_id, $image = 'images.jpg')
@@ -2260,55 +2380,6 @@ function activecron()
 
     addCronIfNotExists(mirza_cron_dispatcher_command($domainhosts));
 }
-function createInvoice($amount)
-{
-    $PaySetting = config_get('pay', "apiiranpay");
-    $walletaddress = config_get('pay', "walletaddress");
-
-    $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://pay.melorinabeauty.com/api/factor/create',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => array('amount' => $amount, 'address' => $walletaddress, 'base' => 'trx'),
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: Token ' . $PaySetting
-        ),
-    ));
-
-    $response = curl_exec($curl);
-    return json_decode($response, true);
-}
-function verifpay($id)
-{
-    $PaySetting = config_get('pay', "apiiranpay");
-    $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://pay.melorinabeauty.com/api/factor/status?id=' . $id,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'GET',
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: Token ' . $PaySetting
-        ),
-    ));
-
-    $response = curl_exec($curl);
-
-
-    return $response;
-}
 function createInvoiceiranpay1($amount, $id_invoice)
 {
     global $domainhosts;
@@ -2588,9 +2659,35 @@ function bottext_apply_overrides(array &$base, $lang)
     }
     customEmojiLabels($emojiLabels);
 }
+function renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): bool
+{
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        return true;
+    }
+    if ($onHold || $currentExpire === null || $newDays === null || intval($currentExpire) < 0) {
+        return false;
+    }
+    return (intval($currentExpire) == 0) !== (intval($newDays) == 0);
+}
+
+function renewal_type_warning(array $lang, $currentLimitBytes, $newVolumeGb, $currentExpire = null, $newDays = null, bool $onHold = false): string
+{
+    if (!renewal_type_changed($currentLimitBytes, $newVolumeGb, $currentExpire, $newDays, $onHold)) {
+        return '';
+    }
+    $e = $lang['users']['extend'];
+    if ($currentLimitBytes !== null && (intval($currentLimitBytes) == 0) !== (intval($newVolumeGb) == 0)) {
+        $from = intval($currentLimitBytes) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+        $to = intval($newVolumeGb) == 0 ? $e['typeUnlimited'] : $e['typeLimited'];
+    } else {
+        $from = intval($currentExpire) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+        $to = intval($newDays) == 0 ? $e['typeNoExpiry'] : $e['typeTimed'];
+    }
+    return "\n\n" . sprintf($e['typeChangeWarning'], $from, $to);
+}
 function extendMethodKeys()
 {
-    return ['resetVolumeTime', 'addTimeVolumeNextMonth', 'resetTimeAddVolume', 'resetVolumeAddTime', 'addTimeConvertVolume', 'smartRenew'];
+    return ['resetVolumeTime', 'addTimeVolumeNextMonth', 'resetTimeAddVolume', 'resetVolumeAddTime', 'addTimeConvertVolume', 'resetTimeConvertVolume', 'smartRenew'];
 }
 function extendMethodLabels()
 {
@@ -2983,6 +3080,273 @@ function createPayVariza($price, $order_id)
     }
     return $decoded;
 }
+function dornapalEnabled(): bool
+{
+    return config_get('pay', 'dornapal_status') === 'ondornapal'
+        && !in_array(trim((string) config_get('pay', 'dornapal_merchant_key')), ['', '0'], true)
+        && !in_array(trim((string) config_get('pay', 'dornapal_webhook_secret')), ['', '0'], true);
+}
+
+function dornapalRequest(string $operation, array $data, ?string $idempotencyKey = null): array
+{
+    $merchantKey = trim((string) config_get('pay', 'dornapal_merchant_key'));
+
+    $headers = ['Content-Type: application/json', 'Accept: application/json'];
+    if ($idempotencyKey !== null) {
+        $headers[] = 'Idempotency-Key: ' . $idempotencyKey;
+    }
+
+    $payload = json_encode(['merchant_key' => $merchantKey] + $data, JSON_THROW_ON_ERROR);
+    $request = new CurlRequest('https://api.dornapal.ir/api/v1/payments/' . $operation);
+    $request->setHeaders($headers);
+    $request->verifySsl();
+    $response = $request->post($payload);
+    if ($idempotencyKey !== null && in_array($response['status'], [null, 429, 500, 503], true)) {
+        $response = $request->post($payload);
+    }
+
+    $decoded = json_decode((string) $response['body'], true);
+    $status = (int) $response['status'];
+    if ($status !== 200 || !is_array($decoded['data'] ?? null)) {
+        error_log("Dornapal {$operation} failed (HTTP {$status})");
+        return ['error' => (string) ($decoded['code'] ?? "HTTP {$status}")];
+    }
+
+    return $decoded['data'];
+}
+
+function createPayDornapal(int $amount, string $orderId, string $idempotencyKey): ?array
+{
+    global $usernamebot;
+
+    $botUsername = ltrim(trim((string) $usernamebot), '@');
+    if (!preg_match('/\A[A-Za-z0-9_]{5,32}\z/', $botUsername)) {
+        error_log("Dornapal return link requires a valid bot username for order {$orderId}");
+        return null;
+    }
+
+    $data = dornapalRequest('request', [
+        'amount' => $amount,
+        'currency' => 'IRT',
+        'order_id' => $orderId,
+        'callback_url' => 'https://t.me/' . $botUsername . '?start=' . rawurlencode('dp_' . $orderId),
+    ], $idempotencyKey);
+    if (isset($data['error'])) {
+        throw new RuntimeException("Dornapal error {$data['error']}");
+    }
+
+    $url = $data['paymentUrl'] ?? null;
+    if (($data['code'] ?? null) !== 100
+        || !dornapalIdentifier($data['authority'] ?? null)
+        || !is_string($url)
+        || !filter_var($url, FILTER_VALIDATE_URL)
+        || parse_url($url, PHP_URL_SCHEME) !== 'https') {
+        error_log("Dornapal could not create order {$orderId}");
+        return null;
+    }
+
+    return $data;
+}
+
+function dornapalIdentifier($value): bool
+{
+    return is_string($value) && preg_match('/\A[\x21-\x7e]{1,255}\z/', $value) === 1;
+}
+
+function dornapalCardInvoice(string $authority, int $requestedToman): ?array
+{
+    global $textbotlang;
+
+    $request = new CurlRequest('https://api.dornapal.ir/api/v1/public/payments/' . rawurlencode($authority));
+    $request->setHeaders(['Accept: application/json']);
+    $request->verifySsl();
+    $details = json_decode((string) $request->get()['body'], true);
+    $payment = $details['payment'] ?? [];
+    $method = $details['paymentMethod'] ?? [];
+    $payable = (int) ($method['payableAmount']['amount'] ?? 0);
+    $deadline = strtotime((string) ($payment['deadlineAt'] ?? ''));
+    if (($payment['authority'] ?? null) !== $authority
+        || ($payment['status'] ?? null) !== 'PENDING'
+        || (int) ($payment['requestedAmount']['amount'] ?? 0) !== $requestedToman * 10
+        || ($method['type'] ?? null) !== 'CARD_TO_CARD'
+        || ($method['payableAmount']['currency'] ?? null) !== 'IRR'
+        || $payable < 1
+        || count($method['transfers'] ?? []) !== 1
+        || $deadline <= time()) {
+        return null;
+    }
+
+    $lang = $textbotlang['users']['Balance'];
+    $cardLines = [];
+    $rows = [];
+    foreach ($method['destinations'] ?? [] as $card) {
+        $number = (string) ($card['cardNumber'] ?? '');
+        if (!preg_match('/\A[0-9]{16}\z/', $number)) {
+            continue;
+        }
+        $cardText = sprintf($lang['dornapalCardDetails'], $number);
+        if (!empty($card['bank']['name'])) {
+            $cardText .= "\n" . sprintf($lang['dornapalCardBank'], htmlspecialchars((string) $card['bank']['name'], ENT_QUOTES, 'UTF-8'));
+        }
+        if (!empty($card['holderName'])) {
+            $cardText .= "\n" . sprintf($lang['dornapalCardHolder'], htmlspecialchars((string) $card['holderName'], ENT_QUOTES, 'UTF-8'));
+        }
+        $cardLines[] = $cardText;
+        $rows[] = [[
+            'text' => $textbotlang['keyboard']['copyCardNumber'] . ' ' . $number,
+            'copy_text' => ['text' => $number],
+        ]];
+    }
+    if ($rows === []) {
+        return null;
+    }
+    $deadlineTime = (new DateTimeImmutable('@' . $deadline))->setTimezone(new DateTimeZone('Asia/Tehran'))->format('H:i:s');
+    $rows[] = [[
+        'text' => $textbotlang['keyboard']['dornapalCopyRial'],
+        'copy_text' => ['text' => (string) $payable],
+    ]];
+
+    return [
+        'text' => sprintf($lang['dornapalCardInvoice'], number_format($payable), $deadlineTime, implode("\n\n", $cardLines)),
+        'keyboard' => json_encode(['inline_keyboard' => $rows]),
+    ];
+}
+
+function dornapalWebhookEvent(string $raw, string $timestamp, string $signature, string $eventId, string $secret, int $now): ?array
+{
+    if ($secret === '' || $secret === '0'
+        || !preg_match('/\A[0-9]{1,12}\z/', $timestamp)
+        || abs($now - (int) $timestamp) > 900
+        || !preg_match('/\A[0-9a-f]{64}\z/', $signature)
+        || !hash_equals(hash_hmac('sha256', $timestamp . '.' . $raw, $secret), $signature)) {
+        return null;
+    }
+
+    $event = json_decode($raw, true);
+    if (!preg_match('/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/i', $eventId)
+        || ($event['eventId'] ?? null) !== $eventId
+        || ($event['type'] ?? null) !== 'PAYMENT_CONFIRMED'
+        || !dornapalIdentifier($event['payment']['authority'] ?? null)) {
+        return null;
+    }
+
+    return $event;
+}
+
+function dornapalVerificationMatches(array $verification, array $payment): bool
+{
+    $confirmed = $verification['payment'] ?? [];
+    $requested = $confirmed['amounts']['requested'] ?? [];
+
+    return in_array($verification['code'] ?? null, [100, 201], true)
+        && ($confirmed['status'] ?? null) === 'CONFIRMED'
+        && ($confirmed['authority'] ?? null) === $payment['dec_not_confirmed']
+        && ($confirmed['orderId'] ?? null) === $payment['id_order']
+        && ($requested['currency'] ?? null) === 'IRR'
+        && ($requested['amount'] ?? null) === (string) ((int) $payment['price'] * 10);
+}
+
+function dornapalReportError(string $message): void
+{
+    $channel = config_get('setting', 'Channel_Report');
+    if (!empty($channel)) {
+        telegram('sendmessage', [
+            'chat_id' => $channel,
+            'message_thread_id' => config_get('topic', 'errorreport'),
+            'text' => $message,
+            'parse_mode' => 'HTML',
+        ]);
+    }
+}
+
+function dornapalSettle(string $authority, bool $fromCron = false): string
+{
+    global $pdo, $textbotlang;
+
+    $stmt = $pdo->prepare("SELECT * FROM payment_report
+        WHERE Payment_Method = 'dornapal' AND BINARY dec_not_confirmed = ? LIMIT 1");
+    $stmt->execute([$authority]);
+    $payment = $stmt->fetch();
+    if (!$payment) {
+        return 'unknown';
+    }
+    if ($payment['payment_Status'] === 'paid') {
+        return 'done';
+    }
+
+    $verified = dornapalRequest('verify', ['authority' => $authority]);
+    $orderId = $payment['id_order'];
+    $trackingCode = $verified['payment']['trackingCode'] ?? null;
+    $report = sprintf($textbotlang['paymentGateway']['reportDornapal'], $payment['id_user'],
+        number_format((int) $payment['price']), $orderId,
+        dornapalIdentifier($trackingCode) ? htmlspecialchars($trackingCode, ENT_QUOTES, 'UTF-8') : '-');
+    if (isset($verified['error'])) {
+        if (!in_array($verified['error'], ['-200', '-206'], true)) {
+            return 'unavailable';
+        }
+        if (!$fromCron) {
+            dornapalReportError($textbotlang['paymentGateway']['dornapalInvalidKey'] . "\n" . $report);
+        }
+        return 'rejected';
+    }
+    if (($verified['payment']['status'] ?? null) !== 'CONFIRMED') {
+        return 'pending';
+    }
+    if (!dornapalVerificationMatches($verified, $payment)) {
+        error_log("Dornapal verification mismatch for order {$orderId}");
+        $pdo->prepare("UPDATE payment_report SET payment_Status = 'expire' WHERE id = ? AND payment_Status = 'Unpaid'")
+            ->execute([$payment['id']]);
+        dornapalReportError($textbotlang['paymentGateway']['dornapalMismatch'] . "\n" . $report);
+        return 'mismatch';
+    }
+    if (!claimPaymentPaid($orderId)) {
+        return 'done';
+    }
+
+    try {
+        dornapalDeliver($payment);
+    } catch (Throwable $error) {
+        error_log("Dornapal delivery needs review for order {$orderId}: " . $error->getMessage());
+        dornapalReportError($textbotlang['paymentGateway']['dornapalDeliveryError'] . "\n" . $report);
+        return 'review';
+    }
+
+    $channel = config_get('setting', 'Channel_Report');
+    if (!empty($channel)) {
+        telegram('sendmessage', [
+            'chat_id' => $channel,
+            'message_thread_id' => config_get('topic', 'paymentreport'),
+            'text' => $report,
+            'parse_mode' => 'HTML',
+        ]);
+    }
+    return 'done';
+}
+
+function dornapalDeliver(array $payment): void
+{
+    global $ManagePanel, $from_id, $textbotlang, $keyboard, $keyboardextendfnished, $Confirm_pay;
+
+    $oldFromId = $from_id;
+    $oldLanguage = $textbotlang;
+    $from_id = $payment['id_user'];
+    try {
+        $textbotlang = languagechange();
+        $ManagePanel ??= new ManagePanel();
+        DirectPayment($payment['id_order'], __DIR__ . '/images.jpg');
+
+        $cashback = (int) config_get('pay', 'chashbackdornapal', '0');
+        $reward = intdiv((int) $payment['price'] * $cashback, 100);
+        if ($reward > 0) {
+            addBalance($from_id, $reward);
+            sendmessage($from_id, sprintf($textbotlang['paymentGateway']['giftReport'], $reward), null, 'HTML');
+        }
+    } finally {
+        $from_id = $oldFromId;
+        $textbotlang = $oldLanguage;
+    }
+}
+
 function createPayaqayepardakht($price, $order_id)
 {
     global $domainhosts;
@@ -3179,4 +3543,116 @@ function extend_product_keyboard(array $invoice, array $user, ?string $category,
     }
     $kb['inline_keyboard'][] = [['text' => $textbotlang['keyboard']['backToPreviousMenu'], 'callback_data' => $backCallback]];
     return json_encode($kb);
+}
+function &idle_notice_cache(): array
+{
+    static $cache = [];
+    return $cache;
+}
+function idle_notice_preload(array $keys): void
+{
+    global $pdo;
+    $cache = &idle_notice_cache();
+    foreach (array_chunk(array_values(array_unique($keys)), 500) as $chunk) {
+        $stmt = $pdo->prepare("SELECT * FROM idle_notice_state WHERE item_key IN (" . implode(',', array_fill(0, count($chunk), '?')) . ")");
+        $stmt->execute($chunk);
+        $found = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $cache[$row['item_key']] = $row;
+            $found[$row['item_key']] = true;
+        }
+        foreach ($chunk as $key) {
+            if (!isset($found[$key])) {
+                $cache[$key] = false;
+            }
+        }
+    }
+}
+function idle_notice_cleanup(): void
+{
+    global $pdo;
+    $last = $pdo->query("SELECT changed_at FROM idle_notice_state WHERE item_key = '_cleanup'")->fetchColumn();
+    if ($last !== false && time() - (int) $last < 86400) {
+        return;
+    }
+    $pdo->prepare("INSERT INTO idle_notice_state (item_key,changed_at) VALUES ('_cleanup',?) ON DUPLICATE KEY UPDATE changed_at = VALUES(changed_at)")->execute([time()]);
+    $ids = [];
+    foreach ($pdo->query("SELECT item_key FROM idle_notice_state WHERE item_key LIKE 'inv:%'")->fetchAll(PDO::FETCH_COLUMN) as $key) {
+        $ids[substr($key, 4)] = $key;
+    }
+    foreach (array_chunk(array_keys($ids), 500) as $chunk) {
+        $stmt = $pdo->prepare("SELECT id_invoice FROM invoice WHERE id_invoice IN (" . implode(',', array_fill(0, count($chunk), '?')) . ") AND Status NOT IN ('removebyadmin', 'removeTime', 'removevolume', 'removebyuser', 'Unsuccessful')");
+        $stmt->execute($chunk);
+        $live = array_flip(array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
+        foreach ($chunk as $id) {
+            if (!isset($live[(string) $id])) {
+                $pdo->prepare("DELETE FROM idle_notice_state WHERE item_key = ?")->execute([$ids[$id]]);
+            }
+        }
+    }
+}
+function idle_notice_due(string $key, int $usedBytes, ?int $idleSinceTs = null): ?int
+{
+    global $pdo;
+    $days = max(1, (int) config_get('setting', 'idle_notice_days', 7));
+    $repeat = max(0, (int) config_get('setting', 'idle_notice_repeat', 0));
+    $now = time();
+    $cache = &idle_notice_cache();
+    if (array_key_exists($key, $cache)) {
+        $row = $cache[$key];
+    } else {
+        $row = $pdo->prepare("SELECT * FROM idle_notice_state WHERE item_key = ?");
+        $row->execute([$key]);
+        $row = $row->fetch(PDO::FETCH_ASSOC);
+    }
+    unset($cache[$key]);
+    if (!$row) {
+        $start = $idleSinceTs ? min($idleSinceTs, $now) : $now;
+        $pdo->prepare("INSERT INTO idle_notice_state (item_key,last_bytes,changed_at) VALUES (?,?,?)")->execute([$key, $usedBytes, $start]);
+        $row = ['last_bytes' => $usedBytes, 'changed_at' => $start, 'notice_at' => 0, 'notice_count' => 0];
+    } elseif ($usedBytes > 0 && $usedBytes != (int) $row['last_bytes']) {
+        $pdo->prepare("UPDATE idle_notice_state SET last_bytes = ?, changed_at = ?, notice_at = 0, notice_count = 0 WHERE item_key = ?")->execute([$usedBytes, $now, $key]);
+        return null;
+    } elseif ($usedBytes != (int) $row['last_bytes']) {
+        $pdo->prepare("UPDATE idle_notice_state SET last_bytes = ? WHERE item_key = ?")->execute([$usedBytes, $key]);
+    }
+    $changedAt = $idleSinceTs !== null ? max((int) $row['changed_at'], min($idleSinceTs, $now)) : (int) $row['changed_at'];
+    if ((int) $row['notice_count'] > 0 && $changedAt > (int) $row['notice_at']) {
+        $pdo->prepare("UPDATE idle_notice_state SET notice_at = 0, notice_count = 0, changed_at = ? WHERE item_key = ?")->execute([$changedAt, $key]);
+        $row['notice_count'] = 0;
+    }
+    $idleDays = intdiv($now - $changedAt, 86400);
+    if ($idleDays < $days)
+        return null;
+    if ((int) $row['notice_count'] > 0) {
+        if ($repeat == 0 || $now - (int) $row['notice_at'] < $repeat * 86400)
+            return null;
+    }
+    return $idleDays;
+}
+
+function idle_notice_mark_sent(string $key): void
+{
+    global $pdo;
+    $cache = &idle_notice_cache();
+    unset($cache[$key]);
+    $pdo->prepare("UPDATE idle_notice_state SET notice_at = ?, notice_count = notice_count + 1 WHERE item_key = ?")->execute([time(), $key]);
+}
+
+function idle_notice_restart(string $key, int $usedBytes): void
+{
+    global $pdo;
+    $pdo->prepare("REPLACE INTO idle_notice_state (item_key,last_bytes,changed_at) VALUES (?,?,?)")->execute([$key, $usedBytes, time()]);
+}
+
+function idle_notice_text(array $lang, string $serviceName, int $idleDays, bool $withSupport): string
+{
+    $setting = config_all('setting');
+    $n = $lang['users']['notify'];
+    $text = sprintf($n['idleNotice'], $serviceName, $idleDays);
+    $support = trim((string) ($setting['id_support'] ?? ''));
+    if ($withSupport && $support !== '') {
+        $text .= sprintf($n['idleNoticeSupport'], '@' . ltrim($support, '@'));
+    }
+    return $text . $n['idleNoticeNote'];
 }

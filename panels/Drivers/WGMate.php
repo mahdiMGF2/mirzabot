@@ -65,6 +65,7 @@ class WGMatePanelDriver extends BasePanelDriver
                 'status' => status_wgmate($UsernameData),
                 'username' => $UsernameData['username'],
                 'data_limit' => $UsernameData['quotaBytes'] ?? 0,
+                'on_hold' => ($UsernameData['holdDays'] ?? 0) > 0 && $UsernameData['expiresAt'] == "",
                 'expire' => $UsernameData['expiresAt'] == "" ? 0 : strtotime($UsernameData['expiresAt']),
                 'online_at' => $UsernameData['connection'] == "online" ? "online" : $UsernameData['lastHandshakeAt'],
                 'used_traffic' => $UsernameData['usedBytes'],

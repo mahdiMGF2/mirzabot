@@ -255,6 +255,8 @@ return [
                         'addedNotice' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
                         'deductedNotice2' => '❌ 尊敬的用户，已从您的钱包余额中扣除 %s 托曼。',
                         'addedNotice2' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
+                        'paymentReversedNotice' => '❌ 付款 %s（金额 %s）已被管理员取消。',
+                        'paymentAmountFixedNotice' => 'ℹ️ 付款 %s 的金额已被管理员从 %s 修改为 %s。',
                         'addedNotice3' => '💎 尊敬的用户，已向您的钱包余额添加 %s 托曼。',
                         'manualAddNote' => '📝 管理员备注：%s',
                         'addedNotice5' => '💰尊敬的用户，已向您的余额添加 %s 托曼。',
@@ -311,7 +313,6 @@ return [
 
 ⚠️  最低金额为 <b>%s</b>，最高为 <b>%s</b> 托曼',
                         'giftDeposit' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
-                        'giftDepositIranpay' => '🎁 尊敬的用户，%s 托曼已作为礼物存入您的账户。',
                         'invoiceCreated' => '✅ 已创建付款发票。
 
 🔢 发票编号：%s
@@ -391,6 +392,16 @@ return [
 ❌ 此交易有效期为一天；之后无法对此交易进行付款。        
 
 ✅ 如有问题，您可以联系客服',
+                        'dornapalCardInvoice' => '💰 准确转账金额：<b>%s 里亚尔</b>
+⏳ 有效期至德黑兰时间 <b>%s</b>
+
+%s
+
+⚠️ 请向上述任意一张银行卡转账准确金额，不要四舍五入。银行确认后，付款会自动入账。
+请勿在此时间之后转账。逾期转账可能无法确认。如已过期，请重新发起付款。',
+                        'dornapalCardDetails' => '💳 卡号：<code>%s</code>',
+                        'dornapalCardHolder' => '👤 持卡人：%s',
+                        'dornapalCardBank' => '🏦 银行：%s',
                         'abangatewayCardInvoice' => '✅ 您的交易已创建
 
 🛒 跟踪码：<code>%s</code>
@@ -644,6 +655,14 @@ https://t.me/%s?start=%s',
                         'invalidTimeRange' => '❌ 提交的时间无效。时间必须在 {maintime} 天到 {maxtime} 天之间',
                 ],
                 'extend' => [
+                        'typeLimited' => '限量',
+                        'typeUnlimited' => '不限量',
+                        'typeTimed' => '限时',
+                        'typeNoExpiry' => '无到期',
+                        'typeChangeWarning' => '⚠️ 注意：您的服务类型将从“%s”变为“%s”。
+这会完全重置流量和时间，剩余部分不会转入新周期。
+如果想保留剩余流量或时间，请购买新服务，而不是续费。
+请点击确认按钮继续。',
                         'confirm' => '确认续费',
                         'discount' => '🎁 使用优惠码',
                         'emptyServiceforExtend' => '❌ 您没有可续费的服务。',
@@ -678,6 +697,9 @@ https://t.me/%s?start=%s',
                         'planNotAvailable' => '❌ 无法使用当前套餐续费。请从头执行各步骤并选择其他套餐。',
                         'restartError' => '❌ 发生了错误。请从头执行续费步骤。',
                         'errorSupport' => '❌ 续费服务时发生错误；请联系客服',
+                        'adminRenewNotice' => '📣 您的服务 %s 已由管理员续费。
+🔋 流量：%s GB
+⏱ 时长：%s 天',
                         'giftCharged' => '恭喜 🎉
 📌 作为续费礼品，金额 %s 托曼已充值到您的账户',
                         'giftChargedFn' => '恭喜 🎉
@@ -805,6 +827,15 @@ https://t.me/%s?start=%s',
                         'sendNote' => '📝 请发送您的新备注（最多可发送 150 个字符）。',
                 ],
                 'notify' => [
+                        'idleNotice' => '👋 尊敬的用户，您好
+您的服务“%s”已约 %s 天未使用。',
+                        'idleNoticeSupport' => '
+如果连接有问题或需要帮助，请联系客服：%s',
+                        'idleNoticeNote' => '
+
+（如果一切正常，这只是一条提醒，无需任何操作。）',
+                        'idleReport' => '📌 未使用提醒
+已发送消息数：%s',
                         'deleteInfo' => '📌 删除定时任务通知
 
 服务用户名：‌ <code>%s</code>
@@ -1367,6 +1398,66 @@ n2',
                 'Payment' => [
                         'reasonRejecting' => '请发送拒绝该支付的原因',
                         'rejected' => '⭕️ 支付已成功拒绝，并已向用户发送消息',
+                        'fixBtnOpen' => '🛠 修正账单',
+                        'fixNotPaid' => '⚠️ 该付款已不是“已确认”状态，无法修改。',
+                        'fixMenu' => '🛠 修正账单
+
+🛒 付款编号：<code>%s</code>
+🙍‍♂️ 用户 ID：<code>%s</code>
+💰 金额：%s
+📦 类型：%s
+%s',
+                        'fixType_topup' => '钱包充值',
+                        'fixType_buy' => '购买新服务',
+                        'fixType_extend_user' => '服务续费',
+                        'fixType_extra_user' => '增加流量',
+                        'fixType_extra_time_user' => '增加时长',
+                        'fixLinkedService' => '⚜️ 服务：<code>%s</code>',
+                        'fixBtnAmount' => '✏️ 修改金额',
+                        'fixBtnCancel' => '🗑 取消账单',
+                        'fixBtnBack' => '🔙 返回',
+                        'fixConfirmCancel' => '❓ 取消账单 <code>%s</code>
+
+确认后将执行：
+%s',
+                        'fixPlanStatus' => '• 账单状态变为“已取消”，并从财务报表中移除',
+                        'fixPlanDelete' => '• 服务 <code>%s</code> 将从面板中删除',
+                        'fixPlanDisable' => '• 服务 <code>%s</code> 将被停用（不删除）',
+                        'fixPlanNoService' => '• 未找到可取消的服务（已被删除或未创建）。钱包不会自动变动；如有需要请使用手动增加或扣除余额 ⚠️ 不会向用户退还任何款项。',
+                        'fixPlanOrderFailed' => '• 该订单未完成，款项已退回钱包',
+                        'fixPlanWalletUnknown' => '⚠️ 该服务曾由管理员续费，无法确定购买时的钱包部分，钱包不会变动；如有需要请手动调整余额',
+                        'fixPlanWalletAdd' => '• 将向用户钱包增加 %s',
+                        'fixPlanWalletDeduct' => '• 将从用户钱包扣除 %s（余额不足则跳过）',
+                        'fixNoteCashback' => 'ℹ️ 已发放的返现和推荐佣金不会撤回',
+                        'fixBtnGoNotify' => '✅ 取消并通知用户',
+                        'fixBtnGoSilent' => '✅ 取消，不通知用户',
+                        'fixAskAmount' => '✏️ 请发送正确的金额（英文数字）：',
+                        'fixSameAmount' => 'ℹ️ 新金额与当前金额相同，未做任何更改',
+                        'fixConfirmAmount' => '❓ 修改账单 <code>%s</code> 的金额
+
+当前金额：%s
+新金额：%s
+
+%s
+
+是否同时将差额应用到钱包？',
+                        'fixBtnWalletNotify' => '✅ 修改 + 钱包 + 通知用户',
+                        'fixBtnWalletSilent' => '✅ 修改 + 钱包，不通知',
+                        'fixBtnRecordNotify' => '📝 仅修改账单 + 通知用户',
+                        'fixBtnRecordSilent' => '📝 仅修改账单，不通知',
+                        'fixPanelFailed' => '❌ 在面板上删除或停用服务失败。未做任何更改，请重试。',
+                        'fixDoneCancel' => '✅ 账单 <code>%s</code> 已取消。',
+                        'fixDoneDeleted' => '🗑 服务 %s 已从面板删除',
+                        'fixDoneDisabled' => '⏸ 服务 %s 已停用',
+                        'fixDoneNotDisabled' => '⚠️ 服务 %s 无法自动停用，仍可使用；请在面板中手动停用',
+                        'fixDoneWallet' => '💰 钱包变动：%s',
+                        'fixWalletLow' => '⚠️ 用户余额不足，无法扣除；钱包未变动。如有需要请使用手动扣除余额',
+                        'fixAbortLow' => '❌ 用户余额不足，无法收回款项。未做任何更改：付款仍为已确认状态，服务未被改动。',
+                        'fixWalletUndoFailed' => '⚠️ 钱包变动（%s）无法自动撤销，请手动修正用户余额。',
+                        'fixAmountChanged' => '⚠️ 付款金额在此期间已发生变化，请重新进行金额修正。',
+                        'fixDoneAmount' => '✅ 账单 <code>%s</code> 的金额已从 %s 修改为 %s。',
+                        'fixLogCancel' => '账单已被管理员 %s 取消',
+                        'fixLogAmount' => '金额从 %s 修改为 %s（管理员 %s）',
                         'reviewedPayment' => '❌ 该支付已被其他管理员审核过',
                         'askManualAddNote' => '📝 请为用户写一条备注，说明为何向其钱包充入这笔金额（例如：收据金额与账单不符）。无需备注请发送短横线（-）。',
                         'manualAddLog' => '收据金额：%s | 手动充入钱包：%s | 备注：%s',
@@ -1475,11 +1566,11 @@ n2',
                         'askNote2' => ' 🗒 请发送该产品的备注。此备注将显示在用户的预开账单中。',
                         'askNewPrice' => '请发送新价格',
                         'priceUpdated' => '✅ 产品价格已更新',
-                        'askDeviceLimit' => '👥 请发送此产品的用户限制：可同时连接的设备数量。0 表示不限。',
-                        'invalidDeviceLimit' => '❌ 请发送 0 到 1000 之间的数字（0 = 不限）。',
-                        'deviceLimitUpdated' => '✅ 产品用户限制已更新。新服务和续费将使用此限制。',
+                        'askDeviceLimit' => '👥 请发送此产品的用户限制：可连接的设备数量。0 表示不限或默认值。',
+                        'invalidDeviceLimit' => '❌ 请发送 0 到 1000 之间的数字（0 = 不限或默认值）。',
+                        'deviceLimitUpdated' => '✅ 产品用户限制已更新。新服务将使用此限制。',
                         'deviceLimitLine' => '👥 用户限制：%s',
-                        'deviceLimitUnlimited' => '不限',
+                        'deviceLimitUnlimited' => '不限或默认值',
                         'askNewNote' => '请发送新的备注',
                         'noteUpdated' => '✅ 产品备注已更新',
                         'selectNewCategory' => '请选择新的分类名称',
@@ -1599,6 +1690,9 @@ n2',
 🛍 产品：%s
 💸 金额：%s 土曼
 🧑‍💼 管理员：<code>%s</code>',
+                        'productNotForPanel' => '❌ 所选面板无法使用此产品。请通过按钮选择该面板的产品。',
+                        'productNotFound' => '❌ 未找到该名称的产品。',
+                        'noProductForPanel' => '❌ 该面板没有可用产品。请选择其他面板。',
                         'stepFour' => '📌 请发送产品名称。',
                         'stepThree' => '📌 请选择配置位置。',
                         'stepTwo' => '📌 请发送该用户的配置用户名。',
@@ -1685,6 +1779,9 @@ n2',
                         'noneFound' => '❌ 没有机器人',
                         'webhookRunning' => '📌 正在执行 webhook ...',
                         'webhookDone' => '✅ webhook 执行成功。',
+                        'updateDone' => '✅ 代理机器人已更新到版本 %s。（%s / %s 个机器人）',
+                        'updateFailed' => '❌ 以下机器人未更新：
+%s',
                         'activatedUrlAlt' => 'https://api.telegram.org/bot%s/sendmessage?chat_id=%s&text=✅ 尊敬的用户，您的机器人已成功安装。',
                         'created' => '✅ 代理机器人创建成功。
 ⚙️ 机器人用户名：@%s
@@ -1699,6 +1796,7 @@ n2',
 🔹 重置时间，叠加流量：时间从今天重新计算，套餐流量叠加到当前流量上；用量不清零。
 🔹 重置流量，叠加时间：用量清零，流量等于套餐流量；套餐天数叠加到当前到期时间上。
 🔹 剩余结转到下月：用量清零，剩余流量加到套餐流量上，天数叠加到当前到期时间上。
+🔹 重置时间，结转剩余流量：用量清零，剩余流量加到套餐流量上，时间从今天重新计算。
 🔹 智能续费：到期前按“结转剩余”处理，到期后按“重置流量和时间”处理。',
                         'saveData' => '✅ 服务续费方式已成功更新',
                         'invalidMethod' => '❌ 续费方式无效；请从下方列表中选择正确的续费方式',
@@ -1831,6 +1929,10 @@ trojan://xyz',
                         'notConnected' => '未连接',
                 ],
                 'cronjob' => [
+                        'askIdleDays' => '📌 活跃服务连续多少天未使用后，向用户发送提醒？
+当前值：%s 天',
+                        'askIdleRepeat' => '📌 如果用户仍未使用，每隔多少天重复提醒？（0 = 只发送一次）
+当前值：%s',
                         'changedData' => '✅ 更改已成功保存',
                         'setDayRemove' => '📌 请发送在到期后多少天删除已到期账户
 当前时间： ',
@@ -1883,6 +1985,17 @@ nowpayments.io
                         'askAqayePardakhtMerchant' => '💳 从 Aghaye Pardakht 获取您的商户代码并在此部分输入
         
 您当前的商户代码：%s',
+'dornapalMissingKeys' => '请输入支付网关密钥和 Webhook 密钥',
+'dornapalDisplayCurrent' => '付款显示方式：%s',
+'dornapalDisplayPage' => '付款页面',
+'dornapalDisplayChat' => '在机器人内',
+'askDornapalMerchantKey' => '请输入 Dornapal 支付设置中的商户密钥。',
+'askDornapalWebhookSecret' => '复制以下地址，在 Dornapal 控制面板打开「支付网关设置 → Webhook」，将地址粘贴到 Webhook URL 字段并保存。
+
+<code>%s</code>
+
+然后从同一页面复制 Webhook 密钥，并发送到此聊天。',
+'dornapalWebhookSecretExpected' => '请在 Dornapal 控制面板保存地址，并在此聊天中发送 Webhook 密钥。',
 'askVarizaApiToken' => '💳 请从 Variza 控制面板（个人资料 → API 密钥）输入您的 Variza API 令牌
 
 当前密钥：<code>%s</code>',
@@ -1901,9 +2014,6 @@ nowpayments.io
                         'askTronWallet' => '💳 请发送您的 Tron trc20 钱包地址
         
         您当前的钱包：%s',
-                        'askApiCode' => '📌 请发送您的 API 代码。
-        
-        您当前的商户：%s',
                         'askApiCode2' => '请在此部分发送收到的 api
         
 您当前的商户代码：%s',
@@ -2319,6 +2429,30 @@ support 权限级别可访问用户服务和客服消息回复部分',
                         'askVolume' => '📌 请发送您请求的流量。',
                         'askTime' => '⌛️ 请选择您的服务时长 ',
                         'renewErrorSupport' => '❌ 续费服务时发生错误；请联系客服',
+                        'extAdminPickPlan' => '📌 请选择续费套餐。
+
+💰 用户钱包余额：%s 土曼
+下一步可选择从用户钱包扣款或免费续费。',
+                        'extAdminNoPlan' => '❌ 该服务的面板和用户类型没有可用套餐。您可以使用手动流量和天数。',
+                        'extAdminOnHold' => '❌ 用户尚未连接到此服务，未扣款。请在首次连接后续费，或选择免费续费。',
+                        'extAdminLowBalance' => '❌ 用户钱包余额（%s 土曼）不足以支付本次续费（%s 土曼）。
+
+请先为钱包充值。',
+                        'extAdminManualBtn' => '✍️ 手动流量和天数（不扣费）',
+                        'extAdminConfirm' => '📜 服务 %s 的续费账单
+
+🛍 产品名称：%s
+⏱ 续费时长：%s 天
+🔋 续费流量：%s GB
+💸 套餐价格（含用户折扣）：%s 土曼
+🎁 续费返现：%s 土曼
+💳 将从钱包扣除：%s 土曼
+💰 用户当前余额：%s 土曼',
+                        'extAdminConfirmBtn' => '✅ 续费并从用户钱包扣费',
+                        'extAdminFreeBtn' => '🆓 免费续费（不扣费）',
+                        'extAdminDonePaid' => '✅ 服务 %s 已续费，已从用户钱包扣除 %s 土曼。
+💰 用户新余额：%s 土曼',
+                        'extAdminUserNotice' => '📣 管理员已将您的服务 %s 续费为套餐 %s，并从您的钱包扣除了 %s 土曼。',
                         'confirmDeleteFromDb' => '📌 确认下方选项后，此服务将从机器人数据库中彻底删除，且不再计入账户统计（此部分不会从面板删除服务，仅从机器人数据库删除）',
                         'deleted' => '✅ 服务删除成功。',
                         'detailRow' => '
@@ -2623,6 +2757,20 @@ f,n.n2',
                         'userUnblocked' => '数字 ID 为
 %s 的用户已在机器人中被解封 
 封禁管理员：%s',
+                        'paymentFixCancel' => '🛠 管理员取消了账单
+
+👮 管理员：<code>%s</code>
+👤 用户：<code>%s</code> @%s
+🛒 付款：<code>%s</code>
+💰 金额：%s
+%s',
+                        'paymentFixAmount' => '🛠 管理员修改了账单金额
+
+👮 管理员：<code>%s</code>
+👤 用户：<code>%s</code> @%s
+🛒 付款：<code>%s</code>
+💰 金额：%s → %s
+%s',
                         'balanceManualAdd' => '管理员确认卡对卡收据并手动增加余额
         
 用户数字 ID：%s
@@ -2663,6 +2811,16 @@ f,n.n2',
 面板名称：%s
 服务用户名：%s
 错误原因：%s',
+                        'renewedByAdminPaid' => '⭕️ 管理员已为用户续费服务，费用已从用户钱包扣除。
+
+🪪 管理员数字 ID：<code>%s</code>
+🪪 用户数字 ID：<code>%s</code>
+🛍 产品名称：%s
+👤 客户在面板中的用户名：%s
+📍 服务位置：%s
+💳 扣除金额：%s 土曼
+💰 扣费前余额：%s 土曼
+💰 扣费后余额：%s 土曼',
                         'renewedByAdmin' => '⭕️ 管理员续费了用户的服务。
         
 用户信息： 
@@ -2924,11 +3082,6 @@ f,n.n2',
 - 💎 已付：%s XNO
 - 🔗 区块：<code>%s</code>
 - 💳 支付方式 :  Nano (XNO)',
-                        'newPaymentIranpay' => '💵 新付款
-- 👤 用户用户名：@%s
-- 🆔用户数字 ID：%s
-- 💸 交易金额 %s
-- 💳 支付方式：第三里亚尔货币',
                         'membershipGiftPaid' => '🎁 会员礼品支付
  -数字 ID：%s
  - 用户名：@%s
@@ -3769,6 +3922,7 @@ f,n.n2',
 🧑‍🦯 您可以通过按下方按钮并选择您的操作系统来获取连接方法',
                 'wheelLuck' => '🎲 幸运转盘',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza（自动点对点转账',
         ],
         'keyboard' => [
@@ -3797,6 +3951,7 @@ f,n.n2',
                 'addOrder' => '🛒 添加订单',
                 'addProduct' => '🛍 添加产品',
                 'addTimeConvertVolume' => '剩余结转到下月',
+                'resetTimeConvertVolume' => '重置时间，结转剩余流量',
                 'smartRenew' => '智能续费（到期前：结转剩余；到期后：从零开始）',
                 'addTimeVolumeNextMonth' => '叠加流量和时间',
                 'adminDeletedService' => '🔗 一位管理员从机器人数据库中删除了一个服务。
@@ -3824,7 +3979,6 @@ f,n.n2',
                 'allUserList' => '所有用户列表',
                 'allUsers' => '所有用户',
                 'alreadyReviewed' => '此请求已由另一位管理员审核',
-                'apiIranPay' => '里亚尔货币网关 api',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 应用下载链接',
                 'appDownloadLinkAlt' => '🔗应用下载链接',
@@ -3868,7 +4022,6 @@ f,n.n2',
                 'cashbackIranPay2' => '💰 CubePay 返现',
                 'feeStatusIranPay2' => '🧾 CubePay 手续费（开/关）',
                 'feeAmountIranPay2' => '💵 CubePay 手续费数值',
-                'cashbackIranPay3' => '💰 第三里亚尔货币返现',
                 'cashbackNowPayment' => '💰 nowpayment 返现',
                 'cashbackStar' => '💰 Star 返现',
                 'cashbackZarinPal' => '💰 ZarinPal 返现',
@@ -3907,6 +4060,7 @@ f,n.n2',
                 'cronDelete' => '❌ 删除定时任务',
                 'cronDeleteVolume' => '❌ 流量删除定时任务',
                 'cronFirstConnection' => '🕚 首次连接定时任务',
+                'idleNoticeBtn' => '📭 未使用提醒',
                 'cronMessageStatus' => '🕚 定时任务消息发送状态',
                 'cronTest' => '🔓测试定时任务',
                 'cronTime' => '🕚 时间定时任务',
@@ -3943,7 +4097,6 @@ f,n.n2',
                 'deleteService' => '❌ 删除服务',
                 'deleteServiceFull' => '🗑 彻底删除服务',
                 'deleteUserAffiliates' => '🔄 删除用户的下线',
-                'diamondPayment' => '💎 付款',
                 'disableShowCard' => '💰  停用卡号显示',
                 'discountPercent' => '🎁 折扣百分比',
                 'discountPercentDesc' => '📌 请发送如果用户已进行任何购买时您希望用户获得的折扣百分比。',
@@ -3998,7 +4151,6 @@ f,n.n2',
                 'infoUpdated' => '信息已更新',
                 'iranPay1Label' => '第一里亚尔货币',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => '第三里亚尔货币',
                 'iranPay4Label' => 'AbanGateway',
                 'apiIranPay4' => '🔑 AbanGateway 密钥',
                 'endpointIranPay4' => '🔗 AbanGateway 网关地址',
@@ -4028,7 +4180,6 @@ f,n.n2',
                 'maxAmountCryptoOffline' => '⬆️ 离线加密货币最高金额',
                 'maxAmountIranPay1' => '⬆️ 里亚尔货币最高金额',
                 'maxAmountIranPay2' => '⬆️ CubePay 最高金额',
-                'maxAmountIranPay3' => '⬆️ 第三里亚尔货币最高金额',
                 'maxAmountNowPayment' => '⬆️ nowpayment 最高金额',
                 'maxAmountStar' => '⬆️ Star 最高金额',
                 'maxAmountZarinPal' => '⬆️ ZarinPal 最高金额',
@@ -4042,7 +4193,6 @@ f,n.n2',
                 'minAmountCryptoOffline' => '⬇️ 离线加密货币最低金额',
                 'minAmountIranPay1' => '⬇️ 里亚尔货币最低金额',
                 'minAmountIranPay2' => '⬇️ CubePay 最低金额',
-                'minAmountIranPay3' => '⬇️ 第三里亚尔货币最低金额',
                 'minAmountNowPayment' => '⬇️ nowpayment 最低金额',
                 'minAmountStar' => '⬇️ Star 最低金额',
                 'minAmountZarinPal' => '⬇️ ZarinPal 最低金额',
@@ -4084,6 +4234,7 @@ f,n.n2',
                 'quickSetVolumePrice' => '🔋 快速设置流量价格',
                 'rebecca' => 'Rebecca',
                 'reWebhookAgentBots' => '🔗 重新设置代理机器人 webhook',
+                'updateAgentBots' => '♻️ 更新代理机器人',
                 'setBotCommands' => '⛏ 机器人命令',
                 'apiToken' => '🔑 API 令牌',
                 'receiveMembershipGift' => '🎁 领取会员礼品',
@@ -4136,7 +4287,6 @@ f,n.n2',
                 'setEducationCryptoOffline' => '📚 设置离线货币教程 ',
                 'setEducationIranPay1' => '📚 设置第一里亚尔货币教程',
                 'setEducationIranPay2' => '📚 设置 CubePay 教程',
-                'setEducationIranPay3' => '📚 设置第三里亚尔货币教程',
                 'setEducationNowPayment' => '📚 设置 nowpayment 教程',
                 'setEducationStar' => '📚 设置 Star 教程',
                 'setEducationZarinPal' => '📚 设置 ZarinPal 教程',
@@ -4233,6 +4383,15 @@ f,n.n2',
                 'yes' => '是',
                 'yesterday' => '☀️ 昨天',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalDisplayMode' => '更改付款显示方式',
+                'dornapalCopyRial' => '复制里亚尔金额',
+                'dornapalMerchantKey' => 'Dornapal 商户密钥',
+                'dornapalWebhookSecret' => 'Dornapal Webhook 密钥',
+                'cashbackDornapal' => 'Dornapal 返现',
+                'minAmountDornapal' => 'Dornapal 最低付款金额',
+                'maxAmountDornapal' => 'Dornapal 最高付款金额',
+                'setEducationDornapal' => 'Dornapal 使用说明',
                 'varizaGateway' => 'Variza',
 'varizaApiToken' => 'Variza API 令牌',
 'varizaWebhookSecret' => 'Variza Webhook 密钥',
@@ -4476,6 +4635,7 @@ f,n.n2',
                 'paymentMethodRialGateway2' => '里亚尔网关 2',
                 'paymentMethodRialGateway3' => '里亚尔网关 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => '总数',
@@ -4548,7 +4708,7 @@ f,n.n2',
                 'productThirtyValue' => '۳۰',
                 'productTomanUnit' => '取消',
                 'productUnlimitedLabel' => '说明',
-                'productLimitIp' => '同时在线 IP/用户限制（0 = 不限；x-ui 和 Ovira 服务）',
+                'productLimitIp' => '用户限制（0 = 不限或默认值）',
                 'productVolumeGbSuffix' => '流量 (GB)',
                 'productZeroValue' => '۰',
                 'productsHeading' => '已登记产品',
@@ -4906,6 +5066,16 @@ f,n.n2',
 - 💸 交易金额 %s
 - 📥 已存入的 Tron 金额：%s
 - 💳 支付方式：nowpayment',
+                'dornapalPending' => '等待付款确认',
+                'dornapalReview' => '付款已确认，请联系支持人员核查订单。',
+                'dornapalMismatch' => '⚠️ Dornapal 已确认付款，但付款信息与以下订单不符。请核对金额和订单编号。',
+                'dornapalInvalidKey' => '⚠️ Dornapal 拒绝了付款查询。商户密钥错误或属于其他网关。请更正密钥，然后检查以下订单。',
+                'dornapalDeliveryError' => '⚠️ Dornapal 付款已确认。请检查订单交付和返现情况。',
+                'reportDornapal' => '💵 Dornapal 付款
+用户 <code>%s</code>
+金额（土曼） %s
+订单 <code>%s</code>
+跟踪码 <code>%s</code>',
                 'reportVariza' => '💵 新付款
 - 👤 用户用户名：@%s
 - 🆔 用户数字 ID：%s

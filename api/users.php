@@ -628,17 +628,14 @@ function usr_active_bot_agent(array $data, string $method): void
         error_log('Failed to remove existing bot directory: ' . $dirsource);
         sendJsonResponse(false, "unable to prepare bot directory", [], 500);
     }
-    if (!copyDirectoryContents($destination . '/vpnbot/Default', $dirsource)) {
+    if (!copyDirectoryContents($destination . '/vpnbot/update', $dirsource)) {
         error_log('Failed to copy default bot files into: ' . $dirsource);
         sendJsonResponse(false, "unable to create bot files", [], 500);
     }
-    $contentconfig = file_get_contents($dirsource . "/config.php");
-    if ($contentconfig === false) {
-        error_log('Missing bot config template in: ' . $dirsource);
+    if (file_put_contents($dirsource . "/config.php", "<?php\n\n\$ApiToken = " . var_export($data['token'], true) . ";\n") === false) {
+        error_log('Failed to write bot config in: ' . $dirsource);
         sendJsonResponse(false, "unable to create bot files", [], 500);
     }
-    $new_code = str_replace('BotTokenNew', $data['token'], $contentconfig);
-    file_put_contents($dirsource . "/config.php", $new_code);
     $agent_secret = bin2hex(random_bytes(24));
     setAgentWebhook($data['token'], $data['chat_id'], $botUsername, $agent_secret);
     file_get_contents(sprintf($textbotlang['Admin']['agentbot']['activatedUrl'], $data['token'], $data['chat_id']));

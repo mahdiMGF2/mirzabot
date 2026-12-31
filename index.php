@@ -293,6 +293,33 @@ if (floor($TimeLastMessage / 60) >= 1) {
 }
 
 
+if (preg_match('/\A\/start dp_([a-f0-9]{20})\z/', $text, $dornapalReturn)) {
+    if ($Chat_type !== 'private') {
+        return;
+    }
+
+    $payment = select('payment_report', '*', 'id_order', $dornapalReturn[1], 'select');
+    $result = 'unknown';
+    if ($payment && $payment['Payment_Method'] === 'dornapal' && (string) $payment['id_user'] === (string) $from_id) {
+        try {
+            $result = dornapalSettle($payment['dec_not_confirmed']);
+        } catch (Throwable $error) {
+            error_log('Dornapal bot return failed for order ' . $payment['id_order'] . ': ' . $error->getMessage());
+            $result = 'unavailable';
+        }
+    }
+
+    $gatewayTexts = $textbotlang['paymentGateway'];
+    $message = match ($result) {
+        'done' => $gatewayTexts['statusSuccess'],
+        'pending', 'unavailable', 'rejected' => $gatewayTexts['dornapalPending'],
+        'review' => $gatewayTexts['dornapalReview'],
+        default => $gatewayTexts['statusFailed'],
+    };
+    sendmessage($from_id, $message, $keyboard, 'HTML');
+    return;
+}
+
 if (strpos($text, "/start ") !== false && $user['step'] != "gettextSystemMessage") {
     $affiliatesid = explode(" ", $text)[1];
     if (!in_array($affiliatesid, ['start', "usertest", "/start", "buy", "help"])) {
@@ -1452,7 +1479,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         ]
     ]);
     $dataoutput = $ManagePanel->Change_status($nameloc['username'], $nameloc['Service_location']);
-    if ($dataoutput['status'] == "Unsuccessful") {
+    if (!is_array($dataoutput) || $dataoutput['status'] == "Unsuccessful") {
         Editmessagetext($from_id, $message_id, $textbotlang['users']['status']['notchanged'], $bakinfos);
         return;
     }
@@ -1711,6 +1738,12 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $pricelastextend = $product['price_product'];
     }
     $textextend = sprintf($textbotlang['users']['extend']['invoiceCreated'], $nameloc['username'], $product['name_product'], $pricelastextend, $product['Service_time'], $product['Volume_constraint'], $product['note'], $user['Balance']);
+    $currentInfo = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
+    if ($currentInfo['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
+        return;
+    }
+    $textextend .= renewal_type_warning($textbotlang, $currentInfo['data_limit'] ?? null, $product['Volume_constraint'], $currentInfo['expire'] ?? null, $product['Service_time'], (!empty($currentInfo['on_hold']) || ($currentInfo['status'] ?? '') === 'on_hold'));
     if ($user['step'] == "getvolumecustomuserforextend") {
         sendmessage($from_id, $textextend, $keyboardextend, 'HTML');
     } else {
@@ -1792,6 +1825,12 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     if ($info_product['price_product'] < 0)
         $info_product['price_product'] = 0;
     $textextend = sprintf($textbotlang['users']['extend']['invoiceCreated2'], $nameloc['username'], $info_product['name_product'], $info_product['price_product'], $info_product['Service_time'], $info_product['Volume_constraint'], $info_product['note'], $user['Balance']);
+    $currentInfo = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
+    if ($currentInfo['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
+        return;
+    }
+    $textextend .= renewal_type_warning($textbotlang, $currentInfo['data_limit'] ?? null, $info_product['Volume_constraint'], $currentInfo['expire'] ?? null, $info_product['Service_time'], (!empty($currentInfo['on_hold']) || ($currentInfo['status'] ?? '') === 'on_hold'));
     $keyboardextend = json_encode([
         'inline_keyboard' => [
             [
@@ -1980,12 +2019,13 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         "oldvolume" => $DataUserOut['data_limit'],
         "oldtime" => $DataUserOut['expire'],
         'code_product' => $prodcut['code_product'],
-        'id_order' => $randomString
+        'id_order' => $randomString,
+        'discount_code' => $discountApplied
     ));
     $type = "extend_user";
     $status = "paid";
     $extend_json = json_encode($extend);
-    $stmt->execute([$from_id, $nameloc['username'], $value, $type, $dateacc, $prodcut['price_product'], $extend_json, $status]);
+    $stmt->execute([$from_id, $nameloc['username'], $value, $type, $dateacc, $pricelastextend + $cashbackextend, $extend_json, $status]);
     update("invoice", "Status", "active", "id_invoice", $id_invoice);
     if (intval($setting['scorestatus']) == 1 and !in_array($from_id, $admin_ids)) {
         sendmessage($from_id, $textbotlang['users']['affiliates']['pointsEarned2Alt'], null, 'html');
@@ -4872,7 +4912,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     update("user", "Processing_value", $balancelast, "id", $from_id);
     sendmessage($from_id, $textbotlang['users']['Balance']['selectPayment'], $step_payment, 'HTML');
     step('get_step_payment', $from_id);
-} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "iranpay3", "digitaltron", "startelegrams", "nano"])) {
+} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "dornapal", "digitaltron", "startelegrams", "nano"])) {
     if ($user['step'] == "get_step_payment_buy") {
         $pending_order = select("invoice", "*", "id_invoice", $user['Processing_value_one'], "select");
         if ($pending_order == false || $pending_order['Status'] != "unpaid") {
@@ -5115,6 +5155,67 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendGatewayTutorial($from_id, "helpvariza");
         $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
         updatePaymentMessageId($message_id, $randomString);
+    } elseif ($datain == "dornapal") {
+        if (!dornapalEnabled()) {
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            return;
+        }
+        $amount = (int) $user['Processing_value'];
+        $mainbalance = max(1000, (int) config_get('pay', 'minbalancedornapal', 1000));
+        $maxbalance = min(29000000, (int) config_get('pay', 'maxbalancedornapal', 29000000));
+        if ($amount < $mainbalance || $amount > $maxbalance) {
+            $mainbalance = number_format($mainbalance);
+            $maxbalance = number_format($maxbalance);
+            sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => $mainbalance, '{maxbalance}' => $maxbalance]), null, 'HTML');
+            return;
+        }
+        deletemessage($from_id, $message_id);
+        sendmessage($from_id, $textbotlang['users']['Balance']['linkpayments'], $keyboard, 'HTML');
+        $randomString = bin2hex(random_bytes(10));
+        $idempotencyKey = 'dornapal-' . $randomString;
+        try {
+            $pay = createPayDornapal($amount, $randomString, $idempotencyKey);
+            if ($pay === null) {
+                throw new RuntimeException('Could not create Dornapal payment');
+            }
+
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("INSERT INTO payment_report
+                (id_user, id_order, time, price, payment_Status, Payment_Method, dec_not_confirmed)
+                VALUES (?, ?, ?, ?, 'Unpaid', 'dornapal', ?)");
+            $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), $amount, $pay['authority']]);
+            linkPaymentToOrder($randomString, $user);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log("Dornapal creation failed for order {$randomString}: " . $error->getMessage());
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            step('home', $from_id);
+            $reason = $error instanceof PDOException ? 'Database error' : $error->getMessage();
+            $report = sprintf($textbotlang['Admin']['reportgroup']['errorPaymentLink3'],
+                htmlspecialchars("$reason / $randomString", ENT_QUOTES, 'UTF-8'), $from_id, 'Dornapal', htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8'));
+            dornapalReportError($report);
+            return;
+        }
+        $paymentkeyboard = json_encode([
+            'inline_keyboard' => [
+                [
+                    ['text' => $textbotlang['users']['Balance']['payments'], 'url' => $pay['paymentUrl']],
+                ]
+            ]
+        ]);
+        $price_format = number_format($amount);
+        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, $price_format);
+        sendGatewayTutorial($from_id, "helpdornapal");
+        $cardInvoice = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat'
+            ? dornapalCardInvoice($pay['authority'], $amount) : null;
+        $message_id = $cardInvoice === null ? null : sendmessage($from_id, $cardInvoice['text'], $cardInvoice['keyboard'], 'HTML');
+        if (empty($message_id['ok'])) {
+            $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
+        }
+        updatePaymentMessageId($message_id, $randomString);
     } elseif ($datain == "nowpayment") {
         $rates = rate_arze();
         if ($rates === null) {
@@ -5348,73 +5449,6 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         }
         updatePaymentMessageId($message_id, $randomString);
         step('home', $from_id);
-    } elseif ($datain == "iranpay3") {
-        $dateacc = date('Y/m/d');
-        $query = "SELECT SUM(price) as price FROM payment_report WHERE  Payment_Method = 'Currency Rial 3' AND  time LIKE :dateacc";
-        $stmt = $pdo->prepare($query);
-        $stmt->execute([':dateacc' => "%$dateacc%"]);
-        $sumpayment = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (intval($sumpayment['price']) > 1000000) {
-            sendmessage($from_id, $textbotlang['users']['Balance']['queueBusy'], null, 'HTML');
-            return;
-        }
-        $rates = rate_arze();
-        if ($rates === null) {
-            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-            step('home', $from_id);
-            return;
-        }
-        $trx = $rates['TRX'];
-        $usd = $rates['USD'];
-        $trxprice = $user['Processing_value'] / $trx;
-        $usdprice = $user['Processing_value'] / $usd;
-        $mainbalance = config_get('pay', "minbalanceiranpay");
-        $maxbalance = config_get('pay', "maxbalanceiranpay");
-        if ($user['Processing_value'] < $mainbalance || $user['Processing_value'] > $maxbalance) {
-            $mainbalance = number_format($mainbalance);
-            $maxbalance = number_format($maxbalance);
-            sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => $mainbalance, '{maxbalance}' => $maxbalance]), null, 'HTML');
-            return;
-        }
-        deletemessage($from_id, $message_id);
-        sendmessage($from_id, $textbotlang['users']['Balance']['linkpayments'], null, 'HTML');
-        $dateacc = date('Y/m/d H:i:s');
-        $randomString = bin2hex(random_bytes(5));
-        $stmt = $pdo->prepare("INSERT INTO payment_report (id_user,id_order,time,price,payment_Status,Payment_Method) VALUES (?,?,?,?,?,?)");
-        $payment_Status = "Unpaid";
-        $Payment_Method = "Currency Rial 3";
-        $stmt->execute([$from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method]);
-        $paylink = createInvoice($trxprice);
-        if (!$paylink['success']) {
-            $text_error = $paylink['message'];
-            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-            step('home', $from_id);
-            $ErrorsLinkPayment = sprintf($textbotlang['Admin']['reportgroup']['errorPaymentLink3'], $text_error, $from_id, $Payment_Method, $username);
-            if (strlen($setting['Channel_Report']) > 0) {
-                telegram('sendmessage', [
-                    'chat_id' => $setting['Channel_Report'],
-                    'message_thread_id' => $errorreport,
-                    'text' => $ErrorsLinkPayment,
-                    'parse_mode' => "HTML"
-                ]);
-            }
-            return;
-        }
-        linkPaymentToOrder($randomString, $user);
-        update("payment_report", "dec_not_confirmed", $paylink['data']['id'], "id_order", $randomString);
-        $pricetoman = number_format($user['Processing_value'], 0);
-        $paymentkeyboard = json_encode([
-            'inline_keyboard' => [
-                [
-                    ['text' => $textbotlang['keyboard']['diamondPayment'], 'url' => "t.me/AvidTrx_Bot?start=" . $paylink['data']['id']]
-                ],
-            ]
-        ]);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['transactionCreated3'], $randomString, $pricetoman);
-        sendGatewayTutorial($from_id, "helpiranpay3");
-        sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
-        step("getvoocherx", $from_id);
-        savedata("clear", "id_payment", $randomString);
     } elseif ($datain == "nano") {
         $nanoAddress = nano_normalize_address(config_get('pay', "nanoaddress"));
         $tomanPerXno = $nanoAddress === null ? null : nano_rate_toman();
@@ -5585,7 +5619,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['Balance']['alreadyConfirmed'], null, 'HTML');
         return;
     }
-    if ($payemntcheck['payment_Status'] == "expire") {
+    if (in_array($payemntcheck['payment_Status'], ["expire", "reversed"], true)) {
         sendmessage($from_id, $textbotlang['users']['Balance']['transactionExpired'], null, 'HTML');
         return;
     }
@@ -5602,7 +5636,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['Balance']['alreadyConfirmed'], null, 'HTML');
         return;
     }
-    if ($payemntcheck['payment_Status'] == "expire") {
+    if (in_array($payemntcheck['payment_Status'], ["expire", "reversed"], true)) {
         sendmessage($from_id, $textbotlang['users']['Balance']['transactionExpired'], null, 'HTML');
         return;
     }
@@ -6664,6 +6698,11 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['erroroccurred'], $keyboard, 'html');
         return;
     }
+    $currentInfo = $ManagePanel->DataUser($user['Processing_value'], $username);
+    if ($currentInfo['status'] == "Unsuccessful") {
+        sendmessage($from_id, $textbotlang['users']['status']['error'], $keyboard, 'html');
+        return;
+    }
     $keyboardextend = json_encode([
         'inline_keyboard' => [
             [
@@ -6671,7 +6710,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             ]
         ]
     ]);
-    sendmessage($from_id, sprintf($textbotlang['users']['extend']['renewalinvoice'], $username, $prodcut['name_product'], $prodcut['price_product'], $prodcut['Service_time'], $prodcut['Volume_constraint'], $prodcut['note'], $user['Balance']), $keyboardextend, 'html');
+    sendmessage($from_id, sprintf($textbotlang['users']['extend']['renewalinvoice'], $username, $prodcut['name_product'], $prodcut['price_product'], $prodcut['Service_time'], $prodcut['Volume_constraint'], $prodcut['note'], $user['Balance']) . renewal_type_warning($textbotlang, $currentInfo['data_limit'] ?? null, $prodcut['Volume_constraint'], $currentInfo['expire'] ?? null, $prodcut['Service_time'], (!empty($currentInfo['on_hold']) || $currentInfo['status'] === 'on_hold')), $keyboardextend, 'html');
 } elseif (preg_match('/^confirmserivces-(.*)-(.*)/', $datain, $dataget)) {
     $codeproduct = $dataget[1];
     $usernamePanelExtends = $dataget[2];

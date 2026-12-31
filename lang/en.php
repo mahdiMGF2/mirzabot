@@ -255,6 +255,8 @@ To enable it, the bot owner needs a Telegram Premium subscription, or the bot mu
                         'addedNotice' => '💎 Dear user, an amount of %s Toman was added to your wallet balance.',
                         'deductedNotice2' => '❌ Dear user, an amount of %s Toman was deducted from your wallet balance.',
                         'addedNotice2' => '💎 Dear user, an amount of %s Toman was added to your wallet balance.',
+                        'paymentReversedNotice' => '❌ Payment %s of %s was cancelled by the administration.',
+                        'paymentAmountFixedNotice' => 'ℹ️ The amount of payment %s was corrected by the administration from %s to %s.',
                         'addedNotice3' => '💎 Dear user, an amount of %s Toman was added to your wallet balance.',
                         'manualAddNote' => '📝 Note from the admin: %s',
                         'addedNotice5' => '💰Dear user, an amount of %s Toman was added to your balance.',
@@ -311,7 +313,6 @@ Use the button below to pay👇🏻',
 
 ⚠️  The minimum amount is <b>%s</b> and the maximum is <b>%s</b> Toman',
                         'giftDeposit' => '🎁 Dear user, the amount of %s Toman has been deposited into your account as a gift.',
-                        'giftDepositIranpay' => '🎁 Dear user, the amount of %s Toman has been deposited into your account as a gift.',
                         'invoiceCreated' => '✅ Payment invoice was created.
 
 🔢 Invoice number : %s
@@ -391,6 +392,16 @@ Use the button below to pay👇🏻',
 ❌ This transaction is valid for one day; after that, payment for this transaction is not possible.        
 
 ✅ If you have a problem, you can contact support',
+                        'dornapalCardInvoice' => '💰 Exact transfer amount: <b>%s IRR</b>
+⏳ Valid until <b>%s</b> Tehran time
+
+%s
+
+⚠️ Transfer this exact amount to one of the cards above. Do not round it. The payment is recorded automatically after bank confirmation.
+Do not transfer after this time. Late transfers may go unconfirmed. If the deadline has passed, start a new payment.',
+                        'dornapalCardDetails' => '💳 Card number: <code>%s</code>',
+                        'dornapalCardHolder' => '👤 Cardholder: %s',
+                        'dornapalCardBank' => '🏦 Bank: %s',
                         'abangatewayCardInvoice' => '✅ Your transaction was created
 
 🛒 Tracking code: <code>%s</code>
@@ -644,6 +655,14 @@ You can now use the bot ✔️',
                         'invalidTimeRange' => '❌ The submitted time is invalid. The time must be between {maintime} days and {maxtime} days',
                 ],
                 'extend' => [
+                        'typeLimited' => 'Limited volume',
+                        'typeUnlimited' => 'Unlimited',
+                        'typeTimed' => 'Time-limited',
+                        'typeNoExpiry' => 'No expiry',
+                        'typeChangeWarning' => '⚠️ Notice: your service type is changing from "%s" to "%s".
+This change fully resets the volume and time, and nothing remaining is carried over to the new period.
+If you want to keep your remaining volume or time, buy a new service instead of renewing.
+To continue, press the confirm button.',
                         'confirm' => 'Confirm renewal',
                         'discount' => '🎁 Apply discount code',
                         'emptyServiceforExtend' => '❌ You have no service to renew.',
@@ -678,6 +697,9 @@ You can now use the bot ✔️',
                         'planNotAvailable' => '❌ Renewal with the current plan is not possible. Go through the steps from the beginning and select another plan.',
                         'restartError' => '❌ An error occurred. Perform the renewal steps from the beginning.',
                         'errorSupport' => '❌ An error occurred while renewing the service; contact support',
+                        'adminRenewNotice' => '📣 Your service %s was renewed by the admin.
+🔋 Volume: %s GB
+⏱ Duration: %s days',
                         'giftCharged' => 'Congratulations 🎉
 📌 As a renewal gift, an amount of %s Toman was credited to your account',
                         'giftChargedFn' => 'Congratulations 🎉
@@ -805,6 +827,15 @@ You can now use the bot ✔️',
                         'sendNote' => '📝 Send your new note (you can send up to 150 characters).',
                 ],
                 'notify' => [
+                        'idleNotice' => '👋 Dear user, hello
+Your service "%s" has not been used for about %s days.',
+                        'idleNoticeSupport' => '
+If you have any connection problem or need help, please contact support: %s',
+                        'idleNoticeNote' => '
+
+(If everything is fine, this is just a reminder and no action is needed.)',
+                        'idleReport' => '📌 Unused-service reminders
+Messages sent: %s',
                         'deleteInfo' => '📌 Deletion cron notice
 
 Service username :‌ <code>%s</code>
@@ -1367,6 +1398,66 @@ Current group: %s',
                 'Payment' => [
                         'reasonRejecting' => 'Send the reason for rejecting the payment',
                         'rejected' => '⭕️ The payment was successfully rejected and a message was sent to the user',
+                        'fixBtnOpen' => '🛠 Fix invoice',
+                        'fixNotPaid' => '⚠️ This payment is no longer in the "confirmed" state and cannot be changed.',
+                        'fixMenu' => '🛠 Fix invoice
+
+🛒 Payment number: <code>%s</code>
+🙍‍♂️ User ID: <code>%s</code>
+💰 Amount: %s
+📦 Type: %s
+%s',
+                        'fixType_topup' => 'Wallet top-up',
+                        'fixType_buy' => 'New service purchase',
+                        'fixType_extend_user' => 'Service renewal',
+                        'fixType_extra_user' => 'Extra volume',
+                        'fixType_extra_time_user' => 'Extra time',
+                        'fixLinkedService' => '⚜️ Service: <code>%s</code>',
+                        'fixBtnAmount' => '✏️ Fix amount',
+                        'fixBtnCancel' => '🗑 Cancel invoice',
+                        'fixBtnBack' => '🔙 Back',
+                        'fixConfirmCancel' => '❓ Cancel invoice <code>%s</code>
+
+Confirming will do the following:
+%s',
+                        'fixPlanStatus' => '• The invoice becomes "cancelled" and leaves the financial reports',
+                        'fixPlanDelete' => '• Service <code>%s</code> is deleted from the panel',
+                        'fixPlanDisable' => '• Service <code>%s</code> is disabled (not deleted)',
+                        'fixPlanNoService' => '• No service to cancel was found (already deleted or never created). The wallet is not changed automatically; use the manual add/deduct balance buttons if needed ⚠️ No money will be returned to the user.',
+                        'fixPlanOrderFailed' => '• This order was not delivered and its money was returned to the wallet',
+                        'fixPlanWalletUnknown' => '⚠️ This service was renewed by an admin, so the wallet share of the purchase is unknown and the wallet is not changed; fix the balance manually if needed',
+                        'fixPlanWalletAdd' => '• %s is added to the user wallet',
+                        'fixPlanWalletDeduct' => '• %s is taken from the user wallet (skipped if the balance is not enough)',
+                        'fixNoteCashback' => 'ℹ️ Cashback and referral commission already paid are not reversed',
+                        'fixBtnGoNotify' => '✅ Cancel and notify the user',
+                        'fixBtnGoSilent' => '✅ Cancel without notifying the user',
+                        'fixAskAmount' => '✏️ Send the correct amount (English digits):',
+                        'fixSameAmount' => 'ℹ️ The new amount equals the current one; nothing changed',
+                        'fixConfirmAmount' => '❓ Fix the amount of invoice <code>%s</code>
+
+Current amount: %s
+New amount: %s
+
+%s
+
+Apply the difference to the wallet as well?',
+                        'fixBtnWalletNotify' => '✅ Fix + wallet + notify the user',
+                        'fixBtnWalletSilent' => '✅ Fix + wallet, no message',
+                        'fixBtnRecordNotify' => '📝 Fix invoice only + notify the user',
+                        'fixBtnRecordSilent' => '📝 Fix invoice only, no message',
+                        'fixPanelFailed' => '❌ Deleting or disabling the service on the panel failed. Nothing was changed; try again.',
+                        'fixDoneCancel' => '✅ Invoice <code>%s</code> cancelled.',
+                        'fixDoneDeleted' => '🗑 Service %s deleted from the panel',
+                        'fixDoneDisabled' => '⏸ Service %s disabled',
+                        'fixDoneNotDisabled' => '⚠️ Service %s could not be disabled automatically and is still usable; disable it on the panel yourself',
+                        'fixDoneWallet' => '💰 Wallet change: %s',
+                        'fixWalletLow' => '⚠️ The user balance was too low to deduct; the wallet was not changed. Use the manual deduct balance button if needed',
+                        'fixAbortLow' => '❌ The user balance is too low to take the money back. Nothing was changed: the payment stays confirmed and the service was not touched.',
+                        'fixWalletUndoFailed' => '⚠️ The wallet change (%s) could not be undone automatically. Please fix the user balance manually.',
+                        'fixAmountChanged' => '⚠️ The payment amount changed in the meantime. Please start the amount fix again.',
+                        'fixDoneAmount' => '✅ Invoice <code>%s</code> amount changed from %s to %s.',
+                        'fixLogCancel' => 'Invoice cancelled by admin %s',
+                        'fixLogAmount' => 'Amount changed from %s to %s by admin %s',
                         'reviewedPayment' => '❌ This payment has already been reviewed by another admin',
                         'askManualAddNote' => '📝 Write a note for the user explaining why this amount was added to their wallet (for example: the receipt amount differed from the invoice). Send a dash (-) for no note.',
                         'manualAddLog' => 'Receipt amount: %s | manually credited to wallet: %s | note: %s',
@@ -1475,11 +1566,11 @@ If you want the time to be unlimited, send the number 0',
                         'askNote2' => ' 🗒 Send the note for the product. This note is shown in the user\'s proforma invoice.',
                         'askNewPrice' => 'Send the new price',
                         'priceUpdated' => '✅ The product price was updated',
-                        'askDeviceLimit' => '👥 Send the user limit for this product: how many devices can connect at the same time. 0 means unlimited.',
-                        'invalidDeviceLimit' => '❌ Send a number from 0 to 1000 (0 = unlimited).',
-                        'deviceLimitUpdated' => '✅ The product user limit was updated. New services and renewals use it.',
+                        'askDeviceLimit' => '👥 Send the user limit for this product: how many devices can connect. 0 means unlimited or the default value.',
+                        'invalidDeviceLimit' => '❌ Send a number from 0 to 1000 (0 = unlimited or default).',
+                        'deviceLimitUpdated' => '✅ The product user limit was updated. New services use it.',
                         'deviceLimitLine' => '👥 User limit: %s',
-                        'deviceLimitUnlimited' => 'Unlimited',
+                        'deviceLimitUnlimited' => 'Unlimited or default',
                         'askNewNote' => 'Send the new note',
                         'noteUpdated' => '✅ The product note was updated',
                         'selectNewCategory' => 'Select the new category name',
@@ -1599,6 +1690,9 @@ Send the new number (1 to 1440), or 0 to turn the timeout off.',
 🛍 Product: %s
 💸 Amount: %s Toman
 🧑‍💼 Admin: <code>%s</code>',
+                        'productNotForPanel' => '❌ This product is not available for the selected panel. Pick one of this panel\'s products from the buttons.',
+                        'productNotFound' => '❌ No product with this name was found.',
+                        'noProductForPanel' => '❌ This panel has no active product. Select another panel.',
                         'stepFour' => '📌 Send the product name.',
                         'stepThree' => '📌 Select the config location.',
                         'stepTwo' => '📌 Send the user\'s config username.',
@@ -1685,6 +1779,9 @@ Status: approved (%s)',
                         'noneFound' => '❌ There is no bot',
                         'webhookRunning' => '📌 Performing webhook ...',
                         'webhookDone' => '✅ The webhook was performed successfully.',
+                        'updateDone' => '✅ Agent bots were updated to version %s. (%s of %s bots)',
+                        'updateFailed' => '❌ These bots were not updated:
+%s',
                         'activatedUrlAlt' => 'https://api.telegram.org/bot%s/sendmessage?chat_id=%s&text=✅ Dear user, your bot was installed successfully.',
                         'created' => '✅ The agent bot was created successfully.
 ⚙️ Bot username  : @%s
@@ -1699,6 +1796,7 @@ Status: approved (%s)',
 🔹 Reset time, add volume: time restarts from today and the product\'s volume is added to the current volume; usage is not reset.
 🔹 Reset volume, add time: usage goes to zero and the volume equals the product\'s volume; the product\'s days are added to the current expiry.
 🔹 Carry remaining to next month: usage goes to zero, the remaining volume is added to the product\'s volume and the days are added to the current expiry.
+🔹 Reset time, carry remaining volume: usage goes to zero, the remaining volume is added to the product\'s volume and time restarts from today.
 🔹 Smart renew: before expiry it works like "Carry remaining to next month"; after expiry it works like "Reset volume and time".',
                         'saveData' => '✅ The service renewal method was successfully updated',
                         'invalidMethod' => '❌ The renewal method is invalid; select the correct renewal method from the list below',
@@ -1831,6 +1929,10 @@ trojan://xyz',
                         'notConnected' => 'Not connected',
                 ],
                 'cronjob' => [
+                        'askIdleDays' => '📌 After how many days without use should an active service trigger a reminder to its owner?
+Current value: %s days',
+                        'askIdleRepeat' => '📌 If the user still doesn\'t use it, repeat the reminder every how many days? (0 = send only once)
+Current value: %s',
                         'changedData' => '✅ The changes were successfully saved',
                         'setDayRemove' => '📌 Send the number of days after which accounts whose time has expired should be deleted
 Current time: ',
@@ -1886,6 +1988,17 @@ Your current merchant code: %s',
                         'askZarinpalMerchant' => '💳 Obtain your merchant code from ZarinPal and enter it in this section
          
 Your current merchant code: %s',
+                        'dornapalMissingKeys' => 'Enter the gateway key and webhook secret',
+                        'dornapalDisplayCurrent' => 'Payment display: %s',
+                        'dornapalDisplayPage' => 'Payment page',
+                        'dornapalDisplayChat' => 'In the bot',
+                        'askDornapalMerchantKey' => 'Enter the merchant key from your Dornapal gateway settings.',
+                        'askDornapalWebhookSecret' => 'Copy this URL. In the Dornapal dashboard, go to Gateway Settings → Webhook, paste it into the webhook URL field, and save.
+
+<code>%s</code>
+
+Then copy the webhook secret from the same page and send it in this chat.',
+                        'dornapalWebhookSecretExpected' => 'Save the URL in the Dornapal dashboard. Send the webhook secret in this chat.',
                         'askVarizaApiToken' => '💳 Enter your Variza API token from Variza panel (Profile → API key)
 
 Current key: <code>%s</code>',
@@ -1901,9 +2014,6 @@ Your current merchant code: %s',
                         'askTronWallet' => '💳 Send your Tron trc20 wallet address
         
         Your current wallet: %s',
-                        'askApiCode' => '📌 Send your API code.
-        
-        Your current merchant: %s',
                         'askApiCode2' => 'Send the received api in this section
         
 Your current merchant code: %s',
@@ -2319,6 +2429,30 @@ Number of remaining people :  %s',
                         'askVolume' => '📌 Send your requested volume.',
                         'askTime' => '⌛️ Select your service duration ',
                         'renewErrorSupport' => '❌ An error occurred while renewing the service; contact support',
+                        'extAdminPickPlan' => '📌 Select the renewal plan.
+
+💰 User wallet balance: %s Toman
+In the next step you choose whether the price is deducted from the user\'s wallet or the renewal is free.',
+                        'extAdminNoPlan' => '❌ No plan is defined for this service\'s panel and user type. You can use manual volume and days.',
+                        'extAdminOnHold' => '❌ The user has not connected to this service yet, so nothing was deducted. Renew it after the first connection, or renew it for free.',
+                        'extAdminLowBalance' => '❌ The wallet balance of the user (%s Toman) is not enough for this renewal (%s Toman).
+
+Top up the wallet first.',
+                        'extAdminManualBtn' => '✍️ Manual volume and days (no deduction)',
+                        'extAdminConfirm' => '📜 Renewal invoice for service %s
+
+🛍 Product name: %s
+⏱ Renewal duration: %s days
+🔋 Renewal volume: %s GB
+💸 Plan price (with the user\'s discount): %s Toman
+🎁 Renewal cashback: %s Toman
+💳 Amount to deduct from wallet: %s Toman
+💰 Current user balance: %s Toman',
+                        'extAdminConfirmBtn' => '✅ Renew and deduct from user\'s wallet',
+                        'extAdminFreeBtn' => '🆓 Renew for free (no deduction)',
+                        'extAdminDonePaid' => '✅ Service %s was renewed and %s Toman was deducted from the user\'s wallet.
+💰 New user balance: %s Toman',
+                        'extAdminUserNotice' => '📣 Your service %s was renewed by the admin to the plan %s and %s Toman was deducted from your wallet.',
                         'confirmDeleteFromDb' => '📌 By confirming the option below, this service will be completely deleted from the bot\'s database and will no longer count in account statistics ( this section does not delete the service from the panel and only deletes it from the bot\'s database )',
                         'deleted' => '✅ The service was deleted successfully.',
                         'detailRow' => '
@@ -2623,6 +2757,20 @@ Blocking admin: %s',
                         'userUnblocked' => 'User with numeric ID
 %s  was unblocked in the bot 
 Blocking admin: %s',
+                        'paymentFixCancel' => '🛠 Invoice cancelled by admin
+
+👮 Admin: <code>%s</code>
+👤 User: <code>%s</code> @%s
+🛒 Payment: <code>%s</code>
+💰 Amount: %s
+%s',
+                        'paymentFixAmount' => '🛠 Invoice amount fixed by admin
+
+👮 Admin: <code>%s</code>
+👤 User: <code>%s</code> @%s
+🛒 Payment: <code>%s</code>
+💰 Amount: %s → %s
+%s',
                         'balanceManualAdd' => 'Confirming a card-to-card receipt and manually increasing the balance by an admin
         
 User numeric ID: %s
@@ -2663,6 +2811,16 @@ Number created: %s',
 Panel name: %s
 Service username: %s
 Error reason: %s',
+                        'renewedByAdminPaid' => '⭕️ The admin renewed the user\'s service and the price was deducted from the user\'s wallet.
+
+🪪 Admin numeric ID: <code>%s</code>
+🪪 User numeric ID: <code>%s</code>
+🛍 Product name: %s
+👤 Customer username in the panel: %s
+📍 Service location: %s
+💳 Amount deducted: %s Toman
+💰 Balance before: %s Toman
+💰 Balance after: %s Toman',
                         'renewedByAdmin' => '⭕️ The admin renewed the user\'s service.
         
 User information: 
@@ -2924,11 +3082,6 @@ User balance before purchase : %s
 - 💎 Paid: %s XNO
 - 🔗 Block: <code>%s</code>
 - 💳 Payment method :  Nano (XNO)',
-                        'newPaymentIranpay' => '💵 New payment
-- 👤 User username : @%s
-- 🆔User numeric ID : %s
-- 💸 Transaction amount %s
-- 💳 Payment method :  Third Rial currency',
                         'membershipGiftPaid' => '🎁 Membership gift payment
  -Numeric ID : %s
  - Username : @%s
@@ -3769,6 +3922,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
 🧑‍🦯 You can get the connection method by pressing the button below and selecting your operating system',
                 'wheelLuck' => '🎲 Wheel of fortune',
                 'zarinPal' => '🟡 ZarinPal',
+                'dornapal' => '💳 Dornapal',
                 'variza' => '💳 Variza (auto card-to-card)',
         ],
         'keyboard' => [
@@ -3797,6 +3951,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'addOrder' => '🛒 Add order',
                 'addProduct' => '🛍 Add product',
                 'addTimeConvertVolume' => 'Carry remaining to next month',
+                'resetTimeConvertVolume' => 'Reset time, carry remaining volume',
                 'smartRenew' => 'Smart renew (before expiry: carry over the rest; after expiry: start fresh)',
                 'addTimeVolumeNextMonth' => 'Add volume and time',
                 'adminDeletedService' => '🔗 An admin deleted a service from the bot\'s database.
@@ -3824,7 +3979,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'allUserList' => 'List of all users',
                 'allUsers' => 'All users',
                 'alreadyReviewed' => 'This request has been reviewed by another admin',
-                'apiIranPay' => 'Rial currency gateway api',
                 'apiT' => 'API T',
                 'appDownloadLink' => '🔗 App download link',
                 'appDownloadLinkAlt' => '🔗App download link',
@@ -3868,7 +4022,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'cashbackIranPay2' => '💰 CubePay cashback',
                 'feeStatusIranPay2' => '🧾 CubePay fee (on/off)',
                 'feeAmountIranPay2' => '💵 CubePay fee value',
-                'cashbackIranPay3' => '💰 Third Rial currency cashback',
                 'cashbackNowPayment' => '💰 nowpayment cashback',
                 'cashbackStar' => '💰 Star cashback',
                 'cashbackZarinPal' => '💰 ZarinPal cashback',
@@ -3907,6 +4060,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'cronDelete' => '❌ Deletion cron',
                 'cronDeleteVolume' => '❌ Volume deletion cron',
                 'cronFirstConnection' => '🕚 First connection cron',
+                'idleNoticeBtn' => '📭 Unused-service reminder',
                 'cronMessageStatus' => '🕚 Cron message sending status',
                 'cronTest' => '🔓Test cron',
                 'cronTime' => '🕚 Time cron',
@@ -3943,7 +4097,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'deleteService' => '❌ Delete service',
                 'deleteServiceFull' => '🗑 Completely delete service',
                 'deleteUserAffiliates' => '🔄 Delete user\'s referrals',
-                'diamondPayment' => '💎 Payment',
                 'disableShowCard' => '💰  Deactivate card number display',
                 'discountPercent' => '🎁 Discount percentage',
                 'discountPercentDesc' => '📌 Send the percentage you want the user to receive as a discount if the user has made any purchase.',
@@ -3998,7 +4151,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'infoUpdated' => 'Information was updated',
                 'iranPay1Label' => 'First Rial currency',
                 'iranPay2Label' => 'CubePay',
-                'iranPay3Label' => 'Third Rial currency',
                 'iranPay4Label' => 'AbanGateway',
                 'apiIranPay4' => '🔑 AbanGateway API key',
                 'endpointIranPay4' => '🔗 AbanGateway endpoint',
@@ -4028,7 +4180,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'maxAmountCryptoOffline' => '⬆️ Maximum offline crypto amount',
                 'maxAmountIranPay1' => '⬆️ Maximum Rial currency amount',
                 'maxAmountIranPay2' => '⬆️ Maximum CubePay amount',
-                'maxAmountIranPay3' => '⬆️ Maximum third Rial currency amount',
                 'maxAmountNowPayment' => '⬆️ Maximum nowpayment amount',
                 'maxAmountStar' => '⬆️ Maximum Star amount',
                 'maxAmountZarinPal' => '⬆️ Maximum ZarinPal amount',
@@ -4042,7 +4193,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'minAmountCryptoOffline' => '⬇️ Minimum offline crypto amount',
                 'minAmountIranPay1' => '⬇️ Minimum Rial currency amount',
                 'minAmountIranPay2' => '⬇️ Minimum CubePay amount',
-                'minAmountIranPay3' => '⬇️ Minimum third Rial currency amount',
                 'minAmountNowPayment' => '⬇️ Minimum nowpayment amount',
                 'minAmountStar' => '⬇️ Minimum Star amount',
                 'minAmountZarinPal' => '⬇️ Minimum ZarinPal amount',
@@ -4084,6 +4234,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'quickSetVolumePrice' => '🔋 Quick volume price setting',
                 'rebecca' => 'Rebecca',
                 'reWebhookAgentBots' => '🔗 Re-webhook agent bots',
+                'updateAgentBots' => '♻️ Update agent bots',
                 'setBotCommands' => '⛏ Bot commands',
                 'apiToken' => '🔑 API token',
                 'receiveMembershipGift' => '🎁 Receive membership gift',
@@ -4136,7 +4287,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'setEducationCryptoOffline' => '📚 Set offline currency tutorial ',
                 'setEducationIranPay1' => '📚 Set first Rial currency tutorial',
                 'setEducationIranPay2' => '📚 Set CubePay tutorial',
-                'setEducationIranPay3' => '📚 Set third Rial currency tutorial',
                 'setEducationNowPayment' => '📚 Set nowpayment tutorial',
                 'setEducationStar' => '📚 Set Star tutorial',
                 'setEducationZarinPal' => '📚 Set ZarinPal tutorial',
@@ -4233,6 +4383,15 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'yes' => 'Yes',
                 'yesterday' => '☀️ Yesterday',
                 'zarinPalGateway' => 'ZarinPal',
+                'dornapalGateway' => 'Dornapal',
+                'dornapalDisplayMode' => 'Change payment display',
+                'dornapalCopyRial' => 'Copy amount in rials',
+                'dornapalMerchantKey' => 'Dornapal merchant key',
+                'dornapalWebhookSecret' => 'Dornapal webhook secret',
+                'cashbackDornapal' => 'Dornapal cashback',
+                'minAmountDornapal' => 'Dornapal minimum payment',
+                'maxAmountDornapal' => 'Dornapal maximum payment',
+                'setEducationDornapal' => 'Dornapal instructions',
                 'varizaGateway' => 'Variza',
                 'zarinPalMerchant' => 'ZarinPal merchant',
                 'varizaApiToken' => 'Variza API token',
@@ -4476,6 +4635,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'paymentMethodRialGateway2' => 'Rial gateway 2',
                 'paymentMethodRialGateway3' => 'Rial gateway 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
+                'paymentMethodDornapal' => 'Dornapal',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => 'Total count',
@@ -4548,7 +4708,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'productThirtyValue' => '۳۰',
                 'productTomanUnit' => 'Cancel',
                 'productUnlimitedLabel' => 'Description',
-                'productLimitIp' => 'Simultaneous IP/user limit (0 = unlimited; x-ui and Ovira services)',
+                'productLimitIp' => 'User limit (0 = unlimited or default)',
                 'productVolumeGbSuffix' => 'Volume (GB)',
                 'productZeroValue' => '۰',
                 'productsHeading' => 'Registered product',
@@ -4906,6 +5066,16 @@ Payment method : First Rial currency',
 - 💸 Transaction amount %s
 - 📥 Deposited Tron amount. : %s
 - 💳 Payment method :  nowpayment',
+                'dornapalPending' => 'Awaiting payment confirmation',
+                'dornapalReview' => 'Payment confirmed. Contact support to check fulfillment.',
+                'dornapalMismatch' => '⚠️ Dornapal confirmed the payment, but the details do not match the order below. Check the amount and order ID.',
+                'dornapalInvalidKey' => '⚠️ Dornapal rejected the payment check. The merchant key is wrong or belongs to another gateway. Correct the key, then check the order below.',
+                'dornapalDeliveryError' => '⚠️ Dornapal payment confirmed. Check order fulfillment and cashback.',
+                'reportDornapal' => '💵 Dornapal payment
+User <code>%s</code>
+Amount (toman) %s
+Order <code>%s</code>
+Tracking code <code>%s</code>',
                 'reportVariza' => '💵 New payment
 - 👤 User username : @%s
 - 🆔 User numeric ID : %s

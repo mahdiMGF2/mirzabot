@@ -61,6 +61,7 @@ class NexoraPanelDriver extends BasePanelDriver
                 'status' => status_nexora($UsernameData),
                 'username' => $UsernameData['name'],
                 'data_limit' => $UsernameData['volume'],
+                'on_hold' => $UsernameData['duration'] > 0 && $UsernameData['activatedAt'] == 0,
                 'expire' => $UsernameData['duration'] > 0 && $UsernameData['activatedAt'] == 0 ? 0 : $UsernameData['expiry'],
                 'online_at' => $UsernameData['onlineAt'] > time() - 90 ? "online" : ($UsernameData['onlineAt'] ? gmdate('Y-m-d H:i:s', $UsernameData['onlineAt']) : null),
                 'used_traffic' => $UsernameData['up'] + $UsernameData['down'],
