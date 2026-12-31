@@ -1200,6 +1200,18 @@ function releaseDiscountCode($code, $userId): void
     $pdo->prepare("DELETE FROM giftcodeconsumed WHERE id_user = ? AND code = ? LIMIT 1")->execute([$userId, $code]);
     clearSelectCache('discountsell');
 }
+function admin_order_username_taken(ManagePanel $panel, string $location, string $username): bool
+{
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT 1 FROM invoice WHERE BINARY username = ? LIMIT 1");
+    $stmt->execute([$username]);
+    if ($stmt->fetchColumn() !== false) {
+        return true;
+    }
+    $account = $panel->DataUser($location, $username);
+    return is_array($account) && !empty($account['username']);
+}
+
 function admin_order_price(array $owner, array $product): int
 {
     $price = floatval($product['price_product']);
