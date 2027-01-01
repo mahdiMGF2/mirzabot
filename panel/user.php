@@ -351,6 +351,7 @@ include __DIR__ . '/inc/layout_head.php';
                                     'add balance by admin' => $textbotlang['panel']['userMethodAdminAdd'],
                                     'low balance by admin' => $textbotlang['panel']['userMethodAdminDeduct'],
                                     'dornapal' => $textbotlang['panel']['paymentMethodDornapal'],
+                                    'smartpanel' => $textbotlang['panel']['paymentMethodSmartPanel'],
                                     'zarinpal' => $textbotlang['panel']['userMethodZarinpal'],
                                     'aqayepardakht' => $textbotlang['panel']['userMethodAqayePardakht'],
                                     'nowpayment' => 'NowPayment',

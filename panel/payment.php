@@ -57,6 +57,7 @@ $methodMap = [
   'Currency Rial 3' => $textbotlang['panel']['paymentMethodRialGateway3'],
   'aqayepardakht' => $textbotlang['panel']['paymentMethodAqayePardakht'],
   'zarinpal' => $textbotlang['panel']['paymentMethodZarinpal'],
+  'smartpanel' => $textbotlang['panel']['paymentMethodSmartPanel'],
   'variza' => $textbotlang['panel']['paymentMethodVariza'],
   'dornapal' => $textbotlang['panel']['paymentMethodDornapal'],
   'arze digital offline' => $textbotlang['panel']['paymentMethodCryptoOffline'],

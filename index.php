@@ -4912,7 +4912,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     update("user", "Processing_value", $balancelast, "id", $from_id);
     sendmessage($from_id, $textbotlang['users']['Balance']['selectPayment'], $step_payment, 'HTML');
     step('get_step_payment', $from_id);
-} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "dornapal", "digitaltron", "startelegrams"])) {
+} elseif (in_array($user['step'], ["get_step_payment", "get_step_payment_buy", "get_step_payment_service"]) && in_array($datain, ["cart_to_offline", "aqayepardakht", "zarinpal", "smartpanel", "variza", "nowpayment", "iranpay1", "iranpay2", "iranpay4", "dornapal", "digitaltron", "startelegrams"])) {
     if ($user['step'] == "get_step_payment_buy") {
         $pending_order = select("invoice", "*", "id_invoice", $user['Processing_value_one'], "select");
         if ($pending_order == false || $pending_order['Status'] != "unpaid") {
@@ -5103,6 +5103,58 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $price_format = number_format($user['Processing_value'], 0);
         $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, $price_format);
         sendGatewayTutorial($from_id, "helpzarinpal");
+        $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
+        updatePaymentMessageId($message_id, $randomString);
+    } elseif ($datain == "smartpanel") {
+        if (!smartpanelEnabled()) {
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            return;
+        }
+        $mainbalance = config_get('pay', "minbalancesmartpanel");
+        $maxbalance = config_get('pay', "maxbalancesmartpanel");
+        if ($user['Processing_value'] < $mainbalance || $user['Processing_value'] > $maxbalance) {
+            $mainbalance = number_format($mainbalance);
+            $maxbalance = number_format($maxbalance);
+            sendmessage($from_id, strtr($textbotlang['users']['Balance']['depositRange'], ['{mainbalance}' => $mainbalance, '{maxbalance}' => $maxbalance]), null, 'HTML');
+            return;
+        }
+        deletemessage($from_id, $message_id);
+        sendmessage($from_id, $textbotlang['users']['Balance']['linkpayments'], $keyboard, 'HTML');
+        $randomString = bin2hex(random_bytes(5));
+        $pay = smartpanelRequest('request', [
+            'amount_toman' => (int) $user['Processing_value'],
+            'order_id' => $randomString,
+            'partner_code' => 'mirza', // revenue share with Mirza
+            'description' => 'Order ' . $randomString,
+            'callback_url' => "https://$domainhosts/payment/smartpanel.php?order=$randomString",
+            'webhook_url' => "https://$domainhosts/payment/smartpanel.php?order=$randomString",
+        ]);
+        if (empty($pay['payment_url']) || empty($pay['payment_id'])) {
+            $text_error = htmlspecialchars(json_encode($pay, JSON_UNESCAPED_UNICODE));
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            step('home', $from_id);
+            if (strlen($setting['Channel_Report']) > 0) {
+                telegram('sendmessage', [
+                    'chat_id' => $setting['Channel_Report'],
+                    'message_thread_id' => $errorreport,
+                    'text' => sprintf($textbotlang['Admin']['reportgroup']['errorPaymentLink3'], $text_error, $from_id, "Smart Panel", $username),
+                    'parse_mode' => "HTML"
+                ]);
+            }
+            return;
+        }
+        $stmt = $pdo->prepare("INSERT INTO payment_report (id_user,id_order,time,price,payment_Status,Payment_Method,dec_not_confirmed) VALUES (?,?,?,?,?,?,?)");
+        $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), $user['Processing_value'], "Unpaid", "smartpanel", (string) $pay['payment_id']]);
+        linkPaymentToOrder($randomString, $user);
+        $paymentkeyboard = json_encode([
+            'inline_keyboard' => [
+                [
+                    ['text' => $textbotlang['users']['Balance']['payments'], 'url' => $pay['payment_url']],
+                ]
+            ]
+        ]);
+        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, number_format($user['Processing_value'], 0));
+        sendGatewayTutorial($from_id, "helpsmartpanel");
         $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
         updatePaymentMessageId($message_id, $randomString);
     } elseif ($datain == "variza") {

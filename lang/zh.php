@@ -1977,6 +1977,27 @@ nowpayments.io
 
 然后从同一页面复制 Webhook 密钥，并发送到此聊天。',
 'dornapalWebhookSecretExpected' => '请在 Dornapal 控制面板保存地址，并在此聊天中发送 Webhook 密钥。',
+'smartpanelGuide' => '📘 <b>Smart Panel 设置步骤</b>
+
+1) 点击“API 密钥”，发送网关网站上的密钥。
+2) 点击“API 地址”，发送网站上的 Base URL。
+3) 在网站的网关页面，将此地址保存为<b>回调（Webhook）地址</b>：
+<code>%s</code>
+4) 在同一页面复制 <b>Webhook 密钥</b>，在此点击“Webhook 签名密钥”并发送。
+5) 开启网关，并用小额支付测试。',
+'askSmartPanelApiKey' => '🔑 请从网关网站复制 <b>API 密钥</b>并发送到这里。',
+'askSmartPanelWebhookSecret' => '🔐 <b>请完成两步：</b>
+
+1) 在网站的网关页面保存此回调地址：
+<code>%s</code>
+
+2) 在同一页面复制 <b>Webhook 密钥</b>并发送到这里。
+
+⚠️ 它与 API 密钥不同。',
+'askSmartPanelApiUrl' => '🌐 请从网站文档复制 <b>API Base URL</b> 并发送到这里。地址以 https:// 开头，通常以 /v1 结尾。
+
+当前：%s',
+'invalidSmartPanelApiUrl' => '❌ 地址无效，必须以 https:// 开头',
 'askVarizaApiToken' => '💳 请从 Variza 控制面板（个人资料 → API 密钥）输入您的 Variza API 令牌
 
 当前密钥：<code>%s</code>',
@@ -3896,6 +3917,7 @@ f,n.n2',
                 'wheelLuck' => '🎲 幸运转盘',
                 'zarinPal' => '🟡 ZarinPal',
                 'dornapal' => '💳 Dornapal',
+                'smartpanel' => '💳 Smart Panel 支付',
                 'variza' => '💳 Variza（自动点对点转账',
         ],
         'keyboard' => [
@@ -4358,6 +4380,14 @@ f,n.n2',
                 'minAmountDornapal' => 'Dornapal 最低付款金额',
                 'maxAmountDornapal' => 'Dornapal 最高付款金额',
                 'setEducationDornapal' => 'Dornapal 使用说明',
+                'smartpanelGateway' => 'Smart Panel',
+                'smartpanelApiKey' => '1) API 密钥',
+                'smartpanelWebhookSecret' => '3) Webhook 签名密钥',
+                'smartpanelApiUrl' => '2) API 地址',
+                'cashbackSmartPanel' => 'Smart Panel 返现',
+                'minAmountSmartPanel' => 'Smart Panel 最低充值',
+                'maxAmountSmartPanel' => 'Smart Panel 最高充值',
+                'setEducationSmartPanel' => 'Smart Panel 教程',
                 'varizaGateway' => 'Variza',
 'varizaApiToken' => 'Variza API 令牌',
 'varizaWebhookSecret' => 'Variza Webhook 密钥',
@@ -4602,6 +4632,7 @@ f,n.n2',
                 'paymentMethodRialGateway3' => '里亚尔网关 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
                 'paymentMethodDornapal' => 'Dornapal',
+                'paymentMethodSmartPanel' => 'Smart Panel',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => '总数',
@@ -5042,6 +5073,12 @@ f,n.n2',
 金额（土曼） %s
 订单 <code>%s</code>
 跟踪码 <code>%s</code>',
+                'reportSmartPanel' => '💵 Smart Panel 新支付
+
+用户ID：%s
+用户名：@%s
+金额：%s 土曼
+订单号：%s',
                 'reportVariza' => '💵 新付款
 - 👤 用户用户名：@%s
 - 🆔 用户数字 ID：%s

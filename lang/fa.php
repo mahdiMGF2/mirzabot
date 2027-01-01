@@ -1971,6 +1971,27 @@ nowpayments.io
 
 سپس کلید وب‌هوک (Secret) را از همان صفحه کپی کنید و در همین چت بفرستید.',
                         'dornapalWebhookSecretExpected' => 'آدرس را در پنل درناپال ذخیره کنید. اینجا کلید وب‌هوک (Secret) را بفرستید.',
+                        'smartpanelGuide' => '📘 <b>راهنمای راه‌اندازی اسمارت پنل</b>
+
+۱) دکمه «کلید API» را بزنید و کلیدی را که از سایت درگاه گرفته‌اید ارسال کنید.
+۲) دکمه «آدرس API» را بزنید و آدرس پایه (Base URL) داخل سایت درگاه را ارسال کنید.
+۳) در سایت درگاه، تب «درگاه‌ها»، این آدرس را در قسمت <b>آدرس کالبک (وب‌هوک)</b> وارد و ذخیره کنید:
+<code>%s</code>
+۴) از همان تب «درگاه‌ها» <b>کلید امضا (Webhook Secret)</b> را کپی کنید، اینجا دکمه «کلید امضای وب‌هوک» را بزنید و آن را ارسال کنید.
+۵) درگاه را روشن کنید و یک پرداخت با مبلغ کم تست کنید.',
+                        'askSmartPanelApiKey' => '🔑 <b>کلید API</b> را از سایت درگاه کپی کنید و همین‌جا بفرستید.',
+                        'askSmartPanelWebhookSecret' => '🔐 <b>دو کار انجام دهید:</b>
+
+۱) این آدرس کالبک را در سایت درگاه، تب «درگاه‌ها»، وارد و ذخیره کنید:
+<code>%s</code>
+
+۲) از همان تب، <b>کلید امضا (Webhook Secret)</b> را کپی کنید و همین‌جا بفرستید.
+
+⚠️ این کلید با کلید API فرق دارد.',
+                        'askSmartPanelApiUrl' => '🌐 <b>آدرس پایه API</b> (Base URL) را از مستندات داخل سایت درگاه کپی کنید و همین‌جا بفرستید. آدرس با https:// شروع و معمولا با /v1 تمام می‌شود.
+
+آدرس فعلی: %s',
+                        'invalidSmartPanelApiUrl' => '❌ آدرس معتبر نیست. باید با https:// شروع شود.',
                         'askVarizaApiToken' => '💳 کلید API واریزا را از پنل واریزا (پروفایل ← کلید API) دریافت و وارد کنید
 
 کلید فعلی شما: <code>%s</code>',
@@ -3874,6 +3895,7 @@ f,n.n2',
                 'wheelLuck' => '🎲 گردونه شانس',
                 'zarinPal' => '🟡 زرین پال',
                 'dornapal' => '💳 درناپال (آنی)',
+                'smartpanel' => '💳 درگاه اسمارت پنل',
                 'variza' => '💳 واریزا (کارت‌به‌کارت خودکار)',
         ],
         'keyboard' => [
@@ -4336,6 +4358,14 @@ f,n.n2',
                 'minAmountDornapal' => 'حداقل مبلغ درناپال',
                 'maxAmountDornapal' => 'حداکثر مبلغ درناپال',
                 'setEducationDornapal' => 'آموزش درناپال',
+                'smartpanelGateway' => 'اسمارت پنل',
+                'smartpanelApiKey' => '۱) کلید API',
+                'smartpanelWebhookSecret' => '۳) کلید امضای وب‌هوک',
+                'smartpanelApiUrl' => '۲) آدرس API',
+                'cashbackSmartPanel' => 'کش‌بک اسمارت پنل',
+                'minAmountSmartPanel' => 'حداقل واریز اسمارت پنل',
+                'maxAmountSmartPanel' => 'حداکثر واریز اسمارت پنل',
+                'setEducationSmartPanel' => 'آموزش اسمارت پنل',
                 'varizaGateway' => 'واریزا',
                 'zarinPalMerchant' => 'مرچنت زرین پال',
                 'varizaApiToken' => 'کلید API واریزا',
@@ -4580,6 +4610,7 @@ f,n.n2',
                 'paymentMethodRialGateway3' => 'درگاه ریالی ۳',
                 'paymentMethodTelegramStar' => 'استار تلگرام',
                 'paymentMethodDornapal' => 'درناپال',
+                'paymentMethodSmartPanel' => 'اسمارت پنل',
                 'paymentMethodVariza' => 'واریزا',
                 'paymentMethodZarinpal' => 'زرین‌پال',
                 'paymentSearchBtn' => 'تعداد کل',
@@ -5020,6 +5051,12 @@ f,n.n2',
 مبلغ (تومان) %s
 سفارش <code>%s</code>
 کد پیگیری <code>%s</code>',
+                'reportSmartPanel' => '💵 پرداخت جدید اسمارت پنل
+
+آیدی عددی: %s
+نام کاربری: @%s
+مبلغ: %s تومان
+شماره سفارش: %s',
                 'reportVariza' => '💵 پرداخت جدید
 - 👤 نام کاربری کاربر : @%s
 - 🆔 آیدی عددی کاربر : %s

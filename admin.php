@@ -62,6 +62,7 @@ $backmenu_register(["merchant_id_aqayepardakht"], $aqayepardakht);
 $backmenu_register(["marchent_tronseller"], $nowpayment_setting_keyboard);
 $backmenu_register(["marchent_floypay"], $Swapinokey);
 $backmenu_register(["apiiranpay4", "endpointiranpay4", "getdailyiranpay4"], $abangatewaykeyboard);
+$backmenu_register(["smartpanel_api_key", "smartpanel_api_url", "smartpanel_webhook_secret"], $keyboardsmartpanel);
 $backmenu_register(["variza_api_token", "variza_webhook_secret"], $keyboardvariza);
 $backmenu_register(["dornapal_merchant_key", "dornapal_webhook_secret"], $keyboarddornapal);
 $backmenu_register([
@@ -74,6 +75,7 @@ foreach ([
     'CartToCart' => ['cart', 'chashbackcart', 'helpcart', $CartManage],
     'AqayePardakht' => ['aqayepardakht', 'chashbackaqaypardokht', 'helpaqayepardakht', $aqayepardakht],
     'ZarinPal' => ['zarinpal', 'chashbackzarinpal', 'helpzarinpal', $keyboardzarinpal],
+    'SmartPanel' => ['smartpanel', 'chashbacksmartpanel', 'helpsmartpanel', $keyboardsmartpanel],
     'Variza' => ['variza', 'chashbackvariza', 'helpvariza', $keyboardvariza],
     'Dornapal' => ['dornapal', 'chashbackdornapal', 'helpdornapal', $keyboarddornapal],
     'NowPayment' => ['nowpayment', 'cashbacknowpayment', 'helpnowpayment', $nowpayment_setting_keyboard],
@@ -2164,6 +2166,33 @@ elseif ($datain == "systemsms") {
     config_set('pay', $user['step'], $value);
     step('home', $from_id);
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboarddornapal, 'HTML');
+} elseif ($text == $textbotlang['keyboard']['smartpanelApiKey'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, $textbotlang['Admin']['gateway']['askSmartPanelApiKey'], $backadmin, 'HTML');
+    step('smartpanel_api_key', $from_id);
+} elseif ($user['step'] == "smartpanel_api_key") {
+    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboardsmartpanel, 'HTML');
+    config_set('pay', "smartpanel_api_key", trim($text));
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['smartpanelWebhookSecret'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, sprintf($textbotlang['Admin']['gateway']['askSmartPanelWebhookSecret'], 'https://' . $domainhosts . '/payment/smartpanel.php'), $backadmin, 'HTML');
+    step('smartpanel_webhook_secret', $from_id);
+} elseif ($user['step'] == "smartpanel_webhook_secret") {
+    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboardsmartpanel, 'HTML');
+    config_set('pay', "smartpanel_webhook_secret", trim($text));
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['smartpanelApiUrl'] && $adminrulecheck['rule'] == "administrator") {
+    $msg = sprintf($textbotlang['Admin']['gateway']['askSmartPanelApiUrl'], htmlspecialchars((string) config_get('pay', "smartpanel_api_url")));
+    sendmessage($from_id, $msg, $backadmin, 'HTML');
+    step('smartpanel_api_url', $from_id);
+} elseif ($user['step'] == "smartpanel_api_url") {
+    $apiUrl = rtrim(trim($text), '/');
+    if (!filter_var($apiUrl, FILTER_VALIDATE_URL) || stripos($apiUrl, 'https://') !== 0) {
+        sendmessage($from_id, $textbotlang['Admin']['gateway']['invalidSmartPanelApiUrl'], $backadmin, 'HTML');
+        return;
+    }
+    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $keyboardsmartpanel, 'HTML');
+    config_set('pay', "smartpanel_api_url", $apiUrl);
+    step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['varizaApiToken'] && $adminrulecheck['rule'] == "administrator") {
     $PaySetting = config_get('pay', "variza_api_token");
     $msg = sprintf($textbotlang['Admin']['gateway']['askVarizaApiToken'], $PaySetting);
@@ -5077,6 +5106,9 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         }
         $displayMode = config_get('pay', 'dornapal_display_mode', 'chat') === 'chat' ? 'dornapalDisplayChat' : 'dornapalDisplayPage';
         $gatewayInstructions = "\n\n" . sprintf($gatewayTexts['dornapalDisplayCurrent'], $gatewayTexts[$displayMode]);
+    }
+    if ($gatewayKey === 'smartpanel') {
+        $gatewayInstructions = "\n\n" . sprintf($textbotlang['Admin']['gateway']['smartpanelGuide'], 'https://' . $domainhosts . '/payment/smartpanel.php');
     }
     $gatewayRows = json_decode($gateway['keyboard'], true)['inline_keyboard'];
     array_unshift($gatewayRows, [['text' => $gatewayStatusText, 'callback_data' => "paygwtoggle-$gatewayKey"]]);
