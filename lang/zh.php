@@ -1977,8 +1977,24 @@ nowpayments.io
 
 然后从同一页面复制 Webhook 密钥，并发送到此聊天。',
 'dornapalWebhookSecretExpected' => '请在 Dornapal 控制面板保存地址，并在此聊天中发送 Webhook 密钥。',
-'askSmartPanelApiKey' => '🔑 请发送 Smart Panel API 密钥',
-'askSmartPanelApiUrl' => '🌐 请发送 API 基础地址
+'smartpanelGuide' => '📘 <b>Smart Panel 设置步骤</b>
+
+1) 点击“API 密钥”，发送网关网站上的密钥。
+2) 点击“API 地址”，发送网站上的 Base URL。
+3) 在网站的网关页面，将此地址保存为<b>回调（Webhook）地址</b>：
+<code>%s</code>
+4) 在同一页面复制 <b>Webhook 密钥</b>，在此点击“Webhook 签名密钥”并发送。
+5) 开启网关，并用小额支付测试。',
+'askSmartPanelApiKey' => '🔑 请从网关网站复制 <b>API 密钥</b>并发送到这里。',
+'askSmartPanelWebhookSecret' => '🔐 <b>请完成两步：</b>
+
+1) 在网站的网关页面保存此回调地址：
+<code>%s</code>
+
+2) 在同一页面复制 <b>Webhook 密钥</b>并发送到这里。
+
+⚠️ 它与 API 密钥不同。',
+'askSmartPanelApiUrl' => '🌐 请从网站文档复制 <b>API Base URL</b> 并发送到这里。地址以 https:// 开头，通常以 /v1 结尾。
 
 当前：%s',
 'invalidSmartPanelApiUrl' => '❌ 地址无效，必须以 https:// 开头',
@@ -4365,8 +4381,9 @@ f,n.n2',
                 'maxAmountDornapal' => 'Dornapal 最高付款金额',
                 'setEducationDornapal' => 'Dornapal 使用说明',
                 'smartpanelGateway' => 'Smart Panel',
-                'smartpanelApiKey' => 'Smart Panel API 密钥',
-                'smartpanelApiUrl' => 'Smart Panel API 地址',
+                'smartpanelApiKey' => '1) API 密钥',
+                'smartpanelWebhookSecret' => '3) Webhook 签名密钥',
+                'smartpanelApiUrl' => '2) API 地址',
                 'cashbackSmartPanel' => 'Smart Panel 返现',
                 'minAmountSmartPanel' => 'Smart Panel 最低充值',
                 'maxAmountSmartPanel' => 'Smart Panel 最高充值',

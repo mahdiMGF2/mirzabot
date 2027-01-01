@@ -1980,8 +1980,24 @@ Your current merchant code: %s',
 
 Then copy the webhook secret from the same page and send it in this chat.',
                         'dornapalWebhookSecretExpected' => 'Save the URL in the Dornapal dashboard. Send the webhook secret in this chat.',
-                        'askSmartPanelApiKey' => '🔑 Send the Smart Panel API key',
-                        'askSmartPanelApiUrl' => '🌐 Send the API base URL
+                        'smartpanelGuide' => '📘 <b>Smart Panel setup</b>
+
+1) Tap "API key" and send the key from the gateway website.
+2) Tap "API URL" and send the Base URL shown on the website.
+3) On the website, in the Gateways tab, save this as the <b>callback (webhook) URL</b>:
+<code>%s</code>
+4) Copy the <b>webhook secret</b> from the same tab, tap "Webhook signing secret" here and send it.
+5) Turn the gateway on and test with a small payment.',
+                        'askSmartPanelApiKey' => '🔑 Copy the <b>API key</b> from the gateway website and send it here.',
+                        'askSmartPanelWebhookSecret' => '🔐 <b>Two steps:</b>
+
+1) On the website, in the Gateways tab, save this callback URL:
+<code>%s</code>
+
+2) Copy the <b>webhook secret</b> from the same tab and send it here.
+
+⚠️ It is not the same as the API key.',
+                        'askSmartPanelApiUrl' => '🌐 Copy the <b>API Base URL</b> from the website docs and send it here. It starts with https:// and usually ends with /v1.
 
 Current: %s',
                         'invalidSmartPanelApiUrl' => '❌ Invalid URL. It must start with https://',
@@ -4365,8 +4381,9 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'maxAmountDornapal' => 'Dornapal maximum payment',
                 'setEducationDornapal' => 'Dornapal instructions',
                 'smartpanelGateway' => 'Smart Panel',
-                'smartpanelApiKey' => 'Smart Panel API key',
-                'smartpanelApiUrl' => 'Smart Panel API URL',
+                'smartpanelApiKey' => '1) API key',
+                'smartpanelWebhookSecret' => '3) Webhook signing secret',
+                'smartpanelApiUrl' => '2) API URL',
                 'cashbackSmartPanel' => 'Smart Panel cashback',
                 'minAmountSmartPanel' => 'Smart Panel min deposit',
                 'maxAmountSmartPanel' => 'Smart Panel max deposit',

@@ -144,6 +144,7 @@ $payValues = [
     'smartpanel_status' => 'offsmartpanel',
     'smartpanel_api_key' => '0',
     'smartpanel_api_url' => '',
+    'smartpanel_webhook_secret' => '0',
     'minbalancesmartpanel' => '20000',
     'maxbalancesmartpanel' => '1000000',
     'chashbacksmartpanel' => '0',

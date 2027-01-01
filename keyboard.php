@@ -221,6 +221,7 @@ $keyboardzarinpal = json_encode([
 $keyboardsmartpanel = json_encode([
     'inline_keyboard' => [
         [['text' => $textbotlang['keyboard']['smartpanelApiKey'], 'callback_data' => "paygwopt-smartpanelApiKey"], ['text' => $textbotlang['keyboard']['smartpanelApiUrl'], 'callback_data' => "paygwopt-smartpanelApiUrl"]],
+        [['text' => $textbotlang['keyboard']['smartpanelWebhookSecret'], 'callback_data' => "paygwopt-smartpanelWebhookSecret"]],
         [['text' => $textbotlang['keyboard']['cashbackSmartPanel'], 'callback_data' => "paygwopt-cashbackSmartPanel"]],
         [['text' => $textbotlang['keyboard']['minAmountSmartPanel'], 'callback_data' => "paygwopt-minAmountSmartPanel"], ['text' => $textbotlang['keyboard']['maxAmountSmartPanel'], 'callback_data' => "paygwopt-maxAmountSmartPanel"]],
         [['text' => $textbotlang['keyboard']['setEducationSmartPanel'], 'callback_data' => "paygwopt-setEducationSmartPanel"]],

@@ -1977,8 +1977,24 @@ nowpayments.io
 
 Затем скопируйте секрет вебхука с той же страницы и отправьте его в этот чат.',
                         'dornapalWebhookSecretExpected' => 'Сохраните адрес в панели Dornapal. В этот чат отправьте секрет вебхука.',
-                        'askSmartPanelApiKey' => '🔑 Отправьте API-ключ Smart Panel',
-                        'askSmartPanelApiUrl' => '🌐 Отправьте базовый URL API
+                        'smartpanelGuide' => '📘 <b>Настройка Smart Panel</b>
+
+1) Нажмите «API-ключ» и отправьте ключ с сайта шлюза.
+2) Нажмите «URL API» и отправьте Base URL с сайта.
+3) На сайте во вкладке шлюзов сохраните этот <b>URL колбэка (вебхука)</b>:
+<code>%s</code>
+4) Скопируйте там же <b>секрет вебхука</b>, нажмите здесь «Секрет подписи вебхука» и отправьте его.
+5) Включите шлюз и проверьте небольшим платежом.',
+                        'askSmartPanelApiKey' => '🔑 Скопируйте <b>API-ключ</b> с сайта шлюза и отправьте сюда.',
+                        'askSmartPanelWebhookSecret' => '🔐 <b>Два шага:</b>
+
+1) На сайте во вкладке шлюзов сохраните этот URL колбэка:
+<code>%s</code>
+
+2) Скопируйте там же <b>секрет вебхука</b> и отправьте сюда.
+
+⚠️ Это не API-ключ.',
+                        'askSmartPanelApiUrl' => '🌐 Скопируйте <b>Base URL API</b> из документации на сайте и отправьте сюда. Он начинается с https:// и обычно заканчивается на /v1.
 
 Текущий: %s',
                         'invalidSmartPanelApiUrl' => '❌ Неверный URL. Он должен начинаться с https://',
@@ -4365,8 +4381,9 @@ ID пользователя : %s
                 'maxAmountDornapal' => 'Максимальный платёж Dornapal',
                 'setEducationDornapal' => 'Инструкция Dornapal',
                 'smartpanelGateway' => 'Smart Panel',
-                'smartpanelApiKey' => 'API-ключ Smart Panel',
-                'smartpanelApiUrl' => 'URL API Smart Panel',
+                'smartpanelApiKey' => '1) API-ключ',
+                'smartpanelWebhookSecret' => '3) Секрет подписи вебхука',
+                'smartpanelApiUrl' => '2) URL API',
                 'cashbackSmartPanel' => 'Кэшбэк Smart Panel',
                 'minAmountSmartPanel' => 'Мин. сумма Smart Panel',
                 'maxAmountSmartPanel' => 'Макс. сумма Smart Panel',

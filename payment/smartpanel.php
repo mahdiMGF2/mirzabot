@@ -16,12 +16,25 @@ $textbotlang = languagechange();
 // Serves both the buyer's redirect and a server webhook. Nothing in the
 // incoming request is trusted: it only says which order to look up, and the
 // order is credited solely on the answer of /payments/verify.
-$body = json_decode((string) file_get_contents('php://input'), true);
+$raw = (string) file_get_contents('php://input');
+$body = json_decode($raw, true);
 $body = is_array($body) ? $body : [];
 $orderId = (string) ($_GET['order'] ?? $body['order_id'] ?? '');
 // The gateway may append "?..." to a URL that already has a query string.
 $orderId = preg_match('/^[a-f0-9]{10}/', $orderId, $m) ? $m[0] : '';
 $paymentId = (string) ($body['payment_id'] ?? '');
+
+// A webhook carries an "event" field; check its HMAC once a secret is set.
+$isWebhook = isset($body['event']);
+$secret = trim((string) getPaySettingValue('smartpanel_webhook_secret', ''));
+if ($isWebhook && !in_array($secret, ['', '0'], true)) {
+    $signature = (string) ($_SERVER['HTTP_X_SMARTPANEL_SIGNATURE'] ?? '');
+    if (!hash_equals(hash_hmac('sha256', $raw, $secret), $signature)) {
+        error_log('smartpanel: invalid webhook signature');
+        http_response_code(403);
+        exit('invalid signature');
+    }
+}
 
 function smartpanel_finish(int $code, bool $ok, string $title): never
 {
@@ -57,7 +70,8 @@ if ($payment['payment_Status'] === 'paid') {
 
 $verify = smartpanelRequest('verify', ['payment_id' => $payment['dec_not_confirmed']]);
 if (($verify['ok'] ?? false) !== true || ($verify['paid'] ?? false) !== true) {
-    smartpanel_finish(200, false, $failed);
+    // A non-200 answer tells the gateway the webhook was not processed.
+    smartpanel_finish($isWebhook ? 503 : 200, false, $failed);
 }
 $price = (int) $payment['price'];
 if (isset($verify['amount_toman']) && (int) $verify['amount_toman'] < $price) {

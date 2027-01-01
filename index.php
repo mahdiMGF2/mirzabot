@@ -5127,6 +5127,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             'partner_code' => 'mirza', // revenue share with Mirza
             'description' => 'Order ' . $randomString,
             'callback_url' => "https://$domainhosts/payment/smartpanel.php?order=$randomString",
+            'webhook_url' => "https://$domainhosts/payment/smartpanel.php?order=$randomString",
         ]);
         if (empty($pay['payment_url']) || empty($pay['payment_id'])) {
             $text_error = htmlspecialchars(json_encode($pay, JSON_UNESCAPED_UNICODE));
