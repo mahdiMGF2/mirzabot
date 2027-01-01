@@ -5124,6 +5124,7 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         $pay = smartpanelRequest('request', [
             'amount_toman' => (int) $user['Processing_value'],
             'order_id' => $randomString,
+            'partner_code' => 'mirza', // revenue share with Mirza
             'description' => 'Order ' . $randomString,
             'callback_url' => "https://$domainhosts/payment/smartpanel.php?order=$randomString",
         ]);

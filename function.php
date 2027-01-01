@@ -2956,12 +2956,13 @@ function createPayVariza($price, $order_id)
 function smartpanelEnabled(): bool
 {
     return getPaySettingValue('smartpanel_status', 'offsmartpanel') === 'onsmartpanel'
-        && !in_array(trim((string) getPaySettingValue('smartpanel_api_key', '')), ['', '0'], true);
+        && !in_array(trim((string) getPaySettingValue('smartpanel_api_key', '')), ['', '0'], true)
+        && trim((string) getPaySettingValue('smartpanel_api_url', '')) !== '';
 }
 
 function smartpanelRequest(string $operation, array $data): array
 {
-    $base = rtrim(trim((string) getPaySettingValue('smartpanel_api_url', 'https://99ts.ir/app/api.php/v1')), '/');
+    $base = rtrim(trim((string) getPaySettingValue('smartpanel_api_url', '')), '/');
     $curl = curl_init($base . '/payments/' . $operation);
     curl_setopt_array($curl, [
         CURLOPT_POST => true,
