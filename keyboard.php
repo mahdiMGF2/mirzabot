@@ -218,6 +218,15 @@ $keyboardzarinpal = json_encode([
         [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
     ]
 ]);
+$keyboardsmartpanel = json_encode([
+    'inline_keyboard' => [
+        [['text' => $textbotlang['keyboard']['smartpanelApiKey'], 'callback_data' => "paygwopt-smartpanelApiKey"], ['text' => $textbotlang['keyboard']['smartpanelApiUrl'], 'callback_data' => "paygwopt-smartpanelApiUrl"]],
+        [['text' => $textbotlang['keyboard']['cashbackSmartPanel'], 'callback_data' => "paygwopt-cashbackSmartPanel"]],
+        [['text' => $textbotlang['keyboard']['minAmountSmartPanel'], 'callback_data' => "paygwopt-minAmountSmartPanel"], ['text' => $textbotlang['keyboard']['maxAmountSmartPanel'], 'callback_data' => "paygwopt-maxAmountSmartPanel"]],
+        [['text' => $textbotlang['keyboard']['setEducationSmartPanel'], 'callback_data' => "paygwopt-setEducationSmartPanel"]],
+        [['text' => $textbotlang['keyboard']['backToGateways'], 'callback_data' => "paygwlist"]],
+    ]
+]);
 $keyboardvariza = json_encode([
     'inline_keyboard' => [
         [['text' => $textbotlang['keyboard']['varizaApiToken'], 'callback_data' => "paygwopt-varizaApiToken"], ['text' => $textbotlang['keyboard']['varizaWebhookSecret'], 'callback_data' => "paygwopt-varizaWebhookSecret"]],
@@ -337,6 +346,11 @@ if ($PaySettingaqayepardakht == "onaqayepardakht") {
 if ($zarinpal == "onzarinpal") {
     $step_payment['inline_keyboard'][] = [
         ['text' => $textbotlang['textbot']['zarinPal'], 'callback_data' => "zarinpal"]
+    ];
+}
+if (smartpanelEnabled()) {
+    $step_payment['inline_keyboard'][] = [
+        ['text' => $textbotlang['textbot']['smartpanel'], 'callback_data' => "smartpanel"]
     ];
 }
 $variza = getPaySettingValue("variza_status", "offvariza");
@@ -1515,6 +1529,7 @@ $paymentGateways = [
     'dornapal' => ['label' => $textbotlang['keyboard']['dornapalGateway'], 'setting' => 'dornapal_status', 'on' => 'ondornapal', 'off' => 'offdornapal', 'keyboard' => $keyboarddornapal],
     'aqayepardakht' => ['label' => $textbotlang['keyboard']['aqayePardakhtGateway'], 'setting' => 'statusaqayepardakht', 'on' => 'onaqayepardakht', 'off' => 'offaqayepardakht', 'keyboard' => $aqayepardakht],
     'zarinpal' => ['label' => $textbotlang['keyboard']['zarinPalGateway'], 'setting' => 'zarinpalstatus', 'on' => 'onzarinpal', 'off' => 'offzarinpal', 'keyboard' => $keyboardzarinpal],
+    'smartpanel' => ['label' => $textbotlang['keyboard']['smartpanelGateway'], 'setting' => 'smartpanel_status', 'on' => 'onsmartpanel', 'off' => 'offsmartpanel', 'keyboard' => $keyboardsmartpanel],
     'variza' => ['label' => $textbotlang['keyboard']['varizaGateway'], 'setting' => 'variza_status', 'on' => 'onvariza', 'off' => 'offvariza', 'keyboard' => $keyboardvariza],
     'digi' => ['label' => $textbotlang['keyboard']['cryptoOfflinePayment'], 'setting' => 'digistatus', 'on' => 'ondigi', 'off' => 'offdigi', 'keyboard' => $tronnowpayments],
     'star' => ['label' => 'Star Telegram', 'setting' => 'statusstar', 'on' => '1', 'off' => '0', 'keyboard' => $Startelegram],
@@ -1525,7 +1540,7 @@ function paymentGatewaysKeyboard()
     $rows = [];
     foreach ($paymentGateways as $key => $gateway) {
         $mark = getPaySettingValue($gateway['setting'], $gateway['off']) == $gateway['on'] ? '✅' : '❌';
-        if ($key === 'dornapal' && $mark === '✅' && !dornapalEnabled()) {
+        if (($key === 'dornapal' && $mark === '✅' && !dornapalEnabled()) || ($key === 'smartpanel' && $mark === '✅' && !smartpanelEnabled())) {
             $mark = '🟡';
         }
         $rows[] = [['text' => "$mark {$gateway['label']}", 'callback_data' => "paygw-$key"]];

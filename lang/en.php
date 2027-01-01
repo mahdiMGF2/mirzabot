@@ -1980,6 +1980,11 @@ Your current merchant code: %s',
 
 Then copy the webhook secret from the same page and send it in this chat.',
                         'dornapalWebhookSecretExpected' => 'Save the URL in the Dornapal dashboard. Send the webhook secret in this chat.',
+                        'askSmartPanelApiKey' => '🔑 Send the Smart Panel API key',
+                        'askSmartPanelApiUrl' => '🌐 Send the API base URL
+
+Current: %s',
+                        'invalidSmartPanelApiUrl' => '❌ Invalid URL. It must start with https://',
                         'askVarizaApiToken' => '💳 Enter your Variza API token from Variza panel (Profile → API key)
 
 Current key: <code>%s</code>',
@@ -3896,6 +3901,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'wheelLuck' => '🎲 Wheel of fortune',
                 'zarinPal' => '🟡 ZarinPal',
                 'dornapal' => '💳 Dornapal',
+                'smartpanel' => '💳 Smart Panel gateway',
                 'variza' => '💳 Variza (auto card-to-card)',
         ],
         'keyboard' => [
@@ -4358,6 +4364,13 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'minAmountDornapal' => 'Dornapal minimum payment',
                 'maxAmountDornapal' => 'Dornapal maximum payment',
                 'setEducationDornapal' => 'Dornapal instructions',
+                'smartpanelGateway' => 'Smart Panel',
+                'smartpanelApiKey' => 'Smart Panel API key',
+                'smartpanelApiUrl' => 'Smart Panel API URL',
+                'cashbackSmartPanel' => 'Smart Panel cashback',
+                'minAmountSmartPanel' => 'Smart Panel min deposit',
+                'maxAmountSmartPanel' => 'Smart Panel max deposit',
+                'setEducationSmartPanel' => 'Smart Panel tutorial',
                 'varizaGateway' => 'Variza',
                 'zarinPalMerchant' => 'ZarinPal merchant',
                 'varizaApiToken' => 'Variza API token',
@@ -4602,6 +4615,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'paymentMethodRialGateway3' => 'Rial gateway 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
                 'paymentMethodDornapal' => 'Dornapal',
+                'paymentMethodSmartPanel' => 'Smart Panel',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => 'Total count',
@@ -5042,6 +5056,12 @@ User <code>%s</code>
 Amount (toman) %s
 Order <code>%s</code>
 Tracking code <code>%s</code>',
+                'reportSmartPanel' => '💵 New Smart Panel payment
+
+User ID: %s
+Username: @%s
+Amount: %s Toman
+Order: %s',
                 'reportVariza' => '💵 New payment
 - 👤 User username : @%s
 - 🆔 User numeric ID : %s

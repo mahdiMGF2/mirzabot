@@ -1971,6 +1971,11 @@ nowpayments.io
 
 سپس کلید وب‌هوک (Secret) را از همان صفحه کپی کنید و در همین چت بفرستید.',
                         'dornapalWebhookSecretExpected' => 'آدرس را در پنل درناپال ذخیره کنید. اینجا کلید وب‌هوک (Secret) را بفرستید.',
+                        'askSmartPanelApiKey' => '🔑 کلید API اسمارت پنل را وارد کنید',
+                        'askSmartPanelApiUrl' => '🌐 آدرس پایه API را وارد کنید
+
+آدرس فعلی: %s',
+                        'invalidSmartPanelApiUrl' => '❌ آدرس معتبر نیست. باید با https:// شروع شود.',
                         'askVarizaApiToken' => '💳 کلید API واریزا را از پنل واریزا (پروفایل ← کلید API) دریافت و وارد کنید
 
 کلید فعلی شما: <code>%s</code>',
@@ -3874,6 +3879,7 @@ f,n.n2',
                 'wheelLuck' => '🎲 گردونه شانس',
                 'zarinPal' => '🟡 زرین پال',
                 'dornapal' => '💳 درناپال (آنی)',
+                'smartpanel' => '💳 درگاه اسمارت پنل',
                 'variza' => '💳 واریزا (کارت‌به‌کارت خودکار)',
         ],
         'keyboard' => [
@@ -4336,6 +4342,13 @@ f,n.n2',
                 'minAmountDornapal' => 'حداقل مبلغ درناپال',
                 'maxAmountDornapal' => 'حداکثر مبلغ درناپال',
                 'setEducationDornapal' => 'آموزش درناپال',
+                'smartpanelGateway' => 'اسمارت پنل',
+                'smartpanelApiKey' => 'کلید API اسمارت پنل',
+                'smartpanelApiUrl' => 'آدرس API اسمارت پنل',
+                'cashbackSmartPanel' => 'کش‌بک اسمارت پنل',
+                'minAmountSmartPanel' => 'حداقل واریز اسمارت پنل',
+                'maxAmountSmartPanel' => 'حداکثر واریز اسمارت پنل',
+                'setEducationSmartPanel' => 'آموزش اسمارت پنل',
                 'varizaGateway' => 'واریزا',
                 'zarinPalMerchant' => 'مرچنت زرین پال',
                 'varizaApiToken' => 'کلید API واریزا',
@@ -4580,6 +4593,7 @@ f,n.n2',
                 'paymentMethodRialGateway3' => 'درگاه ریالی ۳',
                 'paymentMethodTelegramStar' => 'استار تلگرام',
                 'paymentMethodDornapal' => 'درناپال',
+                'paymentMethodSmartPanel' => 'اسمارت پنل',
                 'paymentMethodVariza' => 'واریزا',
                 'paymentMethodZarinpal' => 'زرین‌پال',
                 'paymentSearchBtn' => 'تعداد کل',
@@ -5020,6 +5034,12 @@ f,n.n2',
 مبلغ (تومان) %s
 سفارش <code>%s</code>
 کد پیگیری <code>%s</code>',
+                'reportSmartPanel' => '💵 پرداخت جدید اسمارت پنل
+
+آیدی عددی: %s
+نام کاربری: @%s
+مبلغ: %s تومان
+شماره سفارش: %s',
                 'reportVariza' => '💵 پرداخت جدید
 - 👤 نام کاربری کاربر : @%s
 - 🆔 آیدی عددی کاربر : %s

@@ -1977,6 +1977,11 @@ nowpayments.io
 
 Затем скопируйте секрет вебхука с той же страницы и отправьте его в этот чат.',
                         'dornapalWebhookSecretExpected' => 'Сохраните адрес в панели Dornapal. В этот чат отправьте секрет вебхука.',
+                        'askSmartPanelApiKey' => '🔑 Отправьте API-ключ Smart Panel',
+                        'askSmartPanelApiUrl' => '🌐 Отправьте базовый URL API
+
+Текущий: %s',
+                        'invalidSmartPanelApiUrl' => '❌ Неверный URL. Он должен начинаться с https://',
                         'askVarizaApiToken' => '💳 Введите API-токен Variza из панели Variza (Профиль → API-ключ)
 
 Текущий ключ: <code>%s</code>',
@@ -3896,6 +3901,7 @@ ID пользователя : %s
                 'wheelLuck' => '🎲 Колесо фортуны',
                 'zarinPal' => '🟡 ZarinPal',
                 'dornapal' => '💳 Dornapal',
+                'smartpanel' => '💳 Оплата через Smart Panel',
                 'variza' => '💳 Variza (автоматический перевод с карты на карту)',
         ],
         'keyboard' => [
@@ -4358,6 +4364,13 @@ ID пользователя : %s
                 'minAmountDornapal' => 'Минимальный платёж Dornapal',
                 'maxAmountDornapal' => 'Максимальный платёж Dornapal',
                 'setEducationDornapal' => 'Инструкция Dornapal',
+                'smartpanelGateway' => 'Smart Panel',
+                'smartpanelApiKey' => 'API-ключ Smart Panel',
+                'smartpanelApiUrl' => 'URL API Smart Panel',
+                'cashbackSmartPanel' => 'Кэшбэк Smart Panel',
+                'minAmountSmartPanel' => 'Мин. сумма Smart Panel',
+                'maxAmountSmartPanel' => 'Макс. сумма Smart Panel',
+                'setEducationSmartPanel' => 'Инструкция Smart Panel',
                 'varizaGateway' => 'Variza',
                 'varizaApiToken' => 'API-токен Variza',
                 'varizaWebhookSecret' => 'Webhook-секрет Variza',
@@ -4602,6 +4615,7 @@ ID пользователя : %s
                 'paymentMethodRialGateway3' => 'Риаловый шлюз 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
                 'paymentMethodDornapal' => 'Dornapal',
+                'paymentMethodSmartPanel' => 'Smart Panel',
                 'paymentMethodVariza' => 'Variza',
                 'paymentMethodZarinpal' => 'ZarinPal',
                 'paymentSearchBtn' => 'Общее количество',
@@ -5042,6 +5056,12 @@ ID пользователя : %s
 Сумма (туман) %s
 Заказ <code>%s</code>
 Код отслеживания <code>%s</code>',
+                'reportSmartPanel' => '💵 Новый платёж Smart Panel
+
+ID: %s
+Пользователь: @%s
+Сумма: %s томан
+Заказ: %s',
                 'reportVariza' => '💵 Новый платёж
 - 👤 Имя пользователя : @%s
 - 🆔 Числовой ID пользователя : %s

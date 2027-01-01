@@ -844,6 +844,7 @@ function statsOverallText()
     $paymentLabels = [
         'cart to cart' => $textbotlang['textbot']['cartToCart'],
         'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
+        'smartpanel' => $textbotlang['textbot']['smartpanel'],
         'zarinpal' => $textbotlang['textbot']['zarinPal'],
         'dornapal' => $textbotlang['keyboard']['dornapalGateway'],
         'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
@@ -2952,6 +2953,39 @@ function createPayVariza($price, $order_id)
     }
     return $decoded;
 }
+function smartpanelEnabled(): bool
+{
+    return getPaySettingValue('smartpanel_status', 'offsmartpanel') === 'onsmartpanel'
+        && !in_array(trim((string) getPaySettingValue('smartpanel_api_key', '')), ['', '0'], true);
+}
+
+function smartpanelRequest(string $operation, array $data): array
+{
+    $base = rtrim(trim((string) getPaySettingValue('smartpanel_api_url', 'https://99ts.ir/app/api.php/v1')), '/');
+    $curl = curl_init($base . '/payments/' . $operation);
+    curl_setopt_array($curl, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 25,
+        CURLOPT_HTTPHEADER => [
+            'Authorization: Bearer ' . trim((string) getPaySettingValue('smartpanel_api_key', '')),
+            'Content-Type: application/json',
+            'Accept: application/json',
+        ],
+        CURLOPT_POSTFIELDS => json_encode($data, JSON_UNESCAPED_UNICODE),
+    ]);
+    $response = curl_exec($curl);
+    if ($response === false) {
+        return ['ok' => false, 'error' => 'curl: ' . curl_error($curl)];
+    }
+    $decoded = json_decode($response, true);
+    if (!is_array($decoded)) {
+        return ['ok' => false, 'error' => 'invalid response, http ' . curl_getinfo($curl, CURLINFO_HTTP_CODE)];
+    }
+    return $decoded;
+}
+
 function dornapalEnabled(): bool
 {
     return config_get('pay', 'dornapal_status') === 'ondornapal'
