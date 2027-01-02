@@ -49,6 +49,11 @@ function token_panel($code_panel, $verify = true)
     }
     return $body;
 }
+
+function marzbanUserUrl($panel, $username)
+{
+    return $panel['url_panel'] . ($panel['version_panel'] == "1" ? '/api/user/by-username/' : '/api/user/') . $username;
+}
 #-----------------------------#
 
 function getuser($username_account, $location)
@@ -58,7 +63,7 @@ function getuser($username_account, $location)
     if (!empty($Check_token['error'])) {
         return $Check_token;
     }
-    $url = $marzban_list_get['url_panel'] . '/api/user/' . $username_account;
+    $url = marzbanUserUrl($marzban_list_get, $username_account);
     $headers = array(
         'accept: application/json'
     );
@@ -180,7 +185,7 @@ function ResetUserDataUsage($username_account, $location)
     if (!empty($Check_token['error'])) {
         return $Check_token;
     }
-    $url = $marzban_list_get['url_panel'] . '/api/user/' . $username_account . '/reset';
+    $url = marzbanUserUrl($marzban_list_get, $username_account) . '/reset';
 
     $headers = array(
         'accept: application/json'
@@ -198,7 +203,7 @@ function revoke_sub($username_account, $location)
     if (!empty($Check_token['error'])) {
         return $Check_token;
     }
-    $url = $marzban_list_get['url_panel'] . '/api/user/' . $username_account . '/revoke_sub';
+    $url = marzbanUserUrl($marzban_list_get, $username_account) . '/revoke_sub';
     $headers = array(
         'accept: application/json'
     );
@@ -370,7 +375,7 @@ function removeuser($location, $username)
     if (!empty($Check_token['error'])) {
         return $Check_token;
     }
-    $url = $marzban_list_get['url_panel'] . '/api/user/' . $username;
+    $url = marzbanUserUrl($marzban_list_get, $username);
     $headers = array(
         'accept: application/json'
     );
@@ -405,7 +410,7 @@ function Modifyuser($location, $username, array $data)
     if (!empty($Check_token['error'])) {
         return $Check_token;
     }
-    $url = $marzban_list_get['url_panel'] . '/api/user/' . $username;
+    $url = marzbanUserUrl($marzban_list_get, $username);
     $headers = array(
         'accept: application/json',
         'Content-Type: application/json'
@@ -470,7 +475,7 @@ function get_list_update($location, $username)
     if (!empty($Check_token['error'])) {
         return $Check_token;
     }
-    $url = $marzban_list_get['url_panel'] . "/api/user/$username/sub_update?offset=0&limit=1";
+    $url = marzbanUserUrl($marzban_list_get, $username) . '/sub_update?offset=0&limit=1';
     $headers = array(
         'accept: application/json'
     );

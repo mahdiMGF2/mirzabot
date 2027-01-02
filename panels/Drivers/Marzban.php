@@ -176,6 +176,12 @@ class MarzbanPanelDriver extends BasePanelDriver
         $username = $vars['username'];
         $Output = $vars['Output'];
         $UsernameData = removeuser($Get_Data_Panel['name_panel'], $username);
+        if (($UsernameData['status'] ?? null) == 204) {
+            return array(
+                'status' => 'successful',
+                'username' => $username,
+            );
+        }
         if (!empty($UsernameData['status']) && $UsernameData['status'] != 200) {
             return array(
                 'status' => 'Unsuccessful',
