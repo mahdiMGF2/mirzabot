@@ -722,6 +722,133 @@ function rate_arze()
     }
     return $decoded['result'];
 }
+#-----------Nano (XNO) direct-wallet gateway------------#
+// Payments go straight to the admin's own Nano account; the bot only reads a Nano node and never holds a key.
+// Nano transfers carry no memo, so each invoice asks for its own exact amount: the price in XNO rounded up to
+// 0.001, plus a tag of 0.000001..0.000999 XNO so no other recent Nano invoice asks for the same amount. Six decimals
+// can be typed by hand and sent from an exchange, not only scanned (1 XNO = 10^30 raw).
+function nano_quote_raw($xno, $tag)
+{
+    $milli = max(1, (int) ceil(round($xno * 1000, 6)));
+    return ($milli * 1000 + (int) $tag) . str_repeat('0', 24);
+}
+function nano_raw_to_xno($raw)
+{
+    $raw = str_pad(ltrim((string) $raw, '0'), 31, '0', STR_PAD_LEFT);
+    $fraction = rtrim(substr($raw, -30), '0');
+    return substr($raw, 0, -30) . ($fraction === '' ? '' : ".$fraction");
+}
+function nano_normalize_address($address)
+{
+    if (!preg_match('/^(?:nano|xrb)_([13][13456789abcdefghijkmnopqrstuwxyz]{59})$/', trim((string) $address), $m)) {
+        return null;
+    }
+    return 'nano_' . $m[1];
+}
+function nano_rpc($action, array $params)
+{
+    $url = trim((string) config_get('pay', 'nanorpcurl', 'https://rainstorm.city/api'));
+    if (!preg_match('~^https?://~i', $url)) {
+        throw new RuntimeException('Nano node RPC URL is not set');
+    }
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_POSTFIELDS => json_encode(['action' => $action] + $params),
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_CONNECTTIMEOUT => 5,
+    ]);
+    $response = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $data = $response === false ? null : json_decode($response, true);
+    if ($action === 'account_history' && is_array($data) && ($data['error'] ?? null) === 'Account not found') {
+        return ['history' => []]; // not opened yet: its first payments are still receivable
+    }
+    if ($code !== 200 || !is_array($data) || isset($data['error'])) {
+        throw new RuntimeException("Nano node $action: " . ($data['error'] ?? ($response === false ? curl_error($ch) : "HTTP $code")));
+    }
+    return $data;
+}
+// Toman per XNO: the bot's own USD rate times the currency-api USD->XNO rate.
+function nano_rate_toman()
+{
+    $rates = rate_arze();
+    if ($rates === null || empty($rates['USD'])) {
+        return null;
+    }
+    foreach (['https://latest.currency-api.pages.dev/v1/currencies/usd.min.json', 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json'] as $url) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_CONNECTTIMEOUT => 5]);
+        $data = json_decode((string) curl_exec($ch), true);
+        $xnoPerUsd = $data['usd']['xno'] ?? null;
+        if (is_numeric($xnoPerUsd) && $xnoPerUsd > 0) {
+            return $rates['USD'] / $xnoPerUsd;
+        }
+    }
+    return null;
+}
+// $xno as an amount that no unpaid or recent Nano invoice asks for, or null when every tag for it is taken.
+function nano_free_amount($xno)
+{
+    global $pdo;
+    $used = [];
+    $stmt = $pdo->prepare("SELECT dec_not_confirmed FROM payment_report WHERE Payment_Method = 'Nano' AND (payment_Status = 'Unpaid' OR time >= :since)");
+    $stmt->execute([':since' => date('Y/m/d H:i:s', time() - 7 * 86400)]);
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $quote = json_decode((string) $row['dec_not_confirmed'], true);
+        if (isset($quote['raw'])) {
+            $used[(string) $quote['raw']] = true;
+        }
+    }
+    $tags = range(1, 999);
+    shuffle($tags);
+    foreach ($tags as $tag) {
+        $raw = nano_quote_raw($xno, $tag);
+        if (!isset($used[$raw])) {
+            return $raw;
+        }
+    }
+    return null;
+}
+// The hash of a confirmed send of exactly $raw to $address made at or after $notBefore, or null.
+function nano_find_payment($address, $raw, $notBefore, callable $rpc)
+{
+    $candidates = [];
+    $receivable = $rpc('receivable', ['account' => $address, 'threshold' => $raw, 'source' => 'true', 'count' => '200']);
+    foreach ((is_array($receivable['blocks'] ?? null) ? $receivable['blocks'] : []) as $hash => $info) {
+        if (is_array($info) && ($info['amount'] ?? null) === $raw) {
+            $candidates[] = (string) $hash;
+        }
+    }
+    $history = $rpc('account_history', ['account' => $address, 'count' => '200', 'raw' => 'true']);
+    foreach ((is_array($history['history'] ?? null) ? $history['history'] : []) as $entry) {
+        $type = $entry['subtype'] ?? $entry['type'] ?? '';
+        if (in_array($type, ['receive', 'open'], true) && ($entry['amount'] ?? null) === $raw && !empty($entry['link'])) {
+            $candidates[] = (string) $entry['link']; // the send block this receive pocketed
+        }
+    }
+    $candidates = array_values(array_unique(array_map('strtoupper', preg_grep('/^[0-9A-Fa-f]{64}$/', $candidates))));
+    if (!$candidates) {
+        return null;
+    }
+    $info = $rpc('blocks_info', ['hashes' => $candidates, 'json_block' => 'true', 'include_not_found' => 'true']);
+    foreach ($candidates as $hash) {
+        $block = $info['blocks'][$hash] ?? null;
+        if (!is_array($block)) {
+            continue;
+        }
+        if (($block['confirmed'] ?? null) === 'true'
+            && ($block['subtype'] ?? null) === 'send'
+            && ($block['amount'] ?? null) === $raw
+            && nano_normalize_address($block['contents']['link_as_account'] ?? '') === $address
+            && (int) ($block['local_timestamp'] ?? 0) >= $notBefore) {
+            return $hash;
+        }
+    }
+    return null;
+}
 function updatePaymentMessageId($response, $orderId)
 {
     if (!is_array($response)) {
@@ -853,6 +980,7 @@ function statsOverallText()
         'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
         'Star Telegram' => $textbotlang['textbot']['starTelegram'],
         'AbanGateway' => $textbotlang['textbot']['iranPay4'],
+        'Nano' => $textbotlang['textbot']['nanoPayment'],
     ];
     foreach ($pdo->query("SELECT SUM(price) AS sumpay, Payment_Method, COUNT(price) AS countpay FROM payment_report WHERE payment_Status = 'paid' AND Payment_Method NOT IN ('add balance by admin','low balance by admin') GROUP BY Payment_Method") as $payment) {
         $status_var = $paymentLabels[$payment['Payment_Method']] ?? $payment['Payment_Method'];

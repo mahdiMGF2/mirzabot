@@ -339,6 +339,17 @@ return [
 ‼️目前请使用其他支付方式',
                         'refundCreateFailed' => '💎  尊敬的用户，由于服务未创建，金额 %s 托曼已添加到您的钱包。',
                         'refundRenewFailed' => '💎  尊敬的用户，由于服务未续费，金额 %s 托曼已添加到您的钱包。',
+                        'transactionCreatedNano' => '✅ Nano 账单已创建
+
+🛒 追踪码：<code>%s</code>
+💲 托曼金额：<code>%s</code>
+
+💎 请准确发送 <code>%s</code> XNO
+📮 至：<code>%s</code>
+
+⚠️ 请一次性转出准确金额：金额用于识别您的账单。付款将在一分钟内自动确认。
+❌ 本账单 24 小时内有效。',
+                        'nanoUnavailable' => '❌ Nano 支付暂不可用，请选择其他支付方式。',
                         'transactionCreated' => '✅ 您的交易已创建
         
 🛒 跟踪码：<code>%s</code> 
@@ -1956,6 +1967,14 @@ trojan://xyz',
                         'intro' => '📌 在下方列表中，您可以管理网关。
 
 ⚠️ Mirza 团队不对网关提供任何保证，所有使用和责任由您承担',
+                        'askNanoAddress' => '📮 请发送接收付款的 Nano 地址 (nano_...)。款项直接到账该地址，机器人不持有任何密钥。
+
+📌 当前地址：<code>%s</code>',
+                        'askNanoRpc' => '🌐 请发送 Nano 节点 RPC 地址（自建或公共节点），仅用于读取付款。
+
+📌 当前地址：<code>%s</code>',
+                        'nanoAddressInvalid' => '❌ 这不是 Nano 地址。必须以 nano_ 开头，共 65 个字符。',
+                        'nanoSaved' => '✅ 已保存。',
                         'askNowPaymentsApi' => '⚙️ 请发送您的 NowPayments API 密钥。
 
 🔑 要获取 API 密钥，请访问以下网站：
@@ -3056,6 +3075,13 @@ f,n.n2',
 购买前用户余额：%s
 
 ',
+                        'newPaymentNano' => '💵 新付款
+- 👤 用户名 : @%s
+- 🆔 数字 ID : %s
+- 💸 交易金额 %s
+- 💎 已付：%s XNO
+- 🔗 区块：<code>%s</code>
+- 💳 支付方式 :  Nano (XNO)',
                         'membershipGiftPaid' => '🎁 会员礼品支付
  -数字 ID：%s
  - 用户名：@%s
@@ -3875,6 +3901,7 @@ f,n.n2',
 ',
                 'selectLocation' => '📌 请选择服务位置。',
                 'sell' => '🔐 购买订阅',
+                'nanoPayment' => '💎 Nano (XNO) 支付',
                 'starTelegram' => '💫 Star Telegram',
                 'support' => '☎️ 客服',
                 'tariffList' => '💵 订阅资费',
@@ -4328,6 +4355,13 @@ f,n.n2',
                 'volume' => '流量',
                 'volume2' => '🔋 流量',
                 'volumeResetType' => '流量重置类型',
+                'nanoLabel' => 'Nano (XNO)',
+                'nanoAddress' => '📮 Nano 收款地址',
+                'nanoRpc' => '🌐 Nano 节点 RPC',
+                'minAmountNano' => '⬇️ Nano 最低金额',
+                'maxAmountNano' => '⬆️ Nano 最高金额',
+                'cashbackNano' => '💰 Nano 返现',
+                'setEducationNano' => '📚 设置 Nano 教程',
                 'apiNowPayment' => 'API NOWPAYMENT',
                 'walletAddress' => '钱包地址',
                 'cronStatus' => '⏱ 定时任务状态',

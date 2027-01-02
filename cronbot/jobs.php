@@ -8,6 +8,7 @@ function mirza_cron_jobs(): array
         ['job' => 'sendmessage', 'schedule' => '*/1 * * * *', 'title' => 'صف ارسال پیام همگانی'],
         ['job' => 'activeconfig', 'schedule' => '*/1 * * * *', 'title' => 'فعال‌سازی سرویس‌های خریداری‌شده'],
         ['job' => 'disableconfig', 'schedule' => '*/1 * * * *', 'title' => 'غیرفعال‌سازی سرویس‌های منقضی'],
+        ['job' => 'nano', 'schedule' => '*/1 * * * *', 'title' => 'پیگیری پرداخت‌های نانو (XNO)'],
         ['job' => 'gift', 'schedule' => '*/2 * * * *', 'title' => 'پردازش کدهای هدیه'],
         ['job' => 'configtest', 'schedule' => '*/2 * * * *', 'title' => 'مدیریت سرویس‌های تست'],
         ['job' => 'dornapal', 'schedule' => '*/5 * * * *', 'title' => 'پیگیری پرداخت‌های درناپال'],

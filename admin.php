@@ -60,6 +60,7 @@ $backmenu_register(["apiternado", "getfeeiranpay2"], $trnado);
 $backmenu_register(["merchant_zarinpal"], $keyboardzarinpal);
 $backmenu_register(["merchant_id_aqayepardakht"], $aqayepardakht);
 $backmenu_register(["marchent_tronseller"], $nowpayment_setting_keyboard);
+$backmenu_register(["nanoaddress", "nanorpcurl"], $nano_setting_keyboard);
 $backmenu_register(["marchent_floypay"], $Swapinokey);
 $backmenu_register(["apiiranpay4", "endpointiranpay4", "getdailyiranpay4"], $abangatewaykeyboard);
 $backmenu_register(["variza_api_token", "variza_webhook_secret"], $keyboardvariza);
@@ -77,6 +78,7 @@ foreach ([
     'Variza' => ['variza', 'chashbackvariza', 'helpvariza', $keyboardvariza],
     'Dornapal' => ['dornapal', 'chashbackdornapal', 'helpdornapal', $keyboarddornapal],
     'NowPayment' => ['nowpayment', 'cashbacknowpayment', 'helpnowpayment', $nowpayment_setting_keyboard],
+    'Nano' => ['nano', 'chashbacknano', 'helpnano', $nano_setting_keyboard],
     'IranPay1' => ['iranpay1', 'chashbackiranpay1', 'helpiranpay1', $Swapinokey],
     'IranPay2' => ['iranpay2', 'chashbackiranpay2', 'helpiranpay2', $trnado],
     'IranPay4' => ['iranpay4', 'chashbackiranpay4', 'helpiranpay4', $abangatewaykeyboard],
@@ -2124,6 +2126,32 @@ elseif ($datain == "systemsms") {
 } elseif ($user['step'] == "marchent_tronseller") {
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $nowpayment_setting_keyboard, 'HTML');
     config_set('pay', "marchent_tronseller", $text);
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['nanoAddress'] && $adminrulecheck['rule'] == "administrator") {
+    $PaySetting = htmlspecialchars((string) config_get('pay', "nanoaddress"), ENT_QUOTES, 'UTF-8');
+    sendmessage($from_id, sprintf($textbotlang['Admin']['gateway']['askNanoAddress'], $PaySetting), $backadmin, 'HTML');
+    step('nanoaddress', $from_id);
+} elseif ($user['step'] == "nanoaddress") {
+    $nanoAddress = nano_normalize_address($text);
+    if ($nanoAddress === null) {
+        sendmessage($from_id, $textbotlang['Admin']['gateway']['nanoAddressInvalid'], $backadmin, 'HTML');
+        return;
+    }
+    config_set('pay', "nanoaddress", $nanoAddress);
+    sendmessage($from_id, $textbotlang['Admin']['gateway']['nanoSaved'], $nano_setting_keyboard, 'HTML');
+    step('home', $from_id);
+} elseif ($text == $textbotlang['keyboard']['nanoRpc'] && $adminrulecheck['rule'] == "administrator") {
+    $PaySetting = htmlspecialchars((string) config_get('pay', "nanorpcurl"), ENT_QUOTES, 'UTF-8');
+    sendmessage($from_id, sprintf($textbotlang['Admin']['gateway']['askNanoRpc'], $PaySetting), $backadmin, 'HTML');
+    step('nanorpcurl', $from_id);
+} elseif ($user['step'] == "nanorpcurl") {
+    $nanoRpc = trim((string) $text);
+    if (!preg_match('~^https?://~i', $nanoRpc) || filter_var($nanoRpc, FILTER_VALIDATE_URL) === false) {
+        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
+        return;
+    }
+    config_set('pay', "nanorpcurl", $nanoRpc);
+    sendmessage($from_id, $textbotlang['Admin']['gateway']['nanoSaved'], $nano_setting_keyboard, 'HTML');
     step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['setAqayePardakhtMerchant'] && $adminrulecheck['rule'] == "administrator") {
     $PaySetting = config_get('pay', "merchant_id_aqayepardakht");
